@@ -1,0 +1,29 @@
+{
+  "readme": "# Drop shell->su transition\n\nA KernelSU module with one `sepolicy.rule` line:\n\n```\ndeny shell su process transition\n```\n\nIt removes `allow shell su:process transition` from the live SELinux policy.\nThat rule only exists for `adb root` on userdebug-style ROM policy, and\nroot detectors such as DuckDetector flag it as a \"shell -> su\"\ndirty-sepolicy finding.\n\n## Effects\n\n- `adb root` stops working: adbd can no longer move its shell into the `su`\n  domain.\n- KernelSU's su is unaffected. It runs in the `ksu` domain, so\n  `adb shell su` and app root work as before.\n\n## Install\n\nFlash the zip from [Releases](../../releases) in the KernelSU-Next manager or\nwith `ksud module install`. It supports hot install, so ksud applies the\nrule to the live policy right away. Uninstalling restores the rule on the\nnext boot.\n\n## License\n\nGPL-3.0. See [LICENSE](LICENSE).\n",
+  "readmeHTML": "<h1>Drop shell->su transition</h1>\n\n<p>A KernelSU module with one <code>sepolicy.rule</code> line:</p>\n\n<pre>deny shell su process transition</pre>\n\n<p>It removes <code>allow shell su:process transition</code> from the live SELinux policy.</p>\n<p>That rule only exists for <code>adb root</code> on userdebug-style ROM policy, and</p>\n<p>root detectors such as DuckDetector flag it as a \"shell -> su\"</p>\n<p>dirty-sepolicy finding.</p>\n\n<h2>Effects</h2>\n\n<li>`adb root` stops working: adbd can no longer move its shell into the `su`</li>\n<p>  domain.</p>\n<li>KernelSU's su is unaffected. It runs in the `ksu` domain, so</li>\n<p>  <code>adb shell su</code> and app root work as before.</p>\n\n<h2>Install</h2>\n\n<p>Flash the zip from <a href=\"../../releases\">Releases</a> in the KernelSU-Next manager or</p>\n<p>with <code>ksud module install</code>. It supports hot install, so ksud applies the</p>\n<p>rule to the live policy right away. Uninstalling restores the rule on the</p>\n<p>next boot.</p>\n\n<h2>License</h2>\n\n<p>GPL-3.0. See <a href=\"LICENSE\">LICENSE</a>.</p>",
+  "homepageUrl": "https://github.com/kaixenberg/NoAdbRoot",
+  "sourceUrl": "https://github.com/kaixenberg/NoAdbRoot",
+  "url": "https://github.com/kaixenberg/NoAdbRoot",
+  "latestRelease": {
+    "name": "v1",
+    "version": "v1",
+    "time": "2026-11-28T12:51:47Z",
+    "downloadUrl": "https://github.com/kaixenberg/NoAdbRoot/releases/download/v1/NoAdbRoot-v1.zip"
+  },
+  "releases": [
+    {
+      "name": "v1",
+      "tagName": "v1",
+      "publishedAt": "2026-11-28T12:51:47Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "NoAdbRoot-v1.zip",
+          "downloadUrl": "https://github.com/kaixenberg/NoAdbRoot/releases/download/v1/NoAdbRoot-v1.zip",
+          "size": 2010,
+          "downloadCount": 4
+        }
+      ]
+    }
+  ]
+}

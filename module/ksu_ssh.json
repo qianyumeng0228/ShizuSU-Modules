@@ -1,0 +1,43 @@
+{
+  "readme": "# KernelSU SSH\n\nOpenSSH and Rsync for rooted Android devices running KernelSU, APatch, or Magisk. Everything runs from `/data/adb/ssh` with no system mounts on KernelSU and APatch, and SSH sessions can read and write internal storage (`/sdcard`).\n\n<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"assets/webui-dark.png\">\n  <img alt=\"KernelSU SSH WebUI\" src=\"assets/webui-light.png\" width=\"760\">\n</picture>\n\n## Requirements\n\n- Android 7.0 or newer (`arm`, `arm64`, `x86`, `x86_64`), with Android System WebView 61+ for the WebUI\n- [KernelSU](https://github.com/tiann/KernelSU), [APatch](https://github.com/bmax121/APatch), or [Magisk](https://github.com/topjohnwu/Magisk)\n\n## Install and use\n\nDownload the ZIP from [Releases](https://github.com/chisewaguri/ksu-ssh/releases), install it in KernelSU, APatch, or Magisk, and reboot (KernelSU hot install starts SSH without rebooting).\n\nOpen the module WebUI from your root manager (on Magisk, tap **Action** to launch KsuWebUIStandalone or WebUI X) to start or stop SSH, copy the connect command, change the port or sign-in rules, manage keys, or edit `sshd_config`. Saved changes reload `sshd` right away without dropping open SSH sessions. If `sshd` cannot apply a change, the previous config is restored automatically.\n\nSSH keys work out of the box for both `root` and `shell`. To set a password, run `passwd shell` or `passwd root` in a root terminal. Root password login also requires setting **Root sign-in** to **Key or password** on the Access tab.\n\nYour config, keys, and `/data/ssh/etc/shadow` live under `/data/ssh`. Create an empty `/data/ssh/KEEP_ON_UNINSTALL` file before uninstalling if you want to keep them.\n\n## Credits\n\nForked from [MagiskSSH](https://gitlab.com/d4rcm4rc/MagiskSSH) by D4rCM4rC and contributors. Ships OpenSSH 10.6p2, OpenSSL 4.1.0, Rsync 3.5.2, and the WebUI bridge from [kernelsu-alt](https://github.com/KOWX712/kernelsu-alt) (Apache-2.0).\n\nBuild steps and technical details are in [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [GPL-3.0](LICENSE).\n",
+  "readmeHTML": "<h1>KernelSU SSH</h1>\n\n<p>OpenSSH and Rsync for rooted Android devices running KernelSU, APatch, or Magisk. Everything runs from <code>/data/adb/ssh</code> with no system mounts on KernelSU and APatch, and SSH sessions can read and write internal storage (<code>/sdcard</code>).</p>\n\n<p><picture></p>\n<p>  <source media=\"(prefers-color-scheme: dark)\" srcset=\"assets/webui-dark.png\"></p>\n<p>  <img alt=\"KernelSU SSH WebUI\" src=\"assets/webui-light.png\" width=\"760\"></p>\n<p></picture></p>\n\n<h2>Requirements</h2>\n\n<li>Android 7.0 or newer (`arm`, `arm64`, `x86`, `x86_64`), with Android System WebView 61+ for the WebUI</li>\n<li>[KernelSU](https://github.com/tiann/KernelSU), [APatch](https://github.com/bmax121/APatch), or [Magisk](https://github.com/topjohnwu/Magisk)</li>\n\n<h2>Install and use</h2>\n\n<p>Download the ZIP from <a href=\"https://github.com/chisewaguri/ksu-ssh/releases\">Releases</a>, install it in KernelSU, APatch, or Magisk, and reboot (KernelSU hot install starts SSH without rebooting).</p>\n\n<p>Open the module WebUI from your root manager (on Magisk, tap <b>Action</b> to launch KsuWebUIStandalone or WebUI X) to start or stop SSH, copy the connect command, change the port or sign-in rules, manage keys, or edit <code>sshd_config</code>. Saved changes reload <code>sshd</code> right away without dropping open SSH sessions. If <code>sshd</code> cannot apply a change, the previous config is restored automatically.</p>\n\n<p>SSH keys work out of the box for both <code>root</code> and <code>shell</code>. To set a password, run <code>passwd shell</code> or <code>passwd root</code> in a root terminal. Root password login also requires setting <b>Root sign-in</b> to <b>Key or password</b> on the Access tab.</p>\n\n<p>Your config, keys, and <code>/data/ssh/etc/shadow</code> live under <code>/data/ssh</code>. Create an empty <code>/data/ssh/KEEP_ON_UNINSTALL</code> file before uninstalling if you want to keep them.</p>\n\n<h2>Credits</h2>\n\n<p>Forked from <a href=\"https://gitlab.com/d4rcm4rc/MagiskSSH\">MagiskSSH</a> by D4rCM4rC and contributors. Ships OpenSSH 10.6p2, OpenSSL 4.1.0, Rsync 3.5.2, and the WebUI bridge from <a href=\"https://github.com/KOWX712/kernelsu-alt\">kernelsu-alt</a> (Apache-2.0).</p>\n\n<p>Build steps and technical details are in <a href=\"CONTRIBUTING.md\">CONTRIBUTING.md</a>. Licensed under <a href=\"LICENSE\">GPL-3.0</a>.</p>",
+  "homepageUrl": "https://github.com/chisewaguri/ksu-ssh",
+  "sourceUrl": "https://github.com/chisewaguri/ksu-ssh",
+  "url": "https://github.com/chisewaguri/ksu-ssh",
+  "latestRelease": {
+    "name": "v0.30",
+    "version": "v0.30",
+    "time": "2026-11-29T04:47:22Z",
+    "downloadUrl": "https://github.com/chisewaguri/ksu-ssh/releases/download/v0.30/ksu_ssh_v0.30.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.30",
+      "tagName": "v0.30",
+      "publishedAt": "2026-11-29T04:47:22Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ksu_ssh_v0.30.zip",
+          "downloadUrl": "https://github.com/chisewaguri/ksu-ssh/releases/download/v0.30/ksu_ssh_v0.30.zip",
+          "size": 22170271,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.29",
+      "tagName": "v0.29",
+      "publishedAt": "2026-11-28T16:31:50Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ksu_ssh_v0.29.zip",
+          "downloadUrl": "https://github.com/chisewaguri/ksu-ssh/releases/download/v0.29/ksu_ssh_v0.29.zip",
+          "size": 22168258,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}

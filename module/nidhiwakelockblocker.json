@@ -1,0 +1,29 @@
+{
+  "readme": "# NidhiKernel Wakelock Blocker\n\nA KernelSU module that tells the kernel's Boeffla wakelock blocker which\nwakeup sources to ignore. On every boot, `service.sh` writes the names in\n`list` to `/sys/class/misc/boeffla_wakelock_blocker/wakelock_blocker`. A\nblocked source can no longer keep the phone awake or abort suspend.\n\nThe kernel side ships in [NidhiKernel](https://github.com/kaixenberg/kernel_xiaomi_sm8250) (branch `nidhi`)\n(`CONFIG_BOEFFLA_WL_BLOCKER`) with both lists empty, so nothing is blocked\nunless this module (or you) writes a list. On a kernel without the blocker\nthe module does nothing.\n\n## Default list\n\nThe same six names BAALAM blocked by default:\n\n```\nqcom_rx_wakelock\nwlan\nwlan_wow_wl\nwlan_extscan_wl\nnetmgr_wl\nNETLINK\n```\n\nNames that do not exist on your ROM are ignored. To see what your phone\nactually has and how often each source fires:\n\n```sh\nsu -c 'for d in /sys/class/wakeup/*; do echo \"$(cat $d/name) active=$(cat $d/active_count) wakeups=$(cat $d/wakeup_count) ms=$(cat $d/total_time_ms)\"; done'\n```\n\n## Editing the list\n\nEdit `/data/adb/modules/nidhi_wlblock/list` (one exact, case-sensitive name\nper line, `#` starts a comment), then apply it without rebooting:\n\n```sh\nsu -c sh /data/adb/modules/nidhi_wlblock/service.sh\n```\n\nCheck what is in effect:\n\n```sh\nsu -c 'cat /sys/class/misc/boeffla_wakelock_blocker/wakelock_blocker /sys/class/misc/boeffla_wakelock_blocker/debug'\n```\n\n## Caveat: network wakelocks\n\n`wlan` and `NETLINK` keep the CPU awake long enough to handle incoming\nnetwork traffic. Blocking them saves wakeups, but it can delay or drop\npackets while the phone sleeps, which may hurt VPN keepalives (WireGuard)\nand push notifications. If either gets worse, remove those lines, or\ndisable the module and reboot.\n\n## Install\n\nFlash the zip from [Releases](../../releases) in the KernelSU-Next manager or\nwith `ksud module install`. It supports hot install, so it works right away\nwithout a reboot. Uninstalling clears the list immediately.\n\n## License\n\nGPL-3.0. See [LICENSE](LICENSE).\n",
+  "readmeHTML": "<h1>NidhiKernel Wakelock Blocker</h1>\n\n<p>A KernelSU module that tells the kernel's Boeffla wakelock blocker which</p>\n<p>wakeup sources to ignore. On every boot, <code>service.sh</code> writes the names in</p>\n<p><code>list</code> to <code>/sys/class/misc/boeffla_wakelock_blocker/wakelock_blocker</code>. A</p>\n<p>blocked source can no longer keep the phone awake or abort suspend.</p>\n\n<p>The kernel side ships in <a href=\"https://github.com/kaixenberg/kernel_xiaomi_sm8250\">NidhiKernel</a> (branch <code>nidhi</code>)</p>\n<p>(<code>CONFIG_BOEFFLA_WL_BLOCKER</code>) with both lists empty, so nothing is blocked</p>\n<p>unless this module (or you) writes a list. On a kernel without the blocker</p>\n<p>the module does nothing.</p>\n\n<h2>Default list</h2>\n\n<p>The same six names BAALAM blocked by default:</p>\n\n<pre>qcom_rx_wakelock\nwlan\nwlan_wow_wl\nwlan_extscan_wl\nnetmgr_wl\nNETLINK</pre>\n\n<p>Names that do not exist on your ROM are ignored. To see what your phone</p>\n<p>actually has and how often each source fires:</p>\n\n<pre>su -c 'for d in /sys/class/wakeup/*; do echo \"$(cat $d/name) active=$(cat $d/active_count) wakeups=$(cat $d/wakeup_count) ms=$(cat $d/total_time_ms)\"; done'</pre>\n\n<h2>Editing the list</h2>\n\n<p>Edit <code>/data/adb/modules/nidhi_wlblock/list</code> (one exact, case-sensitive name</p>\n<p>per line, <code>#</code> starts a comment), then apply it without rebooting:</p>\n\n<pre>su -c sh /data/adb/modules/nidhi_wlblock/service.sh</pre>\n\n<p>Check what is in effect:</p>\n\n<pre>su -c 'cat /sys/class/misc/boeffla_wakelock_blocker/wakelock_blocker /sys/class/misc/boeffla_wakelock_blocker/debug'</pre>\n\n<h2>Caveat: network wakelocks</h2>\n\n<p><code>wlan</code> and <code>NETLINK</code> keep the CPU awake long enough to handle incoming</p>\n<p>network traffic. Blocking them saves wakeups, but it can delay or drop</p>\n<p>packets while the phone sleeps, which may hurt VPN keepalives (WireGuard)</p>\n<p>and push notifications. If either gets worse, remove those lines, or</p>\n<p>disable the module and reboot.</p>\n\n<h2>Install</h2>\n\n<p>Flash the zip from <a href=\"../../releases\">Releases</a> in the KernelSU-Next manager or</p>\n<p>with <code>ksud module install</code>. It supports hot install, so it works right away</p>\n<p>without a reboot. Uninstalling clears the list immediately.</p>\n\n<h2>License</h2>\n\n<p>GPL-3.0. See <a href=\"LICENSE\">LICENSE</a>.</p>",
+  "homepageUrl": "https://github.com/kaixenberg/NidhiWakelockBlocker",
+  "sourceUrl": "https://github.com/kaixenberg/NidhiWakelockBlocker",
+  "url": "https://github.com/kaixenberg/NidhiWakelockBlocker",
+  "latestRelease": {
+    "name": "v1",
+    "version": "v1",
+    "time": "2026-11-28T12:51:44Z",
+    "downloadUrl": "https://github.com/kaixenberg/NidhiWakelockBlocker/releases/download/v1/NidhiWakelockBlocker-v1.zip"
+  },
+  "releases": [
+    {
+      "name": "v1",
+      "tagName": "v1",
+      "publishedAt": "2026-11-28T12:51:44Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "NidhiWakelockBlocker-v1.zip",
+          "downloadUrl": "https://github.com/kaixenberg/NidhiWakelockBlocker/releases/download/v1/NidhiWakelockBlocker-v1.zip",
+          "size": 2804,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}
