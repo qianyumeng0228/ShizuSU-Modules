@@ -1,0 +1,35 @@
+{
+  "readme": "# ChargeGate\n\n轻量、离线的 Android Magisk 充电控制模块。采用 Go 编译为单一静态二进制，内嵌极简 WebUI，支持**旁路供电**与**自动限充**，零第三方依赖、不联网。\n\n- **在线演示**：https://pudon.github.io/charge-gate/ （纯前端模拟数据，可直接体验切换旁路、限充滑块与 24h 曲线）\n- **版本下载**：https://github.com/pudon/charge-gate/releases\n\n## 核心功能\n\n- **旁路供电**：自动探测可写充电开关节点（优先 `op_disable_charge`，兼容 `input_suspend` / `charging_enabled`），切断电池充电回路，由充电器直供主板\n- **自动限充**：双滑块与常用档位（`50–60%` / `60–70%` / `75–80%`）滞回控制，配合防系统抢写与拔电安全复位\n- **实时监测与 24h 趋势**：电池/充电器电流、功率、温度、协议识别，以及 24 小时电池电流、功率与三路温度（电池 / 充电 IC / USB 接口）趋势曲线（每 1 分钟采样、每 5 分钟轻量持久化，重启保留）\n- **极简离线体验**：纯单文件 WebUI，支持自动深色模式、PWA「添加到主屏幕」，以及 Magisk「操作」按钮一键打开局域网控制台\n- **安全还原**：页面一键恢复原厂默认节点，卸载模块时自动停止进程并还原节点\n\n## 安装与使用\n\n1. 下载或自行构建 `charge-gate-magisk.zip`\n2. Magisk App → 模块 → 从本地安装 → 选择 `charge-gate-magisk.zip` → 重启手机\n3. 打开方式：\n   - 点击 Magisk 模块列表中的 **「操作」** 按钮直接跳转\n   - 或浏览器访问 `http://127.0.0.1:9500`（同局域网可访问 `http://<手机IP>:9500`）\n\n> 说明：旁路供电效果取决于设备的充电 IC 电源路径管理能力，可通过页面实时电池电流与输入功率自行观察。\n\n## 本地开发与构建\n\n```bash\n# 本地模拟预览（无需连接手机）\ngo run ./cmd/charge-gate -mock -addr 127.0.0.1:9500\n\n# 运行单元测试\ngo test ./...\n\n# 交叉编译 linux/arm64 静态二进制并打包 Magisk zip\n./build.sh\n```\n\n## 卸载\n\n在 Magisk App 中卸载 **ChargeGate** 并重启，模块内置的 `uninstall.sh` 会自动恢复充电节点默认值。\n\n## 安全说明\n\n- 服务默认监听 `0.0.0.0:9500`（端口冲突时自动顺延至 `9509`，无登录密码），便于本机、家庭局域网及内网组网设备访问；写操作接口已内置同源与 `application/json` 校验以防止网页 CSRF 攻击。\n- **请勿在公共 Wi-Fi 等不可信网络中直接暴露该端口**；如仅需本机访问，可将 `module/service.sh` 中的 `-addr` 改为 `127.0.0.1:9500`。\n\n## 免责声明\n\n本模块会修改系统底层充电控制节点，使用前请自行评估风险并做好备份。\n\n## 许可证\n\nMIT，详见 [LICENSE](LICENSE)。\n",
+  "readmeHTML": "<h1>ChargeGate</h1>\n\n<p>轻量、离线的 Android Magisk 充电控制模块。采用 Go 编译为单一静态二进制，内嵌极简 WebUI，支持<b>旁路供电</b>与<b>自动限充</b>，零第三方依赖、不联网。</p>\n\n<li>**在线演示**：https://pudon.github.io/charge-gate/ （纯前端模拟数据，可直接体验切换旁路、限充滑块与 24h 曲线）</li>\n<li>**版本下载**：https://github.com/pudon/charge-gate/releases</li>\n\n<h2>核心功能</h2>\n\n<li>**旁路供电**：自动探测可写充电开关节点（优先 `op_disable_charge`，兼容 `input_suspend` / `charging_enabled`），切断电池充电回路，由充电器直供主板</li>\n<li>**自动限充**：双滑块与常用档位（`50–60%` / `60–70%` / `75–80%`）滞回控制，配合防系统抢写与拔电安全复位</li>\n<li>**实时监测与 24h 趋势**：电池/充电器电流、功率、温度、协议识别，以及 24 小时电池电流、功率与三路温度（电池 / 充电 IC / USB 接口）趋势曲线（每 1 分钟采样、每 5 分钟轻量持久化，重启保留）</li>\n<li>**极简离线体验**：纯单文件 WebUI，支持自动深色模式、PWA「添加到主屏幕」，以及 Magisk「操作」按钮一键打开局域网控制台</li>\n<li>**安全还原**：页面一键恢复原厂默认节点，卸载模块时自动停止进程并还原节点</li>\n\n<h2>安装与使用</h2>\n\n<li>下载或自行构建 `charge-gate-magisk.zip`</li>\n<li>Magisk App → 模块 → 从本地安装 → 选择 `charge-gate-magisk.zip` → 重启手机</li>\n<li>打开方式：</li>\n<p>   - 点击 Magisk 模块列表中的 <b>「操作」</b> 按钮直接跳转</p>\n<p>   - 或浏览器访问 <code>http://127.0.0.1:9500</code>（同局域网可访问 <code>http://<手机IP>:9500</code>）</p>\n\n<p>> 说明：旁路供电效果取决于设备的充电 IC 电源路径管理能力，可通过页面实时电池电流与输入功率自行观察。</p>\n\n<h2>本地开发与构建</h2>\n\n<pre># 本地模拟预览（无需连接手机）\ngo run ./cmd/charge-gate -mock -addr 127.0.0.1:9500\n\n# 运行单元测试\ngo test ./...\n\n# 交叉编译 linux/arm64 静态二进制并打包 Magisk zip\n./build.sh</pre>\n\n<h2>卸载</h2>\n\n<p>在 Magisk App 中卸载 <b>ChargeGate</b> 并重启，模块内置的 <code>uninstall.sh</code> 会自动恢复充电节点默认值。</p>\n\n<h2>安全说明</h2>\n\n<li>服务默认监听 `0.0.0.0:9500`（端口冲突时自动顺延至 `9509`，无登录密码），便于本机、家庭局域网及内网组网设备访问；写操作接口已内置同源与 `application/json` 校验以防止网页 CSRF 攻击。</li>\n<li>**请勿在公共 Wi-Fi 等不可信网络中直接暴露该端口**；如仅需本机访问，可将 `module/service.sh` 中的 `-addr` 改为 `127.0.0.1:9500`。</li>\n\n<h2>免责声明</h2>\n\n<p>本模块会修改系统底层充电控制节点，使用前请自行评估风险并做好备份。</p>\n\n<h2>许可证</h2>\n\n<p>MIT，详见 <a href=\"LICENSE\">LICENSE</a>。</p>",
+  "homepageUrl": "https://pudon.github.io/charge-gate/",
+  "sourceUrl": "https://github.com/pudon/charge-gate",
+  "url": "https://github.com/pudon/charge-gate",
+  "latestRelease": {
+    "name": "v0.0.1",
+    "version": "v0.0.1",
+    "time": "2026-11-29T10:57:48Z",
+    "downloadUrl": "https://github.com/pudon/charge-gate/releases/download/v0.0.1/charge-gate-magisk.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.0.1",
+      "tagName": "v0.0.1",
+      "publishedAt": "2026-11-29T10:57:48Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "charge-gate-magisk.zip",
+          "downloadUrl": "https://github.com/pudon/charge-gate/releases/download/v0.0.1/charge-gate-magisk.zip",
+          "size": 2412702,
+          "downloadCount": 8
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloadUrl": "https://github.com/pudon/charge-gate/releases/download/v0.0.1/SHA256SUMS.txt",
+          "size": 89,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}
