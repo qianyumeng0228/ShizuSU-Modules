@@ -1,0 +1,75 @@
+{
+  "readme": "# OnePlus 12 YAAP FOD Color Fix\n\n[![CI](https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/actions/workflows/ci.yml/badge.svg)](https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/actions/workflows/ci.yml)\n[![Latest release](https://img.shields.io/github/v/release/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix)](https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/latest)\n[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)\n\nA minimal, zero-daemon KernelSU/Magisk module that fixes the display color\nregression triggered by the optical fingerprint-on-display (FOD) sequence on\nthe OnePlus 12 (`waffle`).\n\n## The problem\n\nOn the OnePlus 12 running YAAP (Android 16), the panel's color state degrades\nafter the under-display fingerprint reader is shown on screen: the vivid,\nsaturated appearance present right after boot is lost, and it does not come\nback until the device is either **rebooted** or **unlocked without using the\nfingerprint reader**.\n\nThe regression is not specific to custom color profiles — it also affects the\nROM's stock **Saturated** mode, which localizes the bug to the common OPlus\nFOD/display kernel path rather than to any user-side configuration.\n\n## Root cause (short version)\n\nThe panel uses the optical FOD path without Local HBM (`fp_type=0x188`), and\nthe active device tree enables `oplus,ofp-need-to-bypass-gamut`. During the\nFOD/HBM illumination sequence the OPlus display driver bypasses the DSPP\ngamut/PCC state; when HBM turns off, the driver restores seed state `0`,\ndiscarding the visible color state. The logical Android/Pixelworks mode never\nchanges (`CurrentColorMode=7`, `CurrentRenderIntent=307`), which is why the\nregression is invisible to SurfaceFlinger.\n\nThe validated runtime workaround is to re-apply loading-effect mode 1 through\nthe OPlus sysfs seed control:\n\n```sh\nprintf 101 > /sys/kernel/oplus_display/seed\n```\n\nThe full investigation — Pixelworks Iris7 baseline, kernel/device-tree\nanalysis, discarded branches, and the decisive runtime test — is documented in\n[docs/TECHNICAL-NOTES.md](docs/TECHNICAL-NOTES.md).\n\n## What the module does\n\n```text\nKernelSU/Magisk starts service.sh\n        |\n        v\nwait until sys.boot_completed == 1\n        |\n        v\nsleep 5 seconds\n        |\n        v\nverify /sys/kernel/oplus_display/seed is writable\n        |\n        v\nprintf 101 > /sys/kernel/oplus_display/seed\n        |\n        v\nexit\n```\n\nOne sysfs write after boot; then no resident process, so **zero ongoing CPU or\nbattery cost**. The corrected color state survives subsequent fingerprint\nunlocks.\n\n### What it deliberately does *not* do\n\n- No overlay payload over `/system`, `/vendor`, or `/odm`\n- No DTBO or kernel-module (`msm_drm.ko`) replacement\n- No SurfaceFlinger or composer restart\n- No event monitor, polling loop, or persistent daemon\n\nIt coexists cleanly with a separate Native/Wide-AMOLED display-mode module.\n\n## Requirements\n\n- OnePlus 12 — or a compatible device/kernel exposing\n  `/sys/kernel/oplus_display/seed` (the installer checks for it and aborts if\n  absent)\n- Root via KernelSU, SukiSU, Magisk, or another manager that executes\n  `service.sh`\n- Developed and validated on YAAP Android 16\n\n## Installation\n\nDownload the ZIP from the\n[latest release](https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/latest)\nand install it from your root manager, then reboot.\n\nFrom a terminal with KernelSU/SukiSU:\n\n```sh\nadb push OP12-FOD-Color-Fix-v1.0.3.zip /sdcard/Download/\nadb shell su -c 'ksud module install /sdcard/Download/OP12-FOD-Color-Fix-v1.0.3.zip'\nadb reboot\n```\n\n### Verify\n\nAfter the reboot:\n\n```sh\nadb shell su -c 'cat /sys/kernel/oplus_display/seed'\n```\n\nExpected output: `101`.\n\n### Disable / remove\n\nUse the root manager, or:\n\n```sh\nsu -c 'touch /data/adb/modules/op12_fod_color_fix/disable'   # disable\nsu -c 'touch /data/adb/modules/op12_fod_color_fix/remove'    # remove\nsu -c reboot\n```\n\nNo partition rollback is needed — the module never touches a physical\npartition.\n\n## Building from source\n\n```sh\npython3 scripts/build.py    # deterministic ZIP in dist/\nsh scripts/verify.sh        # static checks + build + ZIP integrity\n```\n\nThe build is byte-for-byte reproducible on any machine: the archive stores\nfiles uncompressed with a fixed timestamp and fixed permissions, so it carries\nno dependency on the host zlib version. A `.sha256` file is emitted next to the\nZIP, and CI rebuilds it to confirm the released artifact matches.\n\n## Compatibility and limitations\n\nPresence of the sysfs node is necessary but does not guarantee that every\nROM/kernel interprets seed value `101` identically; the module was validated\non the OnePlus 12 panel `AA545_P_3_A0005` under YAAP Android 16.\n\nThis is a **workaround**, not the upstream fix. The proper correction belongs\nin the kernel/device-tree display path where FOD gamut bypass and seed\nrestoration are handled — see the upstream bug-report summary in\n[docs/TECHNICAL-NOTES.md](docs/TECHNICAL-NOTES.md#upstream-bug-report-summary).\n\n## Disclaimer\n\nThis project requires a rooted device and writes to a kernel sysfs interface.\nIt is provided as is, without warranty of any kind; use it at your own risk.\nNot affiliated with, or endorsed by, OnePlus, OPPO, Pixelworks, or the YAAP\nproject.\n\n## License\n\nCopyright (C) 2026 Juanma Casado. Licensed under the [GNU General Public License v3.0 or later](LICENSE). This repository contains only original\nwork — no proprietary OnePlus/OPlus binaries, firmware images, or\nconfiguration files are redistributed.\n",
+  "readmeHTML": "<h1>OnePlus 12 YAAP FOD Color Fix</h1>\n\n<p><a href=\"https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/actions/workflows/ci.yml/badge.svg\">![CI</a>](https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/actions/workflows/ci.yml)</p>\n<p><a href=\"https://img.shields.io/github/v/release/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix\">![Latest release</a>](https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/latest)</p>\n<p><a href=\"https://img.shields.io/badge/license-GPL--3.0-blue.svg\">![License: GPL-3.0</a>](LICENSE)</p>\n\n<p>A minimal, zero-daemon KernelSU/Magisk module that fixes the display color</p>\n<p>regression triggered by the optical fingerprint-on-display (FOD) sequence on</p>\n<p>the OnePlus 12 (<code>waffle</code>).</p>\n\n<h2>The problem</h2>\n\n<p>On the OnePlus 12 running YAAP (Android 16), the panel's color state degrades</p>\n<p>after the under-display fingerprint reader is shown on screen: the vivid,</p>\n<p>saturated appearance present right after boot is lost, and it does not come</p>\n<p>back until the device is either <b>rebooted</b> or **unlocked without using the</p>\n<p>fingerprint reader**.</p>\n\n<p>The regression is not specific to custom color profiles — it also affects the</p>\n<p>ROM's stock <b>Saturated</b> mode, which localizes the bug to the common OPlus</p>\n<p>FOD/display kernel path rather than to any user-side configuration.</p>\n\n<h2>Root cause (short version)</h2>\n\n<p>The panel uses the optical FOD path without Local HBM (<code>fp_type=0x188</code>), and</p>\n<p>the active device tree enables <code>oplus,ofp-need-to-bypass-gamut</code>. During the</p>\n<p>FOD/HBM illumination sequence the OPlus display driver bypasses the DSPP</p>\n<p>gamut/PCC state; when HBM turns off, the driver restores seed state <code>0</code>,</p>\n<p>discarding the visible color state. The logical Android/Pixelworks mode never</p>\n<p>changes (<code>CurrentColorMode=7</code>, <code>CurrentRenderIntent=307</code>), which is why the</p>\n<p>regression is invisible to SurfaceFlinger.</p>\n\n<p>The validated runtime workaround is to re-apply loading-effect mode 1 through</p>\n<p>the OPlus sysfs seed control:</p>\n\n<pre>printf 101 &gt; /sys/kernel/oplus_display/seed</pre>\n\n<p>The full investigation — Pixelworks Iris7 baseline, kernel/device-tree</p>\n<p>analysis, discarded branches, and the decisive runtime test — is documented in</p>\n<p><a href=\"docs/TECHNICAL-NOTES.md\">docs/TECHNICAL-NOTES.md</a>.</p>\n\n<h2>What the module does</h2>\n\n<pre>KernelSU/Magisk starts service.sh\n        |\n        v\nwait until sys.boot_completed == 1\n        |\n        v\nsleep 5 seconds\n        |\n        v\nverify /sys/kernel/oplus_display/seed is writable\n        |\n        v\nprintf 101 &gt; /sys/kernel/oplus_display/seed\n        |\n        v\nexit</pre>\n\n<p>One sysfs write after boot; then no resident process, so **zero ongoing CPU or</p>\n<p>battery cost**. The corrected color state survives subsequent fingerprint</p>\n<p>unlocks.</p>\n\n<h3>What it deliberately does *not* do</h3>\n\n<li>No overlay payload over `/system`, `/vendor`, or `/odm`</li>\n<li>No DTBO or kernel-module (`msm_drm.ko`) replacement</li>\n<li>No SurfaceFlinger or composer restart</li>\n<li>No event monitor, polling loop, or persistent daemon</li>\n\n<p>It coexists cleanly with a separate Native/Wide-AMOLED display-mode module.</p>\n\n<h2>Requirements</h2>\n\n<li>OnePlus 12 — or a compatible device/kernel exposing</li>\n<p>  <code>/sys/kernel/oplus_display/seed</code> (the installer checks for it and aborts if</p>\n<p>  absent)</p>\n<li>Root via KernelSU, SukiSU, Magisk, or another manager that executes</li>\n<p>  <code>service.sh</code></p>\n<li>Developed and validated on YAAP Android 16</li>\n\n<h2>Installation</h2>\n\n<p>Download the ZIP from the</p>\n<p><a href=\"https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/latest\">latest release</a></p>\n<p>and install it from your root manager, then reboot.</p>\n\n<p>From a terminal with KernelSU/SukiSU:</p>\n\n<pre>adb push OP12-FOD-Color-Fix-v1.0.3.zip /sdcard/Download/\nadb shell su -c 'ksud module install /sdcard/Download/OP12-FOD-Color-Fix-v1.0.3.zip'\nadb reboot</pre>\n\n<h3>Verify</h3>\n\n<p>After the reboot:</p>\n\n<pre>adb shell su -c 'cat /sys/kernel/oplus_display/seed'</pre>\n\n<p>Expected output: <code>101</code>.</p>\n\n<h3>Disable / remove</h3>\n\n<p>Use the root manager, or:</p>\n\n<pre>su -c 'touch /data/adb/modules/op12_fod_color_fix/disable'   # disable\nsu -c 'touch /data/adb/modules/op12_fod_color_fix/remove'    # remove\nsu -c reboot</pre>\n\n<p>No partition rollback is needed — the module never touches a physical</p>\n<p>partition.</p>\n\n<h2>Building from source</h2>\n\n<pre>python3 scripts/build.py    # deterministic ZIP in dist/\nsh scripts/verify.sh        # static checks + build + ZIP integrity</pre>\n\n<p>The build is byte-for-byte reproducible on any machine: the archive stores</p>\n<p>files uncompressed with a fixed timestamp and fixed permissions, so it carries</p>\n<p>no dependency on the host zlib version. A <code>.sha256</code> file is emitted next to the</p>\n<p>ZIP, and CI rebuilds it to confirm the released artifact matches.</p>\n\n<h2>Compatibility and limitations</h2>\n\n<p>Presence of the sysfs node is necessary but does not guarantee that every</p>\n<p>ROM/kernel interprets seed value <code>101</code> identically; the module was validated</p>\n<p>on the OnePlus 12 panel <code>AA545_P_3_A0005</code> under YAAP Android 16.</p>\n\n<p>This is a <b>workaround</b>, not the upstream fix. The proper correction belongs</p>\n<p>in the kernel/device-tree display path where FOD gamut bypass and seed</p>\n<p>restoration are handled — see the upstream bug-report summary in</p>\n<p><a href=\"docs/TECHNICAL-NOTES.md#upstream-bug-report-summary\">docs/TECHNICAL-NOTES.md</a>.</p>\n\n<h2>Disclaimer</h2>\n\n<p>This project requires a rooted device and writes to a kernel sysfs interface.</p>\n<p>It is provided as is, without warranty of any kind; use it at your own risk.</p>\n<p>Not affiliated with, or endorsed by, OnePlus, OPPO, Pixelworks, or the YAAP</p>\n<p>project.</p>\n\n<h2>License</h2>\n\n<p>Copyright (C) 2026 Juanma Casado. Licensed under the <a href=\"LICENSE\">GNU General Public License v3.0 or later</a>. This repository contains only original</p>\n<p>work — no proprietary OnePlus/OPlus binaries, firmware images, or</p>\n<p>configuration files are redistributed.</p>",
+  "homepageUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix",
+  "sourceUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix",
+  "url": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix",
+  "latestRelease": {
+    "name": "v1.0.3",
+    "version": "v1.0.3",
+    "time": "2026-07-15T15:43:01Z",
+    "downloadUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/download/v1.0.3/OP12-FOD-Color-Fix-v1.0.3.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.0.3",
+      "tagName": "v1.0.3",
+      "publishedAt": "2026-07-15T15:43:01Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "OP12-FOD-Color-Fix-v1.0.3.zip.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/download/v1.0.3/OP12-FOD-Color-Fix-v1.0.3.zip.sha256",
+          "size": 96,
+          "downloadCount": 1
+        },
+        {
+          "name": "OP12-FOD-Color-Fix-v1.0.3.zip",
+          "downloadUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/download/v1.0.3/OP12-FOD-Color-Fix-v1.0.3.zip",
+          "size": 6244,
+          "downloadCount": 6
+        }
+      ]
+    },
+    {
+      "name": "v1.0.2",
+      "tagName": "v1.0.2",
+      "publishedAt": "2026-07-15T15:40:05Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "OP12-FOD-Color-Fix-v1.0.2.zip",
+          "downloadUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/download/v1.0.2/OP12-FOD-Color-Fix-v1.0.2.zip",
+          "size": 3610,
+          "downloadCount": 1
+        },
+        {
+          "name": "OP12-FOD-Color-Fix-v1.0.2.zip.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/download/v1.0.2/OP12-FOD-Color-Fix-v1.0.2.zip.sha256",
+          "size": 96,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.0.1",
+      "tagName": "v1.0.1",
+      "publishedAt": "2026-07-15T15:28:37Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "OP12-FOD-Color-Fix-v1.0.1.zip",
+          "downloadUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/download/v1.0.1/OP12-FOD-Color-Fix-v1.0.1.zip",
+          "size": 3447,
+          "downloadCount": 0
+        },
+        {
+          "name": "OP12-FOD-Color-Fix-v1.0.1.zip.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/OnePlus-12-YAAP-FOD-Color-Fix/releases/download/v1.0.1/OP12-FOD-Color-Fix-v1.0.1.zip.sha256",
+          "size": 96,
+          "downloadCount": 0
+        }
+      ]
+    }
+  ]
+}
