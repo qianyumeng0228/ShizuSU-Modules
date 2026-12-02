@@ -1,133 +1,65 @@
 {
-  "readme": "# Freedreno Turnip Builder\n\n### Stable Mesa + Android NDK (r30)\n\nSimple Bash script to build Turnip Vulkan drivers for Magisk,KernelSU and Android Emulators.\n\n## What's New\n\nSee the latest changes in [UPDATES.md](UPDATES.md) or grab prebuilts from [Releases](../../releases).\n\n## How to Build Locally\n\nClone the repository and run the build script:\n\n```bash\nbash build-turnip.sh\n```\n\nCheck the [Notes](#notes) section below for prerequisites.\n\n## App Compatibility\n\n| Name | Status | Notes |\n|---|:---:|---|\n| 3DMark | Working | |\n| GRID™ Autosport | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>60 fps |\n| SpongeBob SquarePants Battle For Bikini Bottom | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>30 - 45 fps |\n| CarX Street | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>30 - 45 fps |\n| Dolphin Emulator | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87) |\n| PPSSPP | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87) |\n| ANGLE (com.android.angle) | Working | |\n| Call of Duty: Warzone Mobile | Working , EOL | Tested by [@SeniorFurry](https://t.me/SeniorFurry)<br>Texture bugs, poor performance |\n| Hitman: Blood Money – Reprisal | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>60 fps, medium graphics |\n\n## Notes\n\n- **Important:** Android 15 (SDK 35) is needed for full Vulkan 1.4 support.\n- Requires Android 14+ (SDK 34+) to install the root module.\n- Supports Magisk v25.2+, KernelSU, and APatch.\n- Recommended build environment: Ubuntu 24.04 / 26.04 or any compatible Linux distribution.\n- Ensure a stable internet connection for downloading the Android NDK and Mesa source.\n\n## Credits\n\nThis project wouldn't be possible without the help of these people:\n\n- [@MrMiy4mo](https://github.com/ilhan-athn7) for creating the Turnip build script and letting me modify and learn from it.\n- [@Mesa3D Team](https://gitlab.freedesktop.org/mesa/mesa) for the graphics driver stack.\n- [Adreno Driver Support Group](https://t.me/adreno_driver_support_group) for testing and sharing benchmarks.\n",
-  "readmeHTML": "<h1>Freedreno Turnip Builder</h1>\n\n<h3>Stable Mesa + Android NDK (r30)</h3>\n\n<p>Simple Bash script to build Turnip Vulkan drivers for Magisk,KernelSU and Android Emulators.</p>\n\n<h2>What's New</h2>\n\n<p>See the latest changes in <a href=\"UPDATES.md\">UPDATES.md</a> or grab prebuilts from <a href=\"../../releases\">Releases</a>.</p>\n\n<h2>How to Build Locally</h2>\n\n<p>Clone the repository and run the build script:</p>\n\n<pre>bash build-turnip.sh</pre>\n\n<p>Check the <a href=\"#notes\">Notes</a> section below for prerequisites.</p>\n\n<h2>App Compatibility</h2>\n\n<p>| Name | Status | Notes |</p>\n<p>|---|:---:|---|</p>\n<p>| 3DMark | Working | |</p>\n<p>| GRID™ Autosport | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>60 fps |</p>\n<p>| SpongeBob SquarePants Battle For Bikini Bottom | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>30 - 45 fps |</p>\n<p>| CarX Street | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>30 - 45 fps |</p>\n<p>| Dolphin Emulator | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a> |</p>\n<p>| PPSSPP | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a> |</p>\n<p>| ANGLE (com.android.angle) | Working | |</p>\n<p>| Call of Duty: Warzone Mobile | Working , EOL | Tested by <a href=\"https://t.me/SeniorFurry\">@SeniorFurry</a><br>Texture bugs, poor performance |</p>\n<p>| Hitman: Blood Money – Reprisal | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>60 fps, medium graphics |</p>\n\n<h2>Notes</h2>\n\n<li>**Important:** Android 15 (SDK 35) is needed for full Vulkan 1.4 support.</li>\n<li>Requires Android 14+ (SDK 34+) to install the root module.</li>\n<li>Supports Magisk v25.2+, KernelSU, and APatch.</li>\n<li>Recommended build environment: Ubuntu 24.04 / 26.04 or any compatible Linux distribution.</li>\n<li>Ensure a stable internet connection for downloading the Android NDK and Mesa source.</li>\n\n<h2>Credits</h2>\n\n<p>This project wouldn't be possible without the help of these people:</p>\n\n<li>[@MrMiy4mo](https://github.com/ilhan-athn7) for creating the Turnip build script and letting me modify and learn from it.</li>\n<li>[@Mesa3D Team](https://gitlab.freedesktop.org/mesa/mesa) for the graphics driver stack.</li>\n<li>[Adreno Driver Support Group](https://t.me/adreno_driver_support_group) for testing and sharing benchmarks.</li>",
+  "readme": "# Freedreno Turnip Builder\n\n### Stable Mesa + Android GCC (AmanoTeam + LLD)\n\nSimple Bash script to build Turnip Vulkan drivers for Magisk,KernelSU and Android Emulators.\n\n## Branches\n\n`stable-gcc-build` (GCC 16 + LLD) is now the **default** branch (~491 MiB smaller toolchain download vs. Android NDK r30). `legacy-ndk-build` (Android NDK) is kept for legacy reference and will be deprecated/phased out once GCC reaches full feature parity (including LTO).\n\n| Branch | Toolchain | Output Archives | Status |\n|---|---|---|---|\n| `stable-gcc-build` | [AmanoTeam/android-gcc-cross](https://github.com/AmanoTeam/android-gcc-cross) (GCC 16 + LLD) | `Turnip-<ver>-gcc-MAGISK-KSU.zip`<br>`Turnip-<ver>-gcc-EMULATOR.zip` | **Default / Stable** |\n| `legacy-ndk-build` | Android NDK (r30 / Clang + LLD) | `Turnip-<ver>-MAGISK-KSU.zip`<br>`Turnip-<ver>-EMULATOR.zip` | Legacy (to be deprecated) |\n\n## What's New\n\nSee the latest changes in [UPDATES.md](UPDATES.md) or grab prebuilts from [Releases](../../releases).\n\n## How to Build Locally\n\nClone the repository and run the build script:\n\n```bash\nbash build-turnip.sh\n```\n\nCheck the [Notes](#notes) section below for prerequisites.\n\n## App Compatibility\n\n| Name | Status | Notes |\n|---|:---:|---|\n| 3DMark | Working | |\n| GRID™ Autosport | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>60 fps |\n| SpongeBob SquarePants Battle For Bikini Bottom | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>30 - 45 fps |\n| CarX Street | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>30 - 45 fps |\n| Dolphin Emulator | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87) |\n| PPSSPP | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87) |\n| ANGLE (com.android.angle) | Working | |\n| Call of Duty: Warzone Mobile | Working , EOL | Tested by [@SeniorFurry](https://t.me/SeniorFurry)<br>Texture bugs, poor performance |\n| Hitman: Blood Money – Reprisal | Working | Tested by [@V3KT0R-87](https://github.com/V3KT0R-87)<br>60 fps, medium graphics |\n\n## Notes\n\n- **Important:** Android 15 (SDK 35) is needed for full Vulkan 1.4 support.\n- Requires Android 14+ (SDK 34+) to install the root module.\n- Supports Magisk v25.2+, KernelSU, and APatch.\n- Recommended build environment: Ubuntu 24.04 / 26.04 or any compatible Linux distribution.\n- Ensure a stable internet connection for downloading the Android GCC toolchain and Mesa source.\n\n## Credits\n\nThis project wouldn't be possible without the help of these people:\n\n- [@MrMiy4mo](https://github.com/ilhan-athn7) for creating the Turnip build script and letting me modify and learn from it.\n- [@Vauzi-17](https://github.com/Vauzi-17) for `20-default-env.py` (runtime `default_env.conf` override and environment loader).\n- [@Mesa3D Team](https://gitlab.freedesktop.org/mesa/mesa) for the graphics driver stack.\n- [Adreno Driver Support Group](https://t.me/adreno_driver_support_group) for testing and sharing benchmarks.\n",
+  "readmeHTML": "<h1>Freedreno Turnip Builder</h1>\n\n<h3>Stable Mesa + Android GCC (AmanoTeam + LLD)</h3>\n\n<p>Simple Bash script to build Turnip Vulkan drivers for Magisk,KernelSU and Android Emulators.</p>\n\n<h2>Branches</h2>\n\n<p><code>stable-gcc-build</code> (GCC 16 + LLD) is now the <b>default</b> branch (~491 MiB smaller toolchain download vs. Android NDK r30). <code>legacy-ndk-build</code> (Android NDK) is kept for legacy reference and will be deprecated/phased out once GCC reaches full feature parity (including LTO).</p>\n\n<p>| Branch | Toolchain | Output Archives | Status |</p>\n<p>|---|---|---|---|</p>\n<p>| <code>stable-gcc-build</code> | <a href=\"https://github.com/AmanoTeam/android-gcc-cross\">AmanoTeam/android-gcc-cross</a> (GCC 16 + LLD) | <code>Turnip-<ver>-gcc-MAGISK-KSU.zip</code><br><code>Turnip-<ver>-gcc-EMULATOR.zip</code> | <b>Default / Stable</b> |</p>\n<p>| <code>legacy-ndk-build</code> | Android NDK (r30 / Clang + LLD) | <code>Turnip-<ver>-MAGISK-KSU.zip</code><br><code>Turnip-<ver>-EMULATOR.zip</code> | Legacy (to be deprecated) |</p>\n\n<h2>What's New</h2>\n\n<p>See the latest changes in <a href=\"UPDATES.md\">UPDATES.md</a> or grab prebuilts from <a href=\"../../releases\">Releases</a>.</p>\n\n<h2>How to Build Locally</h2>\n\n<p>Clone the repository and run the build script:</p>\n\n<pre>bash build-turnip.sh</pre>\n\n<p>Check the <a href=\"#notes\">Notes</a> section below for prerequisites.</p>\n\n<h2>App Compatibility</h2>\n\n<p>| Name | Status | Notes |</p>\n<p>|---|:---:|---|</p>\n<p>| 3DMark | Working | |</p>\n<p>| GRID™ Autosport | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>60 fps |</p>\n<p>| SpongeBob SquarePants Battle For Bikini Bottom | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>30 - 45 fps |</p>\n<p>| CarX Street | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>30 - 45 fps |</p>\n<p>| Dolphin Emulator | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a> |</p>\n<p>| PPSSPP | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a> |</p>\n<p>| ANGLE (com.android.angle) | Working | |</p>\n<p>| Call of Duty: Warzone Mobile | Working , EOL | Tested by <a href=\"https://t.me/SeniorFurry\">@SeniorFurry</a><br>Texture bugs, poor performance |</p>\n<p>| Hitman: Blood Money – Reprisal | Working | Tested by <a href=\"https://github.com/V3KT0R-87\">@V3KT0R-87</a><br>60 fps, medium graphics |</p>\n\n<h2>Notes</h2>\n\n<li>**Important:** Android 15 (SDK 35) is needed for full Vulkan 1.4 support.</li>\n<li>Requires Android 14+ (SDK 34+) to install the root module.</li>\n<li>Supports Magisk v25.2+, KernelSU, and APatch.</li>\n<li>Recommended build environment: Ubuntu 24.04 / 26.04 or any compatible Linux distribution.</li>\n<li>Ensure a stable internet connection for downloading the Android GCC toolchain and Mesa source.</li>\n\n<h2>Credits</h2>\n\n<p>This project wouldn't be possible without the help of these people:</p>\n\n<li>[@MrMiy4mo](https://github.com/ilhan-athn7) for creating the Turnip build script and letting me modify and learn from it.</li>\n<li>[@Vauzi-17](https://github.com/Vauzi-17) for `20-default-env.py` (runtime `default_env.conf` override and environment loader).</li>\n<li>[@Mesa3D Team](https://gitlab.freedesktop.org/mesa/mesa) for the graphics driver stack.</li>\n<li>[Adreno Driver Support Group](https://t.me/adreno_driver_support_group) for testing and sharing benchmarks.</li>",
   "homepageUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder",
   "sourceUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder",
   "url": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder",
   "latestRelease": {
-    "name": "26_oct_2024",
-    "version": "26_oct_2024",
-    "time": "2024-10-17T08:03:43Z",
-    "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/26_oct_2024/Turnip-24.2.5-EMULATOR.zip"
+    "name": "03_dec_2026-gcc",
+    "version": "03_dec_2026-gcc",
+    "time": "2026-12-02T20:14:40Z",
+    "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/03_dec_2026-gcc/Turnip-26.3.1-gcc-EMULATOR.zip"
   },
   "releases": [
     {
-      "name": "26_oct_2024",
-      "tagName": "26_oct_2024",
-      "publishedAt": "2024-10-17T08:03:43Z",
+      "name": "03_dec_2026-gcc",
+      "tagName": "03_dec_2026-gcc",
+      "publishedAt": "2026-12-02T20:14:40Z",
       "descriptionHTML": "",
       "releaseAssets": [
         {
-          "name": "Turnip-24.2.5-EMULATOR.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/26_oct_2024/Turnip-24.2.5-EMULATOR.zip",
-          "size": 2115148,
-          "downloadCount": 124
+          "name": "Turnip-26.3.1-gcc-EMULATOR.zip",
+          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/03_dec_2026-gcc/Turnip-26.3.1-gcc-EMULATOR.zip",
+          "size": 3229549,
+          "downloadCount": 13
         },
         {
-          "name": "Turnip-24.2.5-MAGISK-KSU.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/26_oct_2024/Turnip-24.2.5-MAGISK-KSU.zip",
-          "size": 2118254,
-          "downloadCount": 95
+          "name": "Turnip-26.3.1-gcc-MAGISK-KSU.zip",
+          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/03_dec_2026-gcc/Turnip-26.3.1-gcc-MAGISK-KSU.zip",
+          "size": 6462464,
+          "downloadCount": 7
+        },
+        {
+          "name": "vulkan.turnip.so",
+          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/03_dec_2026-gcc/vulkan.turnip.so",
+          "size": 15249457,
+          "downloadCount": 2
         }
       ]
     },
     {
-      "name": "4_oct_2024",
-      "tagName": "4_oct_2024",
-      "publishedAt": "2024-10-04T10:02:47Z",
+      "name": "29_nov_2026",
+      "tagName": "29_nov_2026",
+      "publishedAt": "2026-11-29T10:37:26Z",
       "descriptionHTML": "",
       "releaseAssets": [
         {
-          "name": "Turnip-24.2.4-EMULATOR.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/4_oct_2024/Turnip-24.2.4-EMULATOR.zip",
-          "size": 2114853,
-          "downloadCount": 143
+          "name": "Turnip-26.3.1-EMULATOR.zip",
+          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/29_nov_2026/Turnip-26.3.1-EMULATOR.zip",
+          "size": 2585874,
+          "downloadCount": 1049
         },
         {
-          "name": "Turnip-24.2.4-MAGISK-KSU.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/4_oct_2024/Turnip-24.2.4-MAGISK-KSU.zip",
-          "size": 2117604,
-          "downloadCount": 170
-        }
-      ]
-    },
-    {
-      "name": "19_sep_2024",
-      "tagName": "19_sep_2024",
-      "publishedAt": "2024-09-19T17:25:01Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
-        {
-          "name": "Turnip-24.2.3-EMULATOR.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/19_sep_2024/Turnip-24.2.3-EMULATOR.zip",
-          "size": 2114892,
-          "downloadCount": 224
+          "name": "Turnip-26.3.1-MAGISK-KSU.zip",
+          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/29_nov_2026/Turnip-26.3.1-MAGISK-KSU.zip",
+          "size": 5175131,
+          "downloadCount": 261
         },
         {
-          "name": "Turnip-24.2.3-MAGISK-KSU.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/19_sep_2024/Turnip-24.2.3-MAGISK-KSU.zip",
-          "size": 2117638,
-          "downloadCount": 308
-        }
-      ]
-    },
-    {
-      "name": "29_aug_2024",
-      "tagName": "29_aug_2024",
-      "publishedAt": "2024-08-29T11:26:37Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
-        {
-          "name": "Turnip-24.2.1-EMULATOR.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/29_aug_2024/Turnip-24.2.1-EMULATOR.zip",
-          "size": 2107067,
-          "downloadCount": 192
-        },
-        {
-          "name": "Turnip-24.2.1-MAGISK-KSU.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/29_aug_2024/Turnip-24.2.1-MAGISK-KSU.zip",
-          "size": 2109732,
-          "downloadCount": 210
-        }
-      ]
-    },
-    {
-      "name": "07_sep_2024",
-      "tagName": "07_sep_2024",
-      "publishedAt": "2024-09-06T21:23:16Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
-        {
-          "name": "Turnip-24.2.2-EMULATOR.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/07_sep_2024/Turnip-24.2.2-EMULATOR.zip",
-          "size": 2105726,
-          "downloadCount": 237
-        },
-        {
-          "name": "Turnip-24.2.2-MAGISK-KSU.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/07_sep_2024/Turnip-24.2.2-MAGISK-KSU.zip",
-          "size": 2108472,
-          "downloadCount": 200
-        }
-      ]
-    },
-    {
-      "name": "13_aug_2024",
-      "tagName": "13_aug_2024",
-      "publishedAt": "2024-08-13T16:34:29Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
-        {
-          "name": "Turnip-24.2-MAGISK-KSU.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/13_aug_2024/Turnip-24.2-MAGISK-KSU.zip",
-          "size": 2109908,
-          "downloadCount": 282
-        },
-        {
-          "name": "Turnip-24.2-EMULATOR.zip",
-          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/13_aug_2024/Turnip-24.2-EMULATOR.zip",
-          "size": 2107292,
-          "downloadCount": 322
+          "name": "vulkan.turnip.so",
+          "downloadUrl": "https://github.com/v3kt0r-87/Mesa-Turnip-Builder/releases/download/29_nov_2026/vulkan.turnip.so",
+          "size": 13953561,
+          "downloadCount": 82
         }
       ]
     }
