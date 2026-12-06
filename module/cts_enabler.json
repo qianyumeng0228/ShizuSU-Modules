@@ -1,0 +1,43 @@
+{
+  "readme": "# cts-enabler\n\nTurns on **Circle to Search with a long-press on the nav handle** on AOSP-based ROMs and GSIs that ship\nstock Launcher3 (Quickstep), such as the duo-de ROM for the Surface Duo.\n\nShips as one Magisk module: a small Xposed module (for Vector / LSPosed) plus a boot script.\n\n## Why it doesn't work out of the box\n\nAOSP Launcher3 on Android 15+ already includes the full long-press-nav-handle → Circle to Search code\n(`NavHandleLongPressHandler` → `ContextualSearchInvoker` → `ContextualSearchManager`). Three things stop it:\n\n| Gate | Fix |\n| --- | --- |\n| The `launcher/ENABLE_LONG_PRESS_NAV_HANDLE` device_config flag is off | The boot script sets it as root and pauses server sync until the next reboot |\n| Launcher3 doesn't request `ACCESS_CONTEXTUAL_SEARCH`, so `startContextualSearch` throws a `SecurityException` | An Xposed hook in system_server lets **only** `com.android.launcher3` pass that one check |\n| The Google app refuses on devices it doesn't consider eligible (`Omni invocation failed: not enabled`) | An Xposed hook reports a Pixel 9 **inside the Google app only**. The rest of the system is unchanged |\n\nThe boot script also sets the `search_*_enabled` secure settings, and re-enables the Xposed module and its\nscope in Vector / LSPosed. Because it runs every boot, OTAs and server syncs can't quietly undo the setup.\n\n## Requirements\n\n- Android 15+ with AOSP Launcher3 Quickstep (`com.android.launcher3`) and gesture navigation\n- Magisk with **Zygisk enabled**\n- [Vector](https://github.com/JingMatrix/Vector) (or LSPosed)\n- The Google app\n\n## Install\n\n1. Flash `cts-enabler-magisk-vX.Y.zip` from the [releases](../../releases) in Magisk.\n2. Reboot. **On first install, reboot a second time**: the first boot enables the Xposed module, and the\n   second loads its system_server hook.\n3. Hold the nav handle.\n\nIf it doesn't work, check `/data/adb/modules/cts_enabler/last_boot.log` and `adb logcat | grep -E \"NavHandleLongPress|omni\"`.\n\nOnce installed, Magisk checks for new versions on its own (from v1.3 on).\n\n## Releasing\n\nBump `version` / `versionCode` in `magisk/module.prop` (and the APK's `versionCode` in `AndroidManifest.xml`),\nrun `./build.sh`, and add a `CHANGELOG.md` entry. Then commit (including the regenerated `update.json`), push,\nand publish a release named `vX.Y` with the zip attached.\n\n## Uninstall\n\nRemove the module in Magisk and reboot. `uninstall.sh` deletes the launcher flag and turns device_config sync\nback on.\n\n## Build\n\nNeeds a JDK and the Android SDK (build-tools 37, platform android-36):\n\n```sh\n./build.sh   # → cts-enabler.apk and cts-enabler-magisk-vX.Y.zip\n```\n\nThe Xposed API is compiled against minimal local stubs in `stubs/` and kept out of the dex. The first build\ngenerates `debug.keystore`. Keep it, because updates must be signed with the same key.\n\n## Notes\n\n- Tested on a Surface Duo running duo-de (Android 16) with Vector v2.2.\n- The Pixel identity is set in `PROPS` in `src/dev/local/ctsenabler/Hook.java`. If a Google app update stops\n  accepting it, change it to a newer Pixel.\n- Spoofing changes what Google sees about your device inside the Google app. Use at your own risk.\n\n## License\n\n[MIT](LICENSE)\n",
+  "readmeHTML": "<h1>cts-enabler</h1>\n\n<p>Turns on <b>Circle to Search with a long-press on the nav handle</b> on AOSP-based ROMs and GSIs that ship</p>\n<p>stock Launcher3 (Quickstep), such as the duo-de ROM for the Surface Duo.</p>\n\n<p>Ships as one Magisk module: a small Xposed module (for Vector / LSPosed) plus a boot script.</p>\n\n<h2>Why it doesn't work out of the box</h2>\n\n<p>AOSP Launcher3 on Android 15+ already includes the full long-press-nav-handle → Circle to Search code</p>\n<p>(<code>NavHandleLongPressHandler</code> → <code>ContextualSearchInvoker</code> → <code>ContextualSearchManager</code>). Three things stop it:</p>\n\n<p>| Gate | Fix |</p>\n<p>| --- | --- |</p>\n<p>| The <code>launcher/ENABLE_LONG_PRESS_NAV_HANDLE</code> device_config flag is off | The boot script sets it as root and pauses server sync until the next reboot |</p>\n<p>| Launcher3 doesn't request <code>ACCESS_CONTEXTUAL_SEARCH</code>, so <code>startContextualSearch</code> throws a <code>SecurityException</code> | An Xposed hook in system_server lets <b>only</b> <code>com.android.launcher3</code> pass that one check |</p>\n<p>| The Google app refuses on devices it doesn't consider eligible (<code>Omni invocation failed: not enabled</code>) | An Xposed hook reports a Pixel 9 <b>inside the Google app only</b>. The rest of the system is unchanged |</p>\n\n<p>The boot script also sets the <code>search_*_enabled</code> secure settings, and re-enables the Xposed module and its</p>\n<p>scope in Vector / LSPosed. Because it runs every boot, OTAs and server syncs can't quietly undo the setup.</p>\n\n<h2>Requirements</h2>\n\n<li>Android 15+ with AOSP Launcher3 Quickstep (`com.android.launcher3`) and gesture navigation</li>\n<li>Magisk with **Zygisk enabled**</li>\n<li>[Vector](https://github.com/JingMatrix/Vector) (or LSPosed)</li>\n<li>The Google app</li>\n\n<h2>Install</h2>\n\n<li>Flash `cts-enabler-magisk-vX.Y.zip` from the [releases](../../releases) in Magisk.</li>\n<li>Reboot. **On first install, reboot a second time**: the first boot enables the Xposed module, and the</li>\n<p>   second loads its system_server hook.</p>\n<li>Hold the nav handle.</li>\n\n<p>If it doesn't work, check <code>/data/adb/modules/cts_enabler/last_boot.log</code> and <code>adb logcat | grep -E \"NavHandleLongPress|omni\"</code>.</p>\n\n<p>Once installed, Magisk checks for new versions on its own (from v1.3 on).</p>\n\n<h2>Releasing</h2>\n\n<p>Bump <code>version</code> / <code>versionCode</code> in <code>magisk/module.prop</code> (and the APK's <code>versionCode</code> in <code>AndroidManifest.xml</code>),</p>\n<p>run <code>./build.sh</code>, and add a <code>CHANGELOG.md</code> entry. Then commit (including the regenerated <code>update.json</code>), push,</p>\n<p>and publish a release named <code>vX.Y</code> with the zip attached.</p>\n\n<h2>Uninstall</h2>\n\n<p>Remove the module in Magisk and reboot. <code>uninstall.sh</code> deletes the launcher flag and turns device_config sync</p>\n<p>back on.</p>\n\n<h2>Build</h2>\n\n<p>Needs a JDK and the Android SDK (build-tools 37, platform android-36):</p>\n\n<pre>./build.sh   # → cts-enabler.apk and cts-enabler-magisk-vX.Y.zip</pre>\n\n<p>The Xposed API is compiled against minimal local stubs in <code>stubs/</code> and kept out of the dex. The first build</p>\n<p>generates <code>debug.keystore</code>. Keep it, because updates must be signed with the same key.</p>\n\n<h2>Notes</h2>\n\n<li>Tested on a Surface Duo running duo-de (Android 16) with Vector v2.2.</li>\n<li>The Pixel identity is set in `PROPS` in `src/dev/local/ctsenabler/Hook.java`. If a Google app update stops</li>\n<p>  accepting it, change it to a newer Pixel.</p>\n<li>Spoofing changes what Google sees about your device inside the Google app. Use at your own risk.</li>\n\n<h2>License</h2>\n\n<p><a href=\"LICENSE\">MIT</a></p>",
+  "homepageUrl": "https://github.com/draumaz/cts-enabler",
+  "sourceUrl": "https://github.com/draumaz/cts-enabler",
+  "url": "https://github.com/draumaz/cts-enabler",
+  "latestRelease": {
+    "name": "v1.3",
+    "version": "v1.3",
+    "time": "2026-12-04T23:50:27Z",
+    "downloadUrl": "https://github.com/draumaz/cts-enabler/releases/download/v1.3/cts-enabler-magisk-v1.3.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.3",
+      "tagName": "v1.3",
+      "publishedAt": "2026-12-04T23:50:27Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "cts-enabler-magisk-v1.3.zip",
+          "downloadUrl": "https://github.com/draumaz/cts-enabler/releases/download/v1.3/cts-enabler-magisk-v1.3.zip",
+          "size": 12926,
+          "downloadCount": 6
+        }
+      ]
+    },
+    {
+      "name": "v1.2",
+      "tagName": "v1.2",
+      "publishedAt": "2026-12-04T23:48:54Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "cts-enabler-magisk-v1.2.zip",
+          "downloadUrl": "https://github.com/draumaz/cts-enabler/releases/download/v1.2/cts-enabler-magisk-v1.2.zip",
+          "size": 12870,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}
