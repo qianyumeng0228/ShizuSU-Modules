@@ -1,0 +1,135 @@
+{
+  "readme": "# RefreshRateSwitcher\r\n\r\n小米平板 / 红米 K Pad（`25079RPDCC` / `turner`）与小米 17 Pro 的**刷新率切换器**，\r\n带 KernelSU 模块（常驻通知 / 点击切换并锁定刷新率），支持按应用自动切换。\r\n\r\n## 功能\r\n\r\n- 一键切换 / 锁定刷新率（24 / 30 / 60 / 90 / 120 Hz 等，按机型实际模式列出）\r\n- 常驻通知：点击切换、通知内快捷挡位\r\n- 悬浮窗面板：长按拖动位置、⟲ 恢复默认位置、进入应用\r\n  - **位置记忆按竖屏 / 横屏分别保存**，两种 UI 共享同一份记忆\r\n- 按应用自动切换：前台应用规则，触发时**不改变锁定状态**\r\n- LTPO 屏幕：自动解除无效锁定，界面显示「由 LTPO 控制 / 最高到 N Hz」\r\n- 应用列表：下拉刷新（MIUIX 原生）、规则应用置顶排序、实时图标缓存\r\n- 双主题：MIUIX 与 Material 3 Expressive，可切换；横屏精简顶栏\r\n- KSU 模块：开机自动拉起、崩溃守护\r\n\r\n## 版本\r\n\r\n| 版本 | 说明 |\r\n|---|---|\r\n| **4.2.1.7** | **升级到 MIUIX 0.9.4 正式版**（Compose 1.12 / AGP 9.1 / compileSdk 37 / minSdk 33），新增 0.9.x 兼容层 |\r\n| 4.2.1.6 | **修复系统常驻「正在其他应用的上层显示内容」**：释放无 root 兜底用的 1x1 透明悬浮窗 |\r\n| 4.2.1.5 | 彻底移除 root 授权悬浮窗；改为打开 App 时跳转系统设置由用户手动授权 |\r\n| 4.2.1.4 | 悬浮窗权限仅在面板显示期间存在（隐藏即收回），彻底消除系统「正在其他应用的上层显示内容」提示 |\r\n| 4.2.1.3 | 不再自动授予悬浮窗权限（避免系统一直提示「悬浮窗在前台」） |\r\n| 4.2.1.2 | 通知栏不再提供长按选项（快捷挡位 / 锁定），仅保留点击弹出面板 |\r\n| 4.2.1.1 | 面板长按震动反馈、⟲ 恢复默认位置图标、拖拽说明、面板投影与描边 |\r\n| 4.2.1 | 面板长按拖动、位置分方向记忆、悬浮窗图标化按钮 |\r\n| 4.2.0 | 长按拖动 + 位置记忆（初版） |\r\n| 4.1.1 | MIUIX 0.8.8、流畅搜索动画、自动化不改锁定、LTPO 自动解锁 |\r\n| 4.1.0 | 移除 LSPosed 实现、LTPO 语义改为「最高到」、toast 精简 |\r\n\r\n## 构建\r\n\r\n需要 JDK 21、Android SDK（compileSdk 36 / minSdk 29）、Gradle 8.14.3、AGP 8.13.2。\r\n\r\n```bash\r\ngradle :app:assembleRelease\r\n```\r\n\r\n## 产物\r\n\r\n- `release/RefreshRateSwitcher-4.2.1.1.apk` —— 主程序\r\n- `release/RefreshRateSwitcher-4.2.1.1-KSU.zip` —— KernelSU 模块（内含同一 APK）\r\n\r\n## 模块\r\n\r\n`ksu_module/` 为 KernelSU 模块源文件；把 `module.prop`、`service.sh`、`action.sh`、\r\n`uninstall.sh` 与 APK 一起打包为 zip 即为可刷入模块。\r\n",
+  "readmeHTML": "<h1>RefreshRateSwitcher</h1>\n\n<p>小米平板 / 红米 K Pad（<code>25079RPDCC</code> / <code>turner</code>）与小米 17 Pro 的<b>刷新率切换器</b>，</p>\n<p>带 KernelSU 模块（常驻通知 / 点击切换并锁定刷新率），支持按应用自动切换。</p>\n\n<h2>功能</h2>\n\n<li>一键切换 / 锁定刷新率（24 / 30 / 60 / 90 / 120 Hz 等，按机型实际模式列出）</li>\n<li>常驻通知：点击切换、通知内快捷挡位</li>\n<li>悬浮窗面板：长按拖动位置、⟲ 恢复默认位置、进入应用</li>\n<p>  - <b>位置记忆按竖屏 / 横屏分别保存</b>，两种 UI 共享同一份记忆</p>\n<li>按应用自动切换：前台应用规则，触发时**不改变锁定状态**</li>\n<li>LTPO 屏幕：自动解除无效锁定，界面显示「由 LTPO 控制 / 最高到 N Hz」</li>\n<li>应用列表：下拉刷新（MIUIX 原生）、规则应用置顶排序、实时图标缓存</li>\n<li>双主题：MIUIX 与 Material 3 Expressive，可切换；横屏精简顶栏</li>\n<li>KSU 模块：开机自动拉起、崩溃守护</li>\n\n<h2>版本</h2>\n\n<p>| 版本 | 说明 |</p>\n<p>|---|---|</p>\n<p>| <b>4.2.1.7</b> | <b>升级到 MIUIX 0.9.4 正式版</b>（Compose 1.12 / AGP 9.1 / compileSdk 37 / minSdk 33），新增 0.9.x 兼容层 |</p>\n<p>| 4.2.1.6 | <b>修复系统常驻「正在其他应用的上层显示内容」</b>：释放无 root 兜底用的 1x1 透明悬浮窗 |</p>\n<p>| 4.2.1.5 | 彻底移除 root 授权悬浮窗；改为打开 App 时跳转系统设置由用户手动授权 |</p>\n<p>| 4.2.1.4 | 悬浮窗权限仅在面板显示期间存在（隐藏即收回），彻底消除系统「正在其他应用的上层显示内容」提示 |</p>\n<p>| 4.2.1.3 | 不再自动授予悬浮窗权限（避免系统一直提示「悬浮窗在前台」） |</p>\n<p>| 4.2.1.2 | 通知栏不再提供长按选项（快捷挡位 / 锁定），仅保留点击弹出面板 |</p>\n<p>| 4.2.1.1 | 面板长按震动反馈、⟲ 恢复默认位置图标、拖拽说明、面板投影与描边 |</p>\n<p>| 4.2.1 | 面板长按拖动、位置分方向记忆、悬浮窗图标化按钮 |</p>\n<p>| 4.2.0 | 长按拖动 + 位置记忆（初版） |</p>\n<p>| 4.1.1 | MIUIX 0.8.8、流畅搜索动画、自动化不改锁定、LTPO 自动解锁 |</p>\n<p>| 4.1.0 | 移除 LSPosed 实现、LTPO 语义改为「最高到」、toast 精简 |</p>\n\n<h2>构建</h2>\n\n<p>需要 JDK 21、Android SDK（compileSdk 36 / minSdk 29）、Gradle 8.14.3、AGP 8.13.2。</p>\n\n<pre>gradle :app:assembleRelease</pre>\n\n<h2>产物</h2>\n\n<li>`release/RefreshRateSwitcher-4.2.1.1.apk` —— 主程序</li>\n<li>`release/RefreshRateSwitcher-4.2.1.1-KSU.zip` —— KernelSU 模块（内含同一 APK）</li>\n\n<h2>模块</h2>\n\n<p><code>ksu_module/</code> 为 KernelSU 模块源文件；把 <code>module.prop</code>、<code>service.sh</code>、<code>action.sh</code>、</p>\n<p><code>uninstall.sh</code> 与 APK 一起打包为 zip 即为可刷入模块。</p>",
+  "homepageUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher",
+  "sourceUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher",
+  "url": "https://github.com/XGMRXXC/RefreshRateSwitcher",
+  "latestRelease": {
+    "name": "v4.2.2",
+    "version": "v4.2.2",
+    "time": "2026-10-20T16:14:24Z",
+    "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v4.2.2/RefreshSwitch-KSU-module-4.2.2.zip"
+  },
+  "releases": [
+    {
+      "name": "v4.2.2",
+      "tagName": "v4.2.2",
+      "publishedAt": "2026-10-20T16:14:24Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RefreshSwitch-4.2.2.apk",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v4.2.2/RefreshSwitch-4.2.2.apk",
+          "size": 3407468,
+          "downloadCount": 34
+        },
+        {
+          "name": "RefreshSwitch-KSU-module-4.2.2.zip",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v4.2.2/RefreshSwitch-KSU-module-4.2.2.zip",
+          "size": 1533568,
+          "downloadCount": 20
+        }
+      ]
+    },
+    {
+      "name": "v4.2.1.8",
+      "tagName": "v4.2.1.8",
+      "publishedAt": "2026-09-24T12:59:33Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RefreshSwitch-4.2.1.8.apk",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v4.2.1.8/RefreshSwitch-4.2.1.8.apk",
+          "size": 3391089,
+          "downloadCount": 37
+        },
+        {
+          "name": "RefreshSwitch-KSU-module-4.2.1.8.zip",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v4.2.1.8/RefreshSwitch-KSU-module-4.2.1.8.zip",
+          "size": 1530058,
+          "downloadCount": 27
+        }
+      ]
+    },
+    {
+      "name": "v4.2.1.7",
+      "tagName": "v4.2.1.7",
+      "publishedAt": "2026-09-22T16:50:25Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RefreshSwitch-4.2.1.7.apk",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v4.2.1.7/RefreshSwitch-4.2.1.7.apk",
+          "size": 3391042,
+          "downloadCount": 7
+        },
+        {
+          "name": "RefreshSwitch-KSU-module-4.2.1.7.zip",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v4.2.1.7/RefreshSwitch-KSU-module-4.2.1.7.zip",
+          "size": 1529109,
+          "downloadCount": 7
+        }
+      ]
+    },
+    {
+      "name": "4.2.1.6",
+      "tagName": "4.2.1.6",
+      "publishedAt": "2026-09-19T07:22:25Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RefreshRateSwitcher-4.2.1.6.apk",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/4.2.1.6/RefreshRateSwitcher-4.2.1.6.apk",
+          "size": 2766050,
+          "downloadCount": 14
+        },
+        {
+          "name": "RefreshRateSwitcher-4.2.1.6-KSU.zip",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/4.2.1.6/RefreshRateSwitcher-4.2.1.6-KSU.zip",
+          "size": 1331696,
+          "downloadCount": 7
+        }
+      ]
+    },
+    {
+      "name": "4.2.1.2",
+      "tagName": "4.2.1.2",
+      "publishedAt": "2026-09-16T09:56:02Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RefreshRateSwitcher-4.2.1.2.apk",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/4.2.1.2/RefreshRateSwitcher-4.2.1.2.apk",
+          "size": 2766052,
+          "downloadCount": 15
+        },
+        {
+          "name": "RefreshRateSwitcher-4.2.1.2-KSU.zip",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/4.2.1.2/RefreshRateSwitcher-4.2.1.2-KSU.zip",
+          "size": 1331573,
+          "downloadCount": 16
+        }
+      ]
+    },
+    {
+      "name": "v3.3",
+      "tagName": "v3.3",
+      "publishedAt": "2026-09-15T14:01:18Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RefreshSwitch-3.3.apk",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v3.3/RefreshSwitch-3.3.apk",
+          "size": 2273511,
+          "downloadCount": 3
+        },
+        {
+          "name": "XiaomiPadFreshRateSwitcher-KSU-module-3.3.zip",
+          "downloadUrl": "https://github.com/XGMRXXC/RefreshRateSwitcher/releases/download/v3.3/XiaomiPadFreshRateSwitcher-KSU-module-3.3.zip",
+          "size": 1080733,
+          "downloadCount": 2
+        }
+      ]
+    }
+  ]
+}

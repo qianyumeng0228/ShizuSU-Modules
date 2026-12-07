@@ -1,0 +1,135 @@
+{
+  "readme": "# Redmi Sunucu — turn an old rooted Android phone into a 24/7 home server\n\n**English** · [Türkçe](README.tr.md)\n\n**Got an old phone with a broken screen? Make it a home server:** web dashboard, file server, battery protection, downloads (links, torrents, YouTube), a Telegram download bot, Google Photos bridge and remote access — all in one Magisk module, written in Rust.\n\n> ⬇️ **Download:** [latest release](../../releases/latest) (`redmi-sunucu-vX.Y.Z.zip`, flash in Magisk)\n>\n> 🌐 **Language:** the web panel, Telegram bot and installer speak **English and Turkish**. They follow the phone's language (Turkish phone → Turkish, anything else → English); you can change it in the panel (Status → Update card → Language).\n\nBuilt and used daily on a Redmi Note 10 Pro (`sweet`) with a dead display. It should work on other rooted arm64 phones with Magisk (or KernelSU), but only this phone is tested.\n\n## Features\n\n- **Web dashboard:** battery %, temperature, charging state, free space, memory, network addresses\n- **File server:** upload, download, browse, delete from the browser; play video and music with seeking; open images, PDFs and text\n- **Battery protection (charge limit):** starts charging at 40 %, stops at 80 %, stops above 45 °C; charging is always restored if the program stops. Optional charge current limit (mA). Also scans [ACC](https://github.com/VR-25/acc)'s list of control files\n- **Phone tab:** see and use the broken-screen phone from the browser (scrcpy-server: tap, swipe, Back/Home/Power, type text); read notifications and SMS\n- **Service manager:** starts the programs you add and restarts them if they crash\n- **Self-protection:** restarts within 5 s if it crashes; tuned against Android's low-memory killer, deep sleep and network throttling\n- **Remote access (Tailscale):** reach the panel from outside over mobile data, encrypted, no port forwarding\n- **File tools:** extract archives (zip, 7z, rar, tar.gz…), make zip/7z, convert video to MP4/720p/MP3 (7-Zip + ffmpeg on the phone)\n- **Search, thumbnails, sharing:** filename search, photo/video thumbnails, password-less time-limited share links\n- **Cloud:** upload or move files to Google Drive, OneDrive, Mega, WebDAV… (any rclone remote); Google sign-in works from the panel on a screenless phone\n- **Download tab:** paste a link, magnet or .torrent; the phone downloads on your home connection (progress, speed, pause, cancel, pick files inside a torrent, auto-download new episodes from RSS)\n- **Video sites:** paste a YouTube / ok.ru… link and choose quality (4K to 144p, audio-only M4A/MP3) with sizes; optional subtitles. yt-dlp + ffmpeg are bundled and updated from the panel\n- **Telegram download bot:** add the bot to a group and post a link; the phone downloads it and the bot uploads the file to the group. Instagram, TikTok, X, Facebook and YouTube Shorts links download instantly (photos and albums via gallery-dl), IDM stream links work too; files over 2 GB are split. Send files from the PC or the phone to the group from the panel\n- **Google Photos bridge:** photos/videos from your PC and other phones arrive via Syncthing, Google Photos backs them up from this phone, and uploaded files are removed after a delay. Per-file history in the panel, Telegram alerts, and a free-space guard so large archives never fill the phone\n- **Notes vault (MCP):** an Obsidian vault synced with Syncthing, served by an MCP server over Tailscale Funnel so an AI assistant can search and edit notes even when the PC is off\n- **Update from the panel:** new versions are announced in the panel; **Update** downloads, verifies and installs them via Magisk — no PC needed\n- **Wireless ADB:** port 5555 opens on every boot (`adb connect PHONE_IP:5555`)\n\n## Install\n\n1. Download `redmi-sunucu-vX.Y.Z.zip` from [Releases](../../releases).\n2. Install it as a module in Magisk (or from a PC: `adb push` then `su -c magisk --install-module file.zip`).\n3. Reboot the phone.\n4. On a device in the same Wi-Fi, open `http://PHONE_IP:8080`.\n5. User name `admin`. To see the password: `adb shell su -c /data/adb/modules/redmi-sunucu/redmi-sunucu sifre`\n\nPhone screen completely dead and USB debugging off? See [ekransiz-android-scrcpy](https://github.com/bengutamga/ekransiz-android-scrcpy) and [telefon-ekrani](https://github.com/bengutamga/telefon-ekrani).\n\n## Remote access (Tailscale)\n\n1. Create a free Tailscale account: https://tailscale.com\n2. Open the panel on your home network, press **Tailscale'e giriş yap** (sign in to Tailscale) in the *Uzaktan erişim* (remote access) card and approve with your account.\n3. Install Tailscale on the phone you carry and sign in with the same account.\n4. Open the `http://100.x.x.x:8080` address shown on the card (works on mobile data).\n\nTailscale runs in userspace mode: it doesn't touch the phone's own network routing, it only forwards incoming connections to the panel (and wireless ADB). Only devices in your Tailscale account can connect.\n\n## Settings\n\nFile: `/data/adb/redmi-sunucu/ayar.toml` (created on first start). Reboot after editing.\n\n```toml\nport = 8080\nkullanici = \"admin\"                 # user name\nsifre = \"...\"                       # password; empty = generate a new one\ndosya_klasoru = \"/sdcard/Sunucu\"    # shared folder\ngunluk_dosyasi = \"/data/adb/redmi-sunucu/gunluk.txt\"   # log file\n\n[pil]                   # battery\naktif = true\nalt_sinir = 40          # start charging below this %\nust_sinir = 80          # stop charging at this %\nmax_sicaklik = 45.0     # °C, stop charging above\naralik_sn = 30          # check interval, seconds\n\n[tailscale]\naktif = true            # remote access\ntun = false             # true: try a TUN interface (touches the phone's routing)\nmakine_adi = \"redmi-sunucu\"\n\n[indirme]               # downloads\naktif = true\nayni_anda = 2           # parallel downloads\nmin_bos_yuzde = 5       # pause downloads below this free-space %\npaylasim_dakika = 0     # minutes to seed after a torrent finishes\nhiz_siniri_kb = 0       # total speed limit KB/s; 0 = unlimited\n\n[guncelleme]            # updates\notomatik_kontrol = true # check on start and every 12 h (never installs by itself)\n```\n\nTo skip a system tweak, create an empty file in `/data/adb/redmi-sunucu/`:\n`ayar-yok-uyku-kilidi` (no wake lock), `ayar-yok-doze` (keep Doze), `ayar-yok-kablosuz-adb` (no wireless ADB), `ayar-yok-tailscale` (no remote access).\n\n## Test battery protection\n\n```\nadb shell su -c /data/adb/modules/redmi-sunucu/redmi-sunucu pil-test          # list control files\nadb shell su -c /data/adb/modules/redmi-sunucu/redmi-sunucu pil-test --dene   # cut charging for 10 s, then restore\n```\n\n## Uninstall\n\nRemove the module in Magisk and reboot. Charging, sleep and Doze settings return to normal. Settings and logs stay in `/data/adb/redmi-sunucu`.\n\n## Security\n\nThe panel is password-protected. On the home network the connection is plain HTTP. Use Tailscale (end-to-end encrypted) for outside access — do not expose the port to the internet through your router.\n\n## License\n\n[MIT](LICENSE)\n",
+  "readmeHTML": "<h1>Redmi Sunucu — turn an old rooted Android phone into a 24/7 home server</h1>\n\n<p><b>English</b> · <a href=\"README.tr.md\">Türkçe</a></p>\n\n<p><b>Got an old phone with a broken screen? Make it a home server:</b> web dashboard, file server, battery protection, downloads (links, torrents, YouTube), a Telegram download bot, Google Photos bridge and remote access — all in one Magisk module, written in Rust.</p>\n\n<p>> ⬇️ <b>Download:</b> <a href=\"../../releases/latest\">latest release</a> (<code>redmi-sunucu-vX.Y.Z.zip</code>, flash in Magisk)</p>\n<p>></p>\n<p>> 🌐 <b>Language:</b> the web panel, Telegram bot and installer speak <b>English and Turkish</b>. They follow the phone's language (Turkish phone → Turkish, anything else → English); you can change it in the panel (Status → Update card → Language).</p>\n\n<p>Built and used daily on a Redmi Note 10 Pro (<code>sweet</code>) with a dead display. It should work on other rooted arm64 phones with Magisk (or KernelSU), but only this phone is tested.</p>\n\n<h2>Features</h2>\n\n<li>**Web dashboard:** battery %, temperature, charging state, free space, memory, network addresses</li>\n<li>**File server:** upload, download, browse, delete from the browser; play video and music with seeking; open images, PDFs and text</li>\n<li>**Battery protection (charge limit):** starts charging at 40 %, stops at 80 %, stops above 45 °C; charging is always restored if the program stops. Optional charge current limit (mA). Also scans [ACC](https://github.com/VR-25/acc)'s list of control files</li>\n<li>**Phone tab:** see and use the broken-screen phone from the browser (scrcpy-server: tap, swipe, Back/Home/Power, type text); read notifications and SMS</li>\n<li>**Service manager:** starts the programs you add and restarts them if they crash</li>\n<li>**Self-protection:** restarts within 5 s if it crashes; tuned against Android's low-memory killer, deep sleep and network throttling</li>\n<li>**Remote access (Tailscale):** reach the panel from outside over mobile data, encrypted, no port forwarding</li>\n<li>**File tools:** extract archives (zip, 7z, rar, tar.gz…), make zip/7z, convert video to MP4/720p/MP3 (7-Zip + ffmpeg on the phone)</li>\n<li>**Search, thumbnails, sharing:** filename search, photo/video thumbnails, password-less time-limited share links</li>\n<li>**Cloud:** upload or move files to Google Drive, OneDrive, Mega, WebDAV… (any rclone remote); Google sign-in works from the panel on a screenless phone</li>\n<li>**Download tab:** paste a link, magnet or .torrent; the phone downloads on your home connection (progress, speed, pause, cancel, pick files inside a torrent, auto-download new episodes from RSS)</li>\n<li>**Video sites:** paste a YouTube / ok.ru… link and choose quality (4K to 144p, audio-only M4A/MP3) with sizes; optional subtitles. yt-dlp + ffmpeg are bundled and updated from the panel</li>\n<li>**Telegram download bot:** add the bot to a group and post a link; the phone downloads it and the bot uploads the file to the group. Instagram, TikTok, X, Facebook and YouTube Shorts links download instantly (photos and albums via gallery-dl), IDM stream links work too; files over 2 GB are split. Send files from the PC or the phone to the group from the panel</li>\n<li>**Google Photos bridge:** photos/videos from your PC and other phones arrive via Syncthing, Google Photos backs them up from this phone, and uploaded files are removed after a delay. Per-file history in the panel, Telegram alerts, and a free-space guard so large archives never fill the phone</li>\n<li>**Notes vault (MCP):** an Obsidian vault synced with Syncthing, served by an MCP server over Tailscale Funnel so an AI assistant can search and edit notes even when the PC is off</li>\n<li>**Update from the panel:** new versions are announced in the panel; **Update** downloads, verifies and installs them via Magisk — no PC needed</li>\n<li>**Wireless ADB:** port 5555 opens on every boot (`adb connect PHONE_IP:5555`)</li>\n\n<h2>Install</h2>\n\n<li>Download `redmi-sunucu-vX.Y.Z.zip` from [Releases](../../releases).</li>\n<li>Install it as a module in Magisk (or from a PC: `adb push` then `su -c magisk --install-module file.zip`).</li>\n<li>Reboot the phone.</li>\n<li>On a device in the same Wi-Fi, open `http://PHONE_IP:8080`.</li>\n<li>User name `admin`. To see the password: `adb shell su -c /data/adb/modules/redmi-sunucu/redmi-sunucu sifre`</li>\n\n<p>Phone screen completely dead and USB debugging off? See <a href=\"https://github.com/bengutamga/ekransiz-android-scrcpy\">ekransiz-android-scrcpy</a> and <a href=\"https://github.com/bengutamga/telefon-ekrani\">telefon-ekrani</a>.</p>\n\n<h2>Remote access (Tailscale)</h2>\n\n<li>Create a free Tailscale account: https://tailscale.com</li>\n<li>Open the panel on your home network, press **Tailscale'e giriş yap** (sign in to Tailscale) in the *Uzaktan erişim* (remote access) card and approve with your account.</li>\n<li>Install Tailscale on the phone you carry and sign in with the same account.</li>\n<li>Open the `http://100.x.x.x:8080` address shown on the card (works on mobile data).</li>\n\n<p>Tailscale runs in userspace mode: it doesn't touch the phone's own network routing, it only forwards incoming connections to the panel (and wireless ADB). Only devices in your Tailscale account can connect.</p>\n\n<h2>Settings</h2>\n\n<p>File: <code>/data/adb/redmi-sunucu/ayar.toml</code> (created on first start). Reboot after editing.</p>\n\n<pre>port = 8080\nkullanici = \"admin\"                 # user name\nsifre = \"...\"                       # password; empty = generate a new one\ndosya_klasoru = \"/sdcard/Sunucu\"    # shared folder\ngunluk_dosyasi = \"/data/adb/redmi-sunucu/gunluk.txt\"   # log file\n\n[pil]                   # battery\naktif = true\nalt_sinir = 40          # start charging below this %\nust_sinir = 80          # stop charging at this %\nmax_sicaklik = 45.0     # °C, stop charging above\naralik_sn = 30          # check interval, seconds\n\n[tailscale]\naktif = true            # remote access\ntun = false             # true: try a TUN interface (touches the phone's routing)\nmakine_adi = \"redmi-sunucu\"\n\n[indirme]               # downloads\naktif = true\nayni_anda = 2           # parallel downloads\nmin_bos_yuzde = 5       # pause downloads below this free-space %\npaylasim_dakika = 0     # minutes to seed after a torrent finishes\nhiz_siniri_kb = 0       # total speed limit KB/s; 0 = unlimited\n\n[guncelleme]            # updates\notomatik_kontrol = true # check on start and every 12 h (never installs by itself)</pre>\n\n<p>To skip a system tweak, create an empty file in <code>/data/adb/redmi-sunucu/</code>:</p>\n<p><code>ayar-yok-uyku-kilidi</code> (no wake lock), <code>ayar-yok-doze</code> (keep Doze), <code>ayar-yok-kablosuz-adb</code> (no wireless ADB), <code>ayar-yok-tailscale</code> (no remote access).</p>\n\n<h2>Test battery protection</h2>\n\n<pre>adb shell su -c /data/adb/modules/redmi-sunucu/redmi-sunucu pil-test          # list control files\nadb shell su -c /data/adb/modules/redmi-sunucu/redmi-sunucu pil-test --dene   # cut charging for 10 s, then restore</pre>\n\n<h2>Uninstall</h2>\n\n<p>Remove the module in Magisk and reboot. Charging, sleep and Doze settings return to normal. Settings and logs stay in <code>/data/adb/redmi-sunucu</code>.</p>\n\n<h2>Security</h2>\n\n<p>The panel is password-protected. On the home network the connection is plain HTTP. Use Tailscale (end-to-end encrypted) for outside access — do not expose the port to the internet through your router.</p>\n\n<h2>License</h2>\n\n<p><a href=\"LICENSE\">MIT</a></p>",
+  "homepageUrl": "https://github.com/bengutamga/redmi-sunucu",
+  "sourceUrl": "https://github.com/bengutamga/redmi-sunucu",
+  "url": "https://github.com/bengutamga/redmi-sunucu",
+  "latestRelease": {
+    "name": "v0.5.0",
+    "version": "v0.5.0",
+    "time": "2026-11-29T18:55:52Z",
+    "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.5.0/redmi-sunucu-v0.5.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.5.0",
+      "tagName": "v0.5.0",
+      "publishedAt": "2026-11-29T18:55:52Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "redmi-sunucu-v0.5.0.zip",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.5.0/redmi-sunucu-v0.5.0.zip",
+          "size": 25820114,
+          "downloadCount": 7
+        },
+        {
+          "name": "redmi-sunucu-arm64",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.5.0/redmi-sunucu-arm64",
+          "size": 2911128,
+          "downloadCount": 3
+        }
+      ]
+    },
+    {
+      "name": "v0.4.0",
+      "tagName": "v0.4.0",
+      "publishedAt": "2026-11-29T18:51:15Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "redmi-sunucu-arm64",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.4.0/redmi-sunucu-arm64",
+          "size": 2892648,
+          "downloadCount": 2
+        },
+        {
+          "name": "redmi-sunucu-v0.4.0.zip",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.4.0/redmi-sunucu-v0.4.0.zip",
+          "size": 25810406,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.3.0",
+      "tagName": "v0.3.0",
+      "publishedAt": "2026-11-29T18:43:05Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "redmi-sunucu-arm64",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.3.0/redmi-sunucu-arm64",
+          "size": 2759424,
+          "downloadCount": 2
+        },
+        {
+          "name": "redmi-sunucu-v0.3.0.zip",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.3.0/redmi-sunucu-v0.3.0.zip",
+          "size": 19952941,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.2.0",
+      "tagName": "v0.2.0",
+      "publishedAt": "2026-11-29T18:27:31Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "redmi-sunucu-arm64",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.2.0/redmi-sunucu-arm64",
+          "size": 1576384,
+          "downloadCount": 2
+        },
+        {
+          "name": "redmi-sunucu-v0.2.0.zip",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.2.0/redmi-sunucu-v0.2.0.zip",
+          "size": 19282904,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.1.1",
+      "tagName": "v0.1.1",
+      "publishedAt": "2026-11-29T17:33:29Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "redmi-sunucu-arm64",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.1.1/redmi-sunucu-arm64",
+          "size": 1498792,
+          "downloadCount": 2
+        },
+        {
+          "name": "redmi-sunucu-v0.1.1.zip",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.1.1/redmi-sunucu-v0.1.1.zip",
+          "size": 744690,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.1.0",
+      "tagName": "v0.1.0",
+      "publishedAt": "2026-11-27T22:35:55Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "redmi-sunucu-arm64",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.1.0/redmi-sunucu-arm64",
+          "size": 1498792,
+          "downloadCount": 3
+        },
+        {
+          "name": "redmi-sunucu-v0.1.0.zip",
+          "downloadUrl": "https://github.com/bengutamga/redmi-sunucu/releases/download/v0.1.0/redmi-sunucu-v0.1.0.zip",
+          "size": 744131,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}
