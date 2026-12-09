@@ -1,0 +1,57 @@
+{
+  "readme": "# Keybox Auto\n\n![banner](assets/banner.png)\n\n自动 / 手动更新 TEE keybox 的 Root 模块，带完整 WebUI。\n\n**解决的问题**：解锁 Bootloader 后 TEE 证明失效，靠 keybox 伪装是常见做法，但公开 keybox 有两个硬伤 —— **有效期通常只有 1～2 周**，且**会被 Google 吊销**（没到期也可能已经不可信）。本模块负责把这两件事变成自动的。\n\n---\n\n## 特性\n\n| 能力 | 说明 |\n|---|---|\n| 自动更新 | 开机检查一次，之后按间隔（默认 24h，可调）轮询索引 |\n| 手动更新 | WebUI 一键操作，或管理器里点模块「操作」按钮 |\n| 来源透明 | 每份证书标注文件名、更新日期、剩余天数、三绿评级 |\n| 双重校验 | SHA256 与索引声明比对 + XML 结构检查（≥3 张证书、含私钥） |\n| 吊销检测 | 对接 Google 官方 CRL，逐张核对当前证书序列号 |\n| 自动备份 | 每次替换前备份，保留最近 8 份，可一键恢复 |\n| 立即生效 | 更新后可选自动重启 `keystore2`，无需重启手机 |\n| 轻量模式 | 默认开启，**无常驻进程** |\n\n## 支持的平台\n\n| 管理器 | WebUI | 说明 |\n|---|---|---|\n| KernelSU | ✅ | 官方 `ksu.exec(cmd, opts, \"回调函数名\")` |\n| KernelSU-Next | ✅ | 兼容同步返回式 `exec(cmd)` |\n| SukiSU / SukiSU-Next | ✅ | 桥对象可能是 `sukisu` 或 `ksud` |\n| APatch | ✅ | 桥对象 `apatch` |\n| Magisk | ⚠️ 部分 | 需配 KsuWebUI 类应用打开 WebUI，脚本功能不受影响 |\n| MMRL WebUI | ✅ | 已纳入候选桥对象 |\n\nWebUI 打开时自动探测以下五种调用方式，副标题显示实际使用的模式：\n\n```\ncbname  → exec(cmd, opts, \"全局回调函数名\")   ← KernelSU 官方\nsync    → exec(cmd) 同步返回字符串\ncbfunc  → exec(cmd, opts, function)\ncb2     → exec(cmd, function)\nspawn   → spawn(cmd, args, opts) 返回 Promise\n```\n\n## 安装\n\n1. 从 [Releases](../../releases) 下载 `keybox_auto-v2.0.0.zip`\n2. Root 管理器 → 模块 → 从本地安装\n3. 重启\n4. 从模块页打开 WebUI\n\n首次安装**不会自动替换**现有证书，需手动点「立即更新」或等待自动更新触发。\n\n## 证书来源\n\n索引：`https://evoker.qzz.io/keys.json`（[Evokerr](https://github.com/evoker) 维护）\n\n下载条件（五条全满足）：\n\n```\ngreen == 3          三绿评级\nred == 0            无红项\nchain_ok == true    证书链完整可验证\nkey_match == true   私钥与叶证书配对\nexpires_at > now    未过期\n```\n\n下载后本地再验两道：SHA256 一致、结构合法。任一失败则中止，不动现有证书。\n\n> 模块只信任「索引元数据 + 本地文件校验」，不执行下载内容中的任何脚本。\n\n## WebUI\n\n| 区域 | 内容 |\n|---|---|\n| 当前证书 | 来源 DeviceID、到期倒计时、证书张数、SHA256 前 16 位、上次更新 |\n| 操作 | 查吊销 / 查更新 / 立即更新 |\n| 可用来源 | 索引中前 20 条合格证书，可单独选用 |\n| 备份 | 历次替换前的旧证书，可回滚 |\n| 设置 | 自动更新、间隔、轻量模式、重启 keystore、下载代理、索引地址 |\n| 日志 | 最近 60 行，含「环境诊断」导出 |\n\n## 命令行\n\n```sh\nCTL=/data/adb/modules/keybox_auto/core/kbctl.sh\n\nsh $CTL status          # 当前证书状态（JSON）\nsh $CTL list 20         # 可用来源（JSON）\nsh $CTL check           # 检查更新\nsh $CTL update          # 更新到最新合格条目\nsh $CTL use <sha256>    # 使用指定条目\nsh $CTL crl             # 吊销检测（force 强制刷新）\nsh $CTL backups         # 备份列表\nsh $CTL restore <文件>   # 恢复备份\nsh $CTL log 40          # 日志\nsh $CTL set interval_h 12\nsh $CTL set proxy http://127.0.0.1:7890\nsh $CTL set auto 0\n```\n\n## 目录\n\n```\n/data/adb/modules/keybox_auto/     模块本体（升级会覆盖）\n├── module.prop\n├── customize.sh\n├── service.sh\n├── action.sh\n├── core/kbctl.sh                  核心逻辑\n└── webroot/                       WebUI\n    ├── bridge.js                  通用桥接层\n    ├── index.html\n    ├── style.css\n    └── app.js\n\n/data/adb/keybox_auto/             数据（升级保留）\n├── config.conf                    配置\n├── keybox_auto.log                日志\n├── keys.json                      索引缓存\n├── backup/                        证书备份\n└── tmp/\n\n/data/adb/tricky_store/keybox.xml  实际生效的证书\n```\n\n## 注意事项\n\n1. **有效期很短**：RKP 类证书通常只有 1～2 周，自动更新不是可选项。\n2. **可能被吊销**：公开 keybox 会进 Google 的 CRL。被吊销 ≠ 过期，模块内置检测就是为了区分这两种情况。\n3. **不保证三绿**：索引的 green=3 是它自己算的，能否通过还取决于 ROM、内核与其他模块。\n4. **网络**：索引在 Cloudflare 上，部分网络环境会连不上。可在设置里填代理（如 `http://127.0.0.1:7890`）或更换索引地址；断网时自动回退本地缓存。\n5. **检测风险**：模块不挂载任何文件、不改系统属性，无挂载与属性痕迹；轻量模式无常驻进程。常驻模式会有一个 `sh /data/adb/modules/keybox_auto/service.sh` 进程。\n6. **功耗**：轻量模式开机一次（约 2 秒 CPU + 250 KB 网络），之后零占用；常驻模式内存 1～2 MB，sleep 期间 CPU 为 0。\n7. **改动范围**：只改 `/data/adb/tricky_store/keybox.xml` 一个文件，不动 `target.txt`、不动安全补丁、不改属性。\n8. **卸载**：不会删除 `/data/adb/keybox_auto/`，日志与备份保留。\n\n## 排障\n\n| 现象 | 处理 |\n|---|---|\n| WebUI 打不开 | 确认从管理器模块页打开；Magisk 需配 KsuWebUI |\n| 一直「正在连接…」 | 点右上刷新；点「环境诊断」导出信息反馈 |\n| 「执行接口不可用」 | 诊断里会列出实际可用的桥对象与探测记录 |\n| 下载失败 | 网络问题，配代理或换索引地址；无网时走本地缓存 |\n| 吊销检测「不可达」 | Google 域名在部分网络不可直连，需代理 |\n| 更新后没生效 | 确认「更新后重启 keystore2」开启，或手动重启 |\n\n## 交流群\n\nQQ 群：**1139481814**\n\n用遇到的问题、更新通知、使用讨论都在群里。反馈时请附上 WebUI「环境诊断」导出的内容，能省掉来回问的步骤。\n\n## 许可\n\nMIT。证书来源于第三方公开索引，其可用性与合法性由使用者自行判断承担。\n",
+  "readmeHTML": "<h1>Keybox Auto</h1>\n\n<p>!<a href=\"assets/banner.png\">banner</a></p>\n\n<p>自动 / 手动更新 TEE keybox 的 Root 模块，带完整 WebUI。</p>\n\n<p><b>解决的问题</b>：解锁 Bootloader 后 TEE 证明失效，靠 keybox 伪装是常见做法，但公开 keybox 有两个硬伤 —— <b>有效期通常只有 1～2 周</b>，且<b>会被 Google 吊销</b>（没到期也可能已经不可信）。本模块负责把这两件事变成自动的。</p>\n\n<p>---</p>\n\n<h2>特性</h2>\n\n<p>| 能力 | 说明 |</p>\n<p>|---|---|</p>\n<p>| 自动更新 | 开机检查一次，之后按间隔（默认 24h，可调）轮询索引 |</p>\n<p>| 手动更新 | WebUI 一键操作，或管理器里点模块「操作」按钮 |</p>\n<p>| 来源透明 | 每份证书标注文件名、更新日期、剩余天数、三绿评级 |</p>\n<p>| 双重校验 | SHA256 与索引声明比对 + XML 结构检查（≥3 张证书、含私钥） |</p>\n<p>| 吊销检测 | 对接 Google 官方 CRL，逐张核对当前证书序列号 |</p>\n<p>| 自动备份 | 每次替换前备份，保留最近 8 份，可一键恢复 |</p>\n<p>| 立即生效 | 更新后可选自动重启 <code>keystore2</code>，无需重启手机 |</p>\n<p>| 轻量模式 | 默认开启，<b>无常驻进程</b> |</p>\n\n<h2>支持的平台</h2>\n\n<p>| 管理器 | WebUI | 说明 |</p>\n<p>|---|---|---|</p>\n<p>| KernelSU | ✅ | 官方 <code>ksu.exec(cmd, opts, \"回调函数名\")</code> |</p>\n<p>| KernelSU-Next | ✅ | 兼容同步返回式 <code>exec(cmd)</code> |</p>\n<p>| SukiSU / SukiSU-Next | ✅ | 桥对象可能是 <code>sukisu</code> 或 <code>ksud</code> |</p>\n<p>| APatch | ✅ | 桥对象 <code>apatch</code> |</p>\n<p>| Magisk | ⚠️ 部分 | 需配 KsuWebUI 类应用打开 WebUI，脚本功能不受影响 |</p>\n<p>| MMRL WebUI | ✅ | 已纳入候选桥对象 |</p>\n\n<p>WebUI 打开时自动探测以下五种调用方式，副标题显示实际使用的模式：</p>\n\n<pre>cbname  → exec(cmd, opts, \"全局回调函数名\")   ← KernelSU 官方\nsync    → exec(cmd) 同步返回字符串\ncbfunc  → exec(cmd, opts, function)\ncb2     → exec(cmd, function)\nspawn   → spawn(cmd, args, opts) 返回 Promise</pre>\n\n<h2>安装</h2>\n\n<li>从 [Releases](../../releases) 下载 `keybox_auto-v2.0.0.zip`</li>\n<li>Root 管理器 → 模块 → 从本地安装</li>\n<li>重启</li>\n<li>从模块页打开 WebUI</li>\n\n<p>首次安装<b>不会自动替换</b>现有证书，需手动点「立即更新」或等待自动更新触发。</p>\n\n<h2>证书来源</h2>\n\n<p>索引：<code>https://evoker.qzz.io/keys.json</code>（<a href=\"https://github.com/evoker\">Evokerr</a> 维护）</p>\n\n<p>下载条件（五条全满足）：</p>\n\n<pre>green == 3          三绿评级\nred == 0            无红项\nchain_ok == true    证书链完整可验证\nkey_match == true   私钥与叶证书配对\nexpires_at &gt; now    未过期</pre>\n\n<p>下载后本地再验两道：SHA256 一致、结构合法。任一失败则中止，不动现有证书。</p>\n\n<p>> 模块只信任「索引元数据 + 本地文件校验」，不执行下载内容中的任何脚本。</p>\n\n<h2>WebUI</h2>\n\n<p>| 区域 | 内容 |</p>\n<p>|---|---|</p>\n<p>| 当前证书 | 来源 DeviceID、到期倒计时、证书张数、SHA256 前 16 位、上次更新 |</p>\n<p>| 操作 | 查吊销 / 查更新 / 立即更新 |</p>\n<p>| 可用来源 | 索引中前 20 条合格证书，可单独选用 |</p>\n<p>| 备份 | 历次替换前的旧证书，可回滚 |</p>\n<p>| 设置 | 自动更新、间隔、轻量模式、重启 keystore、下载代理、索引地址 |</p>\n<p>| 日志 | 最近 60 行，含「环境诊断」导出 |</p>\n\n<h2>命令行</h2>\n\n<pre>CTL=/data/adb/modules/keybox_auto/core/kbctl.sh\n\nsh $CTL status          # 当前证书状态（JSON）\nsh $CTL list 20         # 可用来源（JSON）\nsh $CTL check           # 检查更新\nsh $CTL update          # 更新到最新合格条目\nsh $CTL use &lt;sha256&gt;    # 使用指定条目\nsh $CTL crl             # 吊销检测（force 强制刷新）\nsh $CTL backups         # 备份列表\nsh $CTL restore &lt;文件&gt;   # 恢复备份\nsh $CTL log 40          # 日志\nsh $CTL set interval_h 12\nsh $CTL set proxy http://127.0.0.1:7890\nsh $CTL set auto 0</pre>\n\n<h2>目录</h2>\n\n<pre>/data/adb/modules/keybox_auto/     模块本体（升级会覆盖）\n├── module.prop\n├── customize.sh\n├── service.sh\n├── action.sh\n├── core/kbctl.sh                  核心逻辑\n└── webroot/                       WebUI\n    ├── bridge.js                  通用桥接层\n    ├── index.html\n    ├── style.css\n    └── app.js\n\n/data/adb/keybox_auto/             数据（升级保留）\n├── config.conf                    配置\n├── keybox_auto.log                日志\n├── keys.json                      索引缓存\n├── backup/                        证书备份\n└── tmp/\n\n/data/adb/tricky_store/keybox.xml  实际生效的证书</pre>\n\n<h2>注意事项</h2>\n\n<li>**有效期很短**：RKP 类证书通常只有 1～2 周，自动更新不是可选项。</li>\n<li>**可能被吊销**：公开 keybox 会进 Google 的 CRL。被吊销 ≠ 过期，模块内置检测就是为了区分这两种情况。</li>\n<li>**不保证三绿**：索引的 green=3 是它自己算的，能否通过还取决于 ROM、内核与其他模块。</li>\n<li>**网络**：索引在 Cloudflare 上，部分网络环境会连不上。可在设置里填代理（如 `http://127.0.0.1:7890`）或更换索引地址；断网时自动回退本地缓存。</li>\n<li>**检测风险**：模块不挂载任何文件、不改系统属性，无挂载与属性痕迹；轻量模式无常驻进程。常驻模式会有一个 `sh /data/adb/modules/keybox_auto/service.sh` 进程。</li>\n<li>**功耗**：轻量模式开机一次（约 2 秒 CPU + 250 KB 网络），之后零占用；常驻模式内存 1～2 MB，sleep 期间 CPU 为 0。</li>\n<li>**改动范围**：只改 `/data/adb/tricky_store/keybox.xml` 一个文件，不动 `target.txt`、不动安全补丁、不改属性。</li>\n<li>**卸载**：不会删除 `/data/adb/keybox_auto/`，日志与备份保留。</li>\n\n<h2>排障</h2>\n\n<p>| 现象 | 处理 |</p>\n<p>|---|---|</p>\n<p>| WebUI 打不开 | 确认从管理器模块页打开；Magisk 需配 KsuWebUI |</p>\n<p>| 一直「正在连接…」 | 点右上刷新；点「环境诊断」导出信息反馈 |</p>\n<p>| 「执行接口不可用」 | 诊断里会列出实际可用的桥对象与探测记录 |</p>\n<p>| 下载失败 | 网络问题，配代理或换索引地址；无网时走本地缓存 |</p>\n<p>| 吊销检测「不可达」 | Google 域名在部分网络不可直连，需代理 |</p>\n<p>| 更新后没生效 | 确认「更新后重启 keystore2」开启，或手动重启 |</p>\n\n<h2>交流群</h2>\n\n<p>QQ 群：<b>1139481814</b></p>\n\n<p>用遇到的问题、更新通知、使用讨论都在群里。反馈时请附上 WebUI「环境诊断」导出的内容，能省掉来回问的步骤。</p>\n\n<h2>许可</h2>\n\n<p>MIT。证书来源于第三方公开索引，其可用性与合法性由使用者自行判断承担。</p>",
+  "homepageUrl": "https://github.com/wanghao12hhh/keybox-auto",
+  "sourceUrl": "https://github.com/wanghao12hhh/keybox-auto",
+  "url": "https://github.com/wanghao12hhh/keybox-auto",
+  "latestRelease": {
+    "name": "v2.1.1",
+    "version": "v2.1.1",
+    "time": "2026-12-08T01:50:21Z",
+    "downloadUrl": "https://github.com/wanghao12hhh/keybox-auto/releases/download/v2.1.1/keybox_auto-v2.1.1.zip"
+  },
+  "releases": [
+    {
+      "name": "v2.1.1",
+      "tagName": "v2.1.1",
+      "publishedAt": "2026-12-08T01:50:21Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "keybox_auto-v2.1.1.zip",
+          "downloadUrl": "https://github.com/wanghao12hhh/keybox-auto/releases/download/v2.1.1/keybox_auto-v2.1.1.zip",
+          "size": 23811,
+          "downloadCount": 65
+        }
+      ]
+    },
+    {
+      "name": "v2.1.0",
+      "tagName": "v2.1.0",
+      "publishedAt": "2026-12-08T00:40:45Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "keybox_auto-v2.1.0.zip",
+          "downloadUrl": "https://github.com/wanghao12hhh/keybox-auto/releases/download/v2.1.0/keybox_auto-v2.1.0.zip",
+          "size": 23575,
+          "downloadCount": 15
+        }
+      ]
+    },
+    {
+      "name": "v2.0.0",
+      "tagName": "v2.0.0",
+      "publishedAt": "2026-12-07T14:35:13Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "keybox_auto-v2.0.0.zip",
+          "downloadUrl": "https://github.com/wanghao12hhh/keybox-auto/releases/download/v2.0.0/keybox_auto-v2.0.0.zip",
+          "size": 22715,
+          "downloadCount": 32
+        }
+      ]
+    }
+  ]
+}
