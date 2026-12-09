@@ -1,0 +1,231 @@
+{
+  "readme": "<p align=\"center\">\n<img src=\"banner.png\" width=\"100%\">\n</p>\n\n# Magisk DNS Servers\n\n![Made for Magisk](https://img.shields.io/badge/Made%20for-Magisk-teal?style=for-the-badge&logo=magisk)\n![GitHub Downloads](https://img.shields.io/github/downloads/DedBash/Magisk-DNS-Servers/total?color=green&style=for-the-badge&logo=github)\n![GitHub Issues](https://img.shields.io/github/issues/DedBash/Magisk-DNS-Servers?style=for-the-badge&logo=github)\n![GitHub License](https://img.shields.io/github/license/DedBash/Magisk-DNS-Servers?style=for-the-badge&logo=github)\n\n### DNS ?? What's this ?\n\nTo make it short: a DNS server listen and give you the corresponding IP address of your website request, and its domain name (forum.xda-developers.com for example).\n\nFor the long version a little reading is necessary: https://en.wikipedia.org/wiki/Domain_Name_System\n\n### The purpose of this module?\nForward all mobile data via an custom DNS provider.<br>\nAnd the best part: there is only **one zip** now. You choose your DNS server directly while installing, no more hunting for the right download.\n\n\n#### Warning:\n\nPlease note that your web provider can purely block all requests if you use customs DNS servers address. I can't do anything for that.<br>\nOnly one DNS server can be active at a time. Want another one? Just install the module again and choose a different one.<br>\nSome kernels can't redirect IPv6 traffic (no IPv6 NAT). In that case the module blocks plain DNS over IPv6, so Android falls back to IPv4, which gets redirected. On an IPv6-only network this would kill your DNS, so if you are on one, create the file `/data/adb/modules/MagiskDNSServers/allow_ipv6_dns` and reboot.\n\n### Requirements:\n- An android device (something tells me if you're here it's because you have one..)\n- Magisk installed (v20.4+ at least)\n- five minutes of your free-times (and a little piece of your brain (just in case))\n- working volume keys (you will need them, promise)\n\n\n### How to install:\n1. Download the zip: [MagiskDNSServers.zip](https://github.com/DedBash/Magisk-DNS-Servers/releases/latest/download/MagiskDNSServers.zip)\n2. Open Magisk, go to Modules and tap \"Install from storage\"\n3. Pick your DNS server with the volume keys:<br>\n   **Vol-** = next entry<br>\n   **Vol+** = confirm the shown entry<br>\n   First you choose the provider, after that the variant (Standard, Malware blocking, Family...) if there is more than one.\n4. Reboot, done!\n\nYou have one of my old single-DNS modules installed? No problem, it gets removed automatically on the next reboot.\n\n<p align=\"center\">\n<img src=\"assets/install.gif\" width=\"540\" alt=\"Installing the module in the Magisk app and choosing Cloudflare - Malware blocking with the volume keys\"><br>\n<sub>3x Vol- and Vol+ for Cloudflare, then Vol- and Vol+ for Malware blocking</sub>\n</p>\n\n<details>\n<summary>No volume keys? (e.g. flashing in recovery)</summary>\n\nJust rename the zip so it ends with `-<key>.zip`, for example `MagiskDNSServers-cloudflare-malware.zip`. The installer sees the name and skips the menu.\n\n| Provider | Keys |\n|--|--|\n| AdGuard | `adguard`, `adguard-family`, `adguard-unfiltered` |\n| AliDNS | `alidns` |\n| Baidu | `baidu` |\n| Cloudflare | `cloudflare`, `cloudflare-malware`, `cloudflare-family` |\n| DNS.WATCH | `dnswatch` |\n| Google | `google` |\n| Neustar | `neustar`, `neustar-malware`, `neustar-family` |\n| NextDNS | `nextdns` |\n| OpenDNS | `opendns` |\n| Quad9 | `quad9-unsecured`, `quad9`, `quad9-ecs` |\n| UncensoredDNS | `uncensoreddns` |\n| Yandex | `yandex`, `yandex-safe`, `yandex-family` |\n</details>\n\n\n### Check if it worked:\nMagisk:<br>\nThe module description in the Magisk app shows the DNS server you picked.\n\nTermux (root):<br>\nFirst execute `su` to be logged in as root.<br>\nAfter that type `getprop | grep dns`. now you should see the new DNS servers\n\nMalware blocking test:<br>\nDid you pick Cloudflare Malware blocking or Family? Type `ping malware.testcategory.com` in Termux.<br>\nYou see `127.0.0.1` or `0.0.0.0`? The blocking works. You see a normal IP? Then something is wrong.\n\nWeb (Inaccurate):<br>\nGo to https://www.dnsleaktest.com/ and run the standard test. now you should see something about the dns you have as \"Hostname\" or \"ISP\n\nInfo:<br>\nPlease keep in mind that most apps unfortunately do not display the correct values. <a href=\"https://github.com/DedBash/Magisk-DNS-Servers/issues/1#issuecomment-1387693408\">Bug Report</a>\n\n\n### Build it yourself:\nWant to build the zip yourself? Easy:\n```\npython build.py\n```\nand you get `dist/MagiskDNSServers-<version>.zip` from the [module](module) folder.<br>\nAll DNS servers live in [module/dns.list](module/dns.list), one line per server. Adding a new one is literally one line.\n\n\n### New DNS\nIf you are missing a DNS server feel free to suggest it via a <a href=\"https://github.com/DedBash/Magisk-DNS-Servers/issues/new/choose\">report</a>\n\n\n### DNS Servers:\n| Name | IPv4 | IPv6 | No Blocking* | Malware Blocking | Family Friendly |\n|--|--|--|--|--|--|\n| <a href=\"https://adguard-dns.io/\">AdGuard</a> | ✅ | ✅ | ✅ | ✅ | ✅ |\n| <a href=\"https://alidns.com/\">AliDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |\n| <a href=\"https://dudns.baidu.com/\">Baidu</a> | ✅ | ✅ | ✅ | ❌ | ❌ |\n| <a href=\"https://1.1.1.1/\">Cloudflare</a> | ✅ | ✅ | ✅ | ✅ | ✅ |\n| <a href=\"https://dns.watch/\">DNS.WATCH</a> | ✅ | ✅ | ✅ | ❌ | ❌ |\n| <a href=\"https://developers.google.com/speed/public-dns\">Google</a> | ✅ | ✅ | ✅ | ❌ | ❌ |\n| <a href=\"https://www.publicdns.neustar/\">Neustar</a> | ✅ | ✅ | ✅ | ✅ | ✅ |\n| <a href=\"https://nextdns.io\">NextDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |\n| <a href=\"https://www.opendns.com/\">OpenDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |\n| <a href=\"https://www.quad9.net/\">Quad9</a> | ✅ | ✅ | ✅ | ✅ | ✅ |\n| <a href=\"https://blog.uncensoreddns.org/\">UncensoredDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |\n| <a href=\"https://dns.yandex.com/\">Yandex</a> | ✅ | ✅ | ✅ | ✅ | ✅ |\n\n✅ = available | ❌ = unavailable<br>\nAll of them are in the one zip, you choose while installing.\n\nList of DNS server IP addresses I used <a href=\"https://github.com/DedBash/Magisk-DNS-Servers/blob/main/Nameserver.list.md\">here</a>\n\n*No malware or advertisements are being blocked. However, certain pages, such as those containing explicit content, may be blocked due to Google SafeSearch or similar filtering technology.\n\n### Support me\nIf you want to support me so that I can do something like this more, you are welcome to donate on https://www.buymeacoffee.com/DedBash.\n\nI am still looking for sponsors for ping servers so that I can show you more precisely what the best server for you might be, specifically america and asia. if you know a good provider and would like to sponsor something like this please get in touch\n",
+  "readmeHTML": "<p><p align=\"center\"></p>\n<p><img src=\"banner.png\" width=\"100%\"></p>\n<p></p></p>\n\n<h1>Magisk DNS Servers</h1>\n\n<p>!<a href=\"https://img.shields.io/badge/Made%20for-Magisk-teal?style=for-the-badge&logo=magisk\">Made for Magisk</a></p>\n<p>!<a href=\"https://img.shields.io/github/downloads/DedBash/Magisk-DNS-Servers/total?color=green&style=for-the-badge&logo=github\">GitHub Downloads</a></p>\n<p>!<a href=\"https://img.shields.io/github/issues/DedBash/Magisk-DNS-Servers?style=for-the-badge&logo=github\">GitHub Issues</a></p>\n<p>!<a href=\"https://img.shields.io/github/license/DedBash/Magisk-DNS-Servers?style=for-the-badge&logo=github\">GitHub License</a></p>\n\n<h3>DNS ?? What's this ?</h3>\n\n<p>To make it short: a DNS server listen and give you the corresponding IP address of your website request, and its domain name (forum.xda-developers.com for example).</p>\n\n<p>For the long version a little reading is necessary: https://en.wikipedia.org/wiki/Domain_Name_System</p>\n\n<h3>The purpose of this module?</h3>\n<p>Forward all mobile data via an custom DNS provider.<br></p>\n<p>And the best part: there is only <b>one zip</b> now. You choose your DNS server directly while installing, no more hunting for the right download.</p>\n\n\n<p>#### Warning:</p>\n\n<p>Please note that your web provider can purely block all requests if you use customs DNS servers address. I can't do anything for that.<br></p>\n<p>Only one DNS server can be active at a time. Want another one? Just install the module again and choose a different one.<br></p>\n<p>Some kernels can't redirect IPv6 traffic (no IPv6 NAT). In that case the module blocks plain DNS over IPv6, so Android falls back to IPv4, which gets redirected. On an IPv6-only network this would kill your DNS, so if you are on one, create the file <code>/data/adb/modules/MagiskDNSServers/allow_ipv6_dns</code> and reboot.</p>\n\n<h3>Requirements:</h3>\n<li>An android device (something tells me if you're here it's because you have one..)</li>\n<li>Magisk installed (v20.4+ at least)</li>\n<li>five minutes of your free-times (and a little piece of your brain (just in case))</li>\n<li>working volume keys (you will need them, promise)</li>\n\n\n<h3>How to install:</h3>\n<li>Download the zip: [MagiskDNSServers.zip](https://github.com/DedBash/Magisk-DNS-Servers/releases/latest/download/MagiskDNSServers.zip)</li>\n<li>Open Magisk, go to Modules and tap \"Install from storage\"</li>\n<li>Pick your DNS server with the volume keys:<br></li>\n<p>   <b>Vol-</b> = next entry<br></p>\n<p>   <b>Vol+</b> = confirm the shown entry<br></p>\n<p>   First you choose the provider, after that the variant (Standard, Malware blocking, Family...) if there is more than one.</p>\n<li>Reboot, done!</li>\n\n<p>You have one of my old single-DNS modules installed? No problem, it gets removed automatically on the next reboot.</p>\n\n<p><p align=\"center\"></p>\n<p><img src=\"assets/install.gif\" width=\"540\" alt=\"Installing the module in the Magisk app and choosing Cloudflare - Malware blocking with the volume keys\"><br></p>\n<p><sub>3x Vol- and Vol+ for Cloudflare, then Vol- and Vol+ for Malware blocking</sub></p>\n<p></p></p>\n\n<p><details></p>\n<p><summary>No volume keys? (e.g. flashing in recovery)</summary></p>\n\n<p>Just rename the zip so it ends with <code>-<key>.zip</code>, for example <code>MagiskDNSServers-cloudflare-malware.zip</code>. The installer sees the name and skips the menu.</p>\n\n<p>| Provider | Keys |</p>\n<p>|--|--|</p>\n<p>| AdGuard | <code>adguard</code>, <code>adguard-family</code>, <code>adguard-unfiltered</code> |</p>\n<p>| AliDNS | <code>alidns</code> |</p>\n<p>| Baidu | <code>baidu</code> |</p>\n<p>| Cloudflare | <code>cloudflare</code>, <code>cloudflare-malware</code>, <code>cloudflare-family</code> |</p>\n<p>| DNS.WATCH | <code>dnswatch</code> |</p>\n<p>| Google | <code>google</code> |</p>\n<p>| Neustar | <code>neustar</code>, <code>neustar-malware</code>, <code>neustar-family</code> |</p>\n<p>| NextDNS | <code>nextdns</code> |</p>\n<p>| OpenDNS | <code>opendns</code> |</p>\n<p>| Quad9 | <code>quad9-unsecured</code>, <code>quad9</code>, <code>quad9-ecs</code> |</p>\n<p>| UncensoredDNS | <code>uncensoreddns</code> |</p>\n<p>| Yandex | <code>yandex</code>, <code>yandex-safe</code>, <code>yandex-family</code> |</p>\n<p></details></p>\n\n\n<h3>Check if it worked:</h3>\n<p>Magisk:<br></p>\n<p>The module description in the Magisk app shows the DNS server you picked.</p>\n\n<p>Termux (root):<br></p>\n<p>First execute <code>su</code> to be logged in as root.<br></p>\n<p>After that type <code>getprop | grep dns</code>. now you should see the new DNS servers</p>\n\n<p>Malware blocking test:<br></p>\n<p>Did you pick Cloudflare Malware blocking or Family? Type <code>ping malware.testcategory.com</code> in Termux.<br></p>\n<p>You see <code>127.0.0.1</code> or <code>0.0.0.0</code>? The blocking works. You see a normal IP? Then something is wrong.</p>\n\n<p>Web (Inaccurate):<br></p>\n<p>Go to https://www.dnsleaktest.com/ and run the standard test. now you should see something about the dns you have as \"Hostname\" or \"ISP</p>\n\n<p>Info:<br></p>\n<p>Please keep in mind that most apps unfortunately do not display the correct values. <a href=\"https://github.com/DedBash/Magisk-DNS-Servers/issues/1#issuecomment-1387693408\">Bug Report</a></p>\n\n\n<h3>Build it yourself:</h3>\n<p>Want to build the zip yourself? Easy:</p>\n<pre>python build.py</pre>\n<p>and you get <code>dist/MagiskDNSServers-<version>.zip</code> from the <a href=\"module\">module</a> folder.<br></p>\n<p>All DNS servers live in <a href=\"module/dns.list\">module/dns.list</a>, one line per server. Adding a new one is literally one line.</p>\n\n\n<h3>New DNS</h3>\n<p>If you are missing a DNS server feel free to suggest it via a <a href=\"https://github.com/DedBash/Magisk-DNS-Servers/issues/new/choose\">report</a></p>\n\n\n<h3>DNS Servers:</h3>\n<p>| Name | IPv4 | IPv6 | No Blocking* | Malware Blocking | Family Friendly |</p>\n<p>|--|--|--|--|--|--|</p>\n<p>| <a href=\"https://adguard-dns.io/\">AdGuard</a> | ✅ | ✅ | ✅ | ✅ | ✅ |</p>\n<p>| <a href=\"https://alidns.com/\">AliDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |</p>\n<p>| <a href=\"https://dudns.baidu.com/\">Baidu</a> | ✅ | ✅ | ✅ | ❌ | ❌ |</p>\n<p>| <a href=\"https://1.1.1.1/\">Cloudflare</a> | ✅ | ✅ | ✅ | ✅ | ✅ |</p>\n<p>| <a href=\"https://dns.watch/\">DNS.WATCH</a> | ✅ | ✅ | ✅ | ❌ | ❌ |</p>\n<p>| <a href=\"https://developers.google.com/speed/public-dns\">Google</a> | ✅ | ✅ | ✅ | ❌ | ❌ |</p>\n<p>| <a href=\"https://www.publicdns.neustar/\">Neustar</a> | ✅ | ✅ | ✅ | ✅ | ✅ |</p>\n<p>| <a href=\"https://nextdns.io\">NextDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |</p>\n<p>| <a href=\"https://www.opendns.com/\">OpenDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |</p>\n<p>| <a href=\"https://www.quad9.net/\">Quad9</a> | ✅ | ✅ | ✅ | ✅ | ✅ |</p>\n<p>| <a href=\"https://blog.uncensoreddns.org/\">UncensoredDNS</a> | ✅ | ✅ | ✅ | ❌ | ❌ |</p>\n<p>| <a href=\"https://dns.yandex.com/\">Yandex</a> | ✅ | ✅ | ✅ | ✅ | ✅ |</p>\n\n<p>✅ = available | ❌ = unavailable<br></p>\n<p>All of them are in the one zip, you choose while installing.</p>\n\n<p>List of DNS server IP addresses I used <a href=\"https://github.com/DedBash/Magisk-DNS-Servers/blob/main/Nameserver.list.md\">here</a></p>\n\n<p>*No malware or advertisements are being blocked. However, certain pages, such as those containing explicit content, may be blocked due to Google SafeSearch or similar filtering technology.</p>\n\n<h3>Support me</h3>\n<p>If you want to support me so that I can do something like this more, you are welcome to donate on https://www.buymeacoffee.com/DedBash.</p>\n\n<p>I am still looking for sponsors for ping servers so that I can show you more precisely what the best server for you might be, specifically america and asia. if you know a good provider and would like to sponsor something like this please get in touch</p>",
+  "homepageUrl": "https://github.com/DedBash/Magisk-DNS-Servers",
+  "sourceUrl": "https://github.com/DedBash/Magisk-DNS-Servers",
+  "url": "https://github.com/DedBash/Magisk-DNS-Servers",
+  "latestRelease": {
+    "name": "v2.0.0",
+    "version": "v2.0.0",
+    "time": "2026-12-09T11:03:54Z",
+    "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/v2.0.0/MagiskDNSServers-v2.0.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v2.0.0",
+      "tagName": "v2.0.0",
+      "publishedAt": "2026-12-09T11:03:54Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "MagiskDNSServers-v2.0.0.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/v2.0.0/MagiskDNSServers-v2.0.0.zip",
+          "size": 5086,
+          "downloadCount": 2
+        },
+        {
+          "name": "MagiskDNSServers.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/v2.0.0/MagiskDNSServers.zip",
+          "size": 5086,
+          "downloadCount": 0
+        }
+      ]
+    },
+    {
+      "name": "Upload_All_v102",
+      "tagName": "Upload_All_v102",
+      "publishedAt": "2023-01-17T15:41:02Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "CloudflareDNS4Magisk-Malware.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/CloudflareDNS4Magisk-Malware.zip",
+          "size": 3794,
+          "downloadCount": 2090
+        },
+        {
+          "name": "CloudflareDNS4Magisk-Family.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/CloudflareDNS4Magisk-Family.zip",
+          "size": 3456,
+          "downloadCount": 1686
+        },
+        {
+          "name": "BaiduDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/BaiduDNS4Magisk.zip",
+          "size": 3796,
+          "downloadCount": 1090
+        },
+        {
+          "name": "AdGuardDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/AdGuardDNS4Magisk.zip",
+          "size": 3816,
+          "downloadCount": 5362
+        },
+        {
+          "name": "AdGuardDNS4Magisk-NF.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/AdGuardDNS4Magisk-NF.zip",
+          "size": 3825,
+          "downloadCount": 1753
+        },
+        {
+          "name": "AdGuardDNS4Magisk-Family.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/AdGuardDNS4Magisk-Family.zip",
+          "size": 3518,
+          "downloadCount": 3068
+        },
+        {
+          "name": "YandexDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/YandexDNS4Magisk.zip",
+          "size": 3779,
+          "downloadCount": 963
+        },
+        {
+          "name": "YandexDNS4Magisk-Malware.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/YandexDNS4Magisk-Malware.zip",
+          "size": 3799,
+          "downloadCount": 545
+        },
+        {
+          "name": "YandexDNS4Magisk-Family.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/YandexDNS4Magisk-Family.zip",
+          "size": 3815,
+          "downloadCount": 439
+        },
+        {
+          "name": "VerisignDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/VerisignDNS4Magisk.zip",
+          "size": 3781,
+          "downloadCount": 630
+        },
+        {
+          "name": "UncensoredDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/UncensoredDNS4Magisk.zip",
+          "size": 3834,
+          "downloadCount": 1094
+        },
+        {
+          "name": "Quad9DNS4Magisk-Unsecured.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/Quad9DNS4Magisk-Unsecured.zip",
+          "size": 3908,
+          "downloadCount": 897
+        },
+        {
+          "name": "Quad9DNS4Magisk_Secured.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/Quad9DNS4Magisk_Secured.zip",
+          "size": 3887,
+          "downloadCount": 780
+        },
+        {
+          "name": "Quad9DNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/Quad9DNS4Magisk.zip",
+          "size": 3847,
+          "downloadCount": 1361
+        },
+        {
+          "name": "OpenDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v102/OpenDNS4Magisk.zip",
+          "size": 3801,
+          "downloadCount": 1517
+        }
+      ]
+    },
+    {
+      "name": "Upload_All_v101",
+      "tagName": "Upload_All_v101",
+      "publishedAt": "2022-11-04T00:12:57Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "VerisignDNS4Magisk-IPv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/VerisignDNS4Magisk-IPv6.zip",
+          "size": 3334,
+          "downloadCount": 25
+        },
+        {
+          "name": "YandexDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/YandexDNS4Magisk.zip",
+          "size": 3779,
+          "downloadCount": 37
+        },
+        {
+          "name": "YandexDNS4Magisk-Family.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/YandexDNS4Magisk-Family.zip",
+          "size": 3815,
+          "downloadCount": 25
+        },
+        {
+          "name": "YandexDNS4Magisk-Family-IPv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/YandexDNS4Magisk-Family-IPv6.zip",
+          "size": 3374,
+          "downloadCount": 25
+        },
+        {
+          "name": "YandexDNS4Magisk-IPv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/YandexDNS4Magisk-IPv6.zip",
+          "size": 3333,
+          "downloadCount": 30
+        },
+        {
+          "name": "YandexDNS4Magisk-Malware.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/YandexDNS4Magisk-Malware.zip",
+          "size": 3799,
+          "downloadCount": 28
+        },
+        {
+          "name": "YandexDNS4Magisk-Malware-IPv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/YandexDNS4Magisk-Malware-IPv6.zip",
+          "size": 3359,
+          "downloadCount": 26
+        },
+        {
+          "name": "AdGuardDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/AdGuardDNS4Magisk.zip",
+          "size": 3816,
+          "downloadCount": 56
+        },
+        {
+          "name": "AdGuardDNS4Magisk-Family.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/AdGuardDNS4Magisk-Family.zip",
+          "size": 3518,
+          "downloadCount": 38
+        },
+        {
+          "name": "AdGuardDNS4Magisk-Family-Ipv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/AdGuardDNS4Magisk-Family-Ipv6.zip",
+          "size": 3402,
+          "downloadCount": 46
+        },
+        {
+          "name": "AdGuardDNS4Magisk-IPv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/AdGuardDNS4Magisk-IPv6.zip",
+          "size": 3357,
+          "downloadCount": 49
+        },
+        {
+          "name": "AdGuardDNS4Magisk-NF.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/AdGuardDNS4Magisk-NF.zip",
+          "size": 3825,
+          "downloadCount": 31
+        },
+        {
+          "name": "AdGuardDNS4Magisk-NF-IPv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/AdGuardDNS4Magisk-NF-IPv6.zip",
+          "size": 3371,
+          "downloadCount": 29
+        },
+        {
+          "name": "BaiduDNS4Magisk.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/BaiduDNS4Magisk.zip",
+          "size": 3796,
+          "downloadCount": 31
+        },
+        {
+          "name": "BaiduDNS4Magisk-IPv6.zip",
+          "downloadUrl": "https://github.com/DedBash/Magisk-DNS-Servers/releases/download/Upload_All_v101/BaiduDNS4Magisk-IPv6.zip",
+          "size": 3337,
+          "downloadCount": 32
+        }
+      ]
+    }
+  ]
+}
