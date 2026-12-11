@@ -1,0 +1,99 @@
+{
+  "readme": "# 濹瑶调度 · Moyao Scheduler\n\n[![release](https://img.shields.io/badge/version-v2.0.0-4ea1ff.svg)](https://github.com/qiuyueai/moyao-scheduler/releases)\n[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)\n[![platform](https://img.shields.io/badge/platform-KernelSU%20%7C%20APatch%20%7C%20Magisk-3ddc84.svg)](#安装)\n[![android](https://img.shields.io/badge/android-12%2B%20(root)-3ddc84.svg)](#安装)\n\n> 骁龙平台的**能耗实验室 + 调度中枢**：功耗/电流/电压/温度全量采样 → 芯片能耗曲线 → 20 轮容量标定 →\n> 衰减/内阻建模 → **三档 + 阅读档调度** → **强行接管** → 应用扫描与云控冻结 →\n> **夜间 AI 自动调试** → **压力测试（峰值/温度墙/降频曲线）** → 证据链留痕。\n\n---\n\n## 技术栈与权重\n\n### 运行时构成\n\n| 层 | 技术 | 代码量 | 权重 |\n|---|---|---|---|\n| **模块核心** | POSIX shell（mksh / toybox ash） | 26 脚本 / ~5800 行 | **55%** |\n| **WebUI** | 单文件 HTML + Canvas（构建时内联模块） | 1 文件 / ~2900 行 | 25% |\n| **原生 APK**（开发中） | Java 17 + 原生 View（无 XML、无 Gradle） | 14 类 / ~4200 行 | 15% |\n| **构建工具** | Python 3（package / check / build_webui / build_apk） | 4 脚本 / ~700 行 | 5% |\n\n### 算法构成\n\n| 算法 | 方法 | 权重 |\n|---|---|---|\n| **容量标定** | 加权中位数 + IQR 剔除 + 时间衰减权重 + 贝叶斯收缩 | **22%** |\n| **能耗分析** | 电压积分 + 熄屏 P10 基线扣除 + P95 分位 | 18% |\n| **衰减预测** | 线性 + 幂律双模型，AICc 选优 | 15% |\n| **内阻估计** | Theil–Sen 回归 + Arrhenius 温补（Ea=0.35eV） | 12% |\n| **健康分级** | 容量比预判 / 20 轮实测切换 + 魔改检测（4 信号） | 10% |\n| **调度决策** | 场景识别（两次迟滞）+ 三档百分比 + 频率吸附 | 10% |\n| **AI 调优** | 本地规则 + 云端 LLM 叠加，温和约束（单簇 ≤5%） | 8% |\n| **负反馈** | 掉帧率 >5% 自动回退 5% | 5% |\n\n### 采样与单位约定\n\n```\n采样间隔：充电或亮屏 10s，其余 60s\n温度：battery/temp 为 0.1℃（350 = 35.0℃），部分内核为毫℃\n电压：2S 串联时 sysfs 给总电压，单芯 = 总压 / 电芯数\n能量：E = 容量 × 单芯标称 3.85V（不是总电压，否则翻倍）\n```\n\n---\n\n## 已测试机型\n\n| 机型 | SoC | 系统 | 状态 |\n|---|---|---|---|\n| **小米 MIX 4**（2106118C / odin） | **骁龙 888+**（SM8350-AC） | Android 17 / SDK 37 | ✅ 主力测试机 |\n| 其它骁龙机型 | SM6xxx–SM8xxx | Android 12+ | ⚪ 走通用模型，`selfcheck.sh` 自检 |\n\n**MIX 4 实测**（`stress.sh` 解除温控后满载）：\n\n```\n大核峰值   2995 MHz   中核峰值   2419 MHz   双簇可同时满频\n功率峰值   4.45 W\n温度峰值   CPU 79.6℃   SoC 78.6℃   GPU 62.3℃\n电池       4500mAh 双电芯 · 标称 17.4Wh · 120W\n```\n\n---\n\n## 核心能力\n\n### 强行接管调度（v2.0 新增）\n\n```bash\nctl.sh sched takeover on        # 开启接管\nctl.sh sched takeover status    # 查看状态\nctl.sh sched takeover off       # 关闭\n```\n\n开启后守护每 8 次采样校正一次频率上限，被温控或第三方模块改写会自动改回。\n\n**实测闭环**：\n```\n压制 policy7 到 844800  →  maintain  →  1785600  (daily 目标)\n再压到 960000           →  maintain  →  1785600  (持续接管)\n关闭接管后压制 844800   →  不干预  →  844800    (开关有效)\n```\n\n### 调度有效性验证\n\n```bash\nctl.sh verify run 5    # 四档各稳定 5s，对比目标/读回/实际\nctl.sh verify watch 60 # 持续监控，检测\"写进去被打回\"\n```\n\n判定：`full`（上限读回 == 目标）/ `clamped`（被压制）/ `nochange`（未生效）\n\n已知压制源：`thermal-cpufreq-4`、`thermal-cpufreq-7`、`mi_thermald`。用 `thermal takeover on` 解除。\n\n### 换机体检\n\n```bash\nctl.sh selfcheck    # 9 大类 35 项检查\n```\n\n实测：`PASS 35 / WARN 1 / FAIL 0`\n\n### 其余能力\n\n| 能力 | 命令 | 说明 |\n|---|---|---|\n| 三档 + 阅读档 | `sched mode daily\\|game\\|turbo\\|reading` | 100/58/60 · 100/87/81 · 100/100/100 · 70/45/40 |\n| GPU 调优 | `sched gpu mode powersave\\|balance\\|performance\\|fast` | kgsl devfreq |\n| 电池健康 | `battery health` | 预判/实测双模式 + 魔改检测 |\n| 充电管理 | `charge limit <mA>` / `charge max <pct>` | 仅 `constant_charge_current` 可写 |\n| 规则引擎 | `rules add <name> <cond> <action>` | 条件→动作，守护每 2 分钟评估 |\n| 掉帧采集 | `jank sample` | 接 autotune 负反馈 |\n| 夜间 AI 调试 | `autotune status` | 22:00–06:00 + 充电 + ≥60% |\n| 压力测试 | `stress detach 5m 8` | 3–15 分钟，输出降频曲线 |\n| 证据链 | `evidence verify` | 哈希链，143 条已验证 |\n\n---\n\n## 安装\n\n1. 从 [Releases](https://github.com/qiuyueai/moyao-scheduler/releases) 下载 zip\n2. KernelSU / APatch / Magisk → 模块 → 从本地安装 → 重启\n3. 刷入后跑 `ctl.sh selfcheck` 确认设备兼容\n\n**打开方式**：\n\n| 方式 | 说明 |\n|---|---|\n| 模块管理器 WebUI | APatch / KernelSU 点「打开」 |\n| 浏览器 | `http://127.0.0.1:8899/` |\n| 命令行 | `ctl.sh <命令>` |\n| **原生 APK**（开发中） | 7 页面，通知栏常驻 |\n\n---\n\n## 目录结构\n\n```\nmoyao-scheduler/\n├── module.prop / customize.sh / service.sh / action.sh / uninstall.sh\n├── scripts/                 26 个 shell 脚本\n│   ├── common.sh            公共函数（单位归一、SoC 识别、电芯识别）\n│   ├── ctl.sh               统一入口\n│   ├── collect.sh           采样守护\n│   ├── sched.sh             三档调度 + GPU + 接管\n│   ├── thermal.sh           温控开关\n│   ├── charge.sh            充电管理\n│   ├── battery.sh           健康分级\n│   ├── apps.sh              应用扫描/冻结\n│   ├── profile.sh           设备印象 + 学习\n│   ├── autotune.sh          夜间调试\n│   ├── rules.sh             规则引擎\n│   ├── stress.sh            压力测试\n│   ├── verify.sh            调度验证\n│   ├── selfcheck.sh         换机体检\n│   ├── jank.sh              掉帧采集\n│   ├── bench.sh             短基准\n│   ├── calibrate.sh         容量标定\n│   ├── evidence.sh          证据链\n│   └── ...\n├── webroot/\n│   ├── index.src.html       WebUI 源（含 @@INJECT 占位）\n│   ├── index.html           构建产物\n│   └── src/power-chart.js   图表模块\n├── tools/\n│   ├── build_webui.py       WebUI 构建\n│   ├── package.py           模块打包\n│   └── check.py             结构校验\n├── tests/test_shell.sh      67 个断言\n└── docs/\n```\n\n**APK 源码**（独立构建，见《开发手册》）：`com.moyao.scheduler` 14 个类\n\n---\n\n## 构建\n\n```bash\n# WebUI（改 index.src.html / src/*.js 后必须重跑）\npython tools/build_webui.py --src .\n\n# 校验\npython tools/check.py --root .\n\n# 打包\npython tools/package.py --src . --out dist/moyao-scheduler-v2.0.0.zip\n\n# 单测\nsh tests/test_shell.sh          # 67 断言\nnode tools/test_algo.js         # 36 断言\n```\n\n---\n\n## 已知限制\n\n### 硬件 / 系统层面\n\n1. **频率上限最终由内核 thermal 决定**：模块能接管（`sched takeover`），但关不掉 110℃ 硬件保护\n2. **`voltage_max` 内核锁定不可写**：充电上限只能用「到线后把电流压到最低」变相实现\n3. **`usb/input_current_limit` 写入即被覆盖**：充电限流只能走 `constant_charge_current`\n4. **GPU 压不满**：shell 产生不了图形负载，只能观察频率\n5. **部分内核的 `battery/temp` 单位不一致**：可能是 0.1℃（350=35.0℃）或毫℃（35000）\n\n### 采样 / 精度\n\n6. **压测采样在满载下会被饿死**：8 线程满载时 shell 抢不到 CPU，2s 间隔实际 6–7s\n7. **`apps scan` 要 43 秒**：`refresh()` 只读缓存，缓存不会自动过期\n8. **20 轮标定需要时间**：未满 20 轮前健康度用容量比预判，精度有限\n9. **内阻需要大电流阶跃**：ΔI < 300mA 的样本会被跳过，样本不足时整卡隐藏\n\n### AI\n\n10. **AI 必须先配 API Key**：`ctl.sh ai key <你的Key>`，未配置时 `ai prompt` / `ai analyze` 返回 `no_key`\n11. **AI 依赖设备能访问厂商 API**：本地 Ollama 需要设备上跑着服务\n12. **AI 只做建议不做执行**：`profile ai` 给方案，实际应用要 `profile apply`\n\n### APK（开发版）\n\n13. **APK 未随模块分发**：需单独安装，源码在桌面开发包里\n14. **APK 电池 / 芯片页数据对接未完成**：两套取数机制并存（页面自管 vs 框架推送）\n15. **`device.prop` 里的 `soc_hint` 是安装时快照**：重装或换 ROM 后可能显示 `unknown`，但 `soc_family()` 本身是动态计算的，不影响调度\n\n### 工程\n\n16. **APK 工具链必须在英文路径**：中文路径会让 `aapt2` 报「数据无效」\n17. **keystore 未入库**：换环境无法签同一签名，升级要卸载重装\n\n---\n\n## 许可\n\nMIT License · 作者 **LINMEYAO**\n\n",
+  "readmeHTML": "<h1>濹瑶调度 · Moyao Scheduler</h1>\n\n<p><a href=\"https://img.shields.io/badge/version-v2.0.0-4ea1ff.svg\">![release</a>](https://github.com/qiuyueai/moyao-scheduler/releases)</p>\n<p><a href=\"https://img.shields.io/badge/license-MIT-blue.svg\">![license</a>](LICENSE)</p>\n<p><a href=\"https://img.shields.io/badge/platform-KernelSU%20%7C%20APatch%20%7C%20Magisk-3ddc84.svg\">![platform</a>](#安装)</p>\n<p><a href=\"https://img.shields.io/badge/android-12%2B%20(root\">![android</a>-3ddc84.svg)](#安装)</p>\n\n<p>> 骁龙平台的<b>能耗实验室 + 调度中枢</b>：功耗/电流/电压/温度全量采样 → 芯片能耗曲线 → 20 轮容量标定 →</p>\n<p>> 衰减/内阻建模 → <b>三档 + 阅读档调度</b> → <b>强行接管</b> → 应用扫描与云控冻结 →</p>\n<p>> <b>夜间 AI 自动调试</b> → <b>压力测试（峰值/温度墙/降频曲线）</b> → 证据链留痕。</p>\n\n<p>---</p>\n\n<h2>技术栈与权重</h2>\n\n<h3>运行时构成</h3>\n\n<p>| 层 | 技术 | 代码量 | 权重 |</p>\n<p>|---|---|---|---|</p>\n<p>| <b>模块核心</b> | POSIX shell（mksh / toybox ash） | 26 脚本 / ~5800 行 | <b>55%</b> |</p>\n<p>| <b>WebUI</b> | 单文件 HTML + Canvas（构建时内联模块） | 1 文件 / ~2900 行 | 25% |</p>\n<p>| <b>原生 APK</b>（开发中） | Java 17 + 原生 View（无 XML、无 Gradle） | 14 类 / ~4200 行 | 15% |</p>\n<p>| <b>构建工具</b> | Python 3（package / check / build_webui / build_apk） | 4 脚本 / ~700 行 | 5% |</p>\n\n<h3>算法构成</h3>\n\n<p>| 算法 | 方法 | 权重 |</p>\n<p>|---|---|---|</p>\n<p>| <b>容量标定</b> | 加权中位数 + IQR 剔除 + 时间衰减权重 + 贝叶斯收缩 | <b>22%</b> |</p>\n<p>| <b>能耗分析</b> | 电压积分 + 熄屏 P10 基线扣除 + P95 分位 | 18% |</p>\n<p>| <b>衰减预测</b> | 线性 + 幂律双模型，AICc 选优 | 15% |</p>\n<p>| <b>内阻估计</b> | Theil–Sen 回归 + Arrhenius 温补（Ea=0.35eV） | 12% |</p>\n<p>| <b>健康分级</b> | 容量比预判 / 20 轮实测切换 + 魔改检测（4 信号） | 10% |</p>\n<p>| <b>调度决策</b> | 场景识别（两次迟滞）+ 三档百分比 + 频率吸附 | 10% |</p>\n<p>| <b>AI 调优</b> | 本地规则 + 云端 LLM 叠加，温和约束（单簇 ≤5%） | 8% |</p>\n<p>| <b>负反馈</b> | 掉帧率 >5% 自动回退 5% | 5% |</p>\n\n<h3>采样与单位约定</h3>\n\n<pre>采样间隔：充电或亮屏 10s，其余 60s\n温度：battery/temp 为 0.1℃（350 = 35.0℃），部分内核为毫℃\n电压：2S 串联时 sysfs 给总电压，单芯 = 总压 / 电芯数\n能量：E = 容量 × 单芯标称 3.85V（不是总电压，否则翻倍）</pre>\n\n<p>---</p>\n\n<h2>已测试机型</h2>\n\n<p>| 机型 | SoC | 系统 | 状态 |</p>\n<p>|---|---|---|---|</p>\n<p>| <b>小米 MIX 4</b>（2106118C / odin） | <b>骁龙 888+</b>（SM8350-AC） | Android 17 / SDK 37 | ✅ 主力测试机 |</p>\n<p>| 其它骁龙机型 | SM6xxx–SM8xxx | Android 12+ | ⚪ 走通用模型，<code>selfcheck.sh</code> 自检 |</p>\n\n<p><b>MIX 4 实测</b>（<code>stress.sh</code> 解除温控后满载）：</p>\n\n<pre>大核峰值   2995 MHz   中核峰值   2419 MHz   双簇可同时满频\n功率峰值   4.45 W\n温度峰值   CPU 79.6℃   SoC 78.6℃   GPU 62.3℃\n电池       4500mAh 双电芯 · 标称 17.4Wh · 120W</pre>\n\n<p>---</p>\n\n<h2>核心能力</h2>\n\n<h3>强行接管调度（v2.0 新增）</h3>\n\n<pre>ctl.sh sched takeover on        # 开启接管\nctl.sh sched takeover status    # 查看状态\nctl.sh sched takeover off       # 关闭</pre>\n\n<p>开启后守护每 8 次采样校正一次频率上限，被温控或第三方模块改写会自动改回。</p>\n\n<p><b>实测闭环</b>：</p>\n<pre>压制 policy7 到 844800  →  maintain  →  1785600  (daily 目标)\n再压到 960000           →  maintain  →  1785600  (持续接管)\n关闭接管后压制 844800   →  不干预  →  844800    (开关有效)</pre>\n\n<h3>调度有效性验证</h3>\n\n<pre>ctl.sh verify run 5    # 四档各稳定 5s，对比目标/读回/实际\nctl.sh verify watch 60 # 持续监控，检测\"写进去被打回\"</pre>\n\n<p>判定：<code>full</code>（上限读回 == 目标）/ <code>clamped</code>（被压制）/ <code>nochange</code>（未生效）</p>\n\n<p>已知压制源：<code>thermal-cpufreq-4</code>、<code>thermal-cpufreq-7</code>、<code>mi_thermald</code>。用 <code>thermal takeover on</code> 解除。</p>\n\n<h3>换机体检</h3>\n\n<pre>ctl.sh selfcheck    # 9 大类 35 项检查</pre>\n\n<p>实测：<code>PASS 35 / WARN 1 / FAIL 0</code></p>\n\n<h3>其余能力</h3>\n\n<p>| 能力 | 命令 | 说明 |</p>\n<p>|---|---|---|</p>\n<p>| 三档 + 阅读档 | <code>sched mode daily\\|game\\|turbo\\|reading</code> | 100/58/60 · 100/87/81 · 100/100/100 · 70/45/40 |</p>\n<p>| GPU 调优 | <code>sched gpu mode powersave\\|balance\\|performance\\|fast</code> | kgsl devfreq |</p>\n<p>| 电池健康 | <code>battery health</code> | 预判/实测双模式 + 魔改检测 |</p>\n<p>| 充电管理 | <code>charge limit <mA></code> / <code>charge max <pct></code> | 仅 <code>constant_charge_current</code> 可写 |</p>\n<p>| 规则引擎 | <code>rules add <name> <cond> <action></code> | 条件→动作，守护每 2 分钟评估 |</p>\n<p>| 掉帧采集 | <code>jank sample</code> | 接 autotune 负反馈 |</p>\n<p>| 夜间 AI 调试 | <code>autotune status</code> | 22:00–06:00 + 充电 + ≥60% |</p>\n<p>| 压力测试 | <code>stress detach 5m 8</code> | 3–15 分钟，输出降频曲线 |</p>\n<p>| 证据链 | <code>evidence verify</code> | 哈希链，143 条已验证 |</p>\n\n<p>---</p>\n\n<h2>安装</h2>\n\n<li>从 [Releases](https://github.com/qiuyueai/moyao-scheduler/releases) 下载 zip</li>\n<li>KernelSU / APatch / Magisk → 模块 → 从本地安装 → 重启</li>\n<li>刷入后跑 `ctl.sh selfcheck` 确认设备兼容</li>\n\n<p><b>打开方式</b>：</p>\n\n<p>| 方式 | 说明 |</p>\n<p>|---|---|</p>\n<p>| 模块管理器 WebUI | APatch / KernelSU 点「打开」 |</p>\n<p>| 浏览器 | <code>http://127.0.0.1:8899/</code> |</p>\n<p>| 命令行 | <code>ctl.sh <命令></code> |</p>\n<p>| <b>原生 APK</b>（开发中） | 7 页面，通知栏常驻 |</p>\n\n<p>---</p>\n\n<h2>目录结构</h2>\n\n<pre>moyao-scheduler/\n├── module.prop / customize.sh / service.sh / action.sh / uninstall.sh\n├── scripts/                 26 个 shell 脚本\n│   ├── common.sh            公共函数（单位归一、SoC 识别、电芯识别）\n│   ├── ctl.sh               统一入口\n│   ├── collect.sh           采样守护\n│   ├── sched.sh             三档调度 + GPU + 接管\n│   ├── thermal.sh           温控开关\n│   ├── charge.sh            充电管理\n│   ├── battery.sh           健康分级\n│   ├── apps.sh              应用扫描/冻结\n│   ├── profile.sh           设备印象 + 学习\n│   ├── autotune.sh          夜间调试\n│   ├── rules.sh             规则引擎\n│   ├── stress.sh            压力测试\n│   ├── verify.sh            调度验证\n│   ├── selfcheck.sh         换机体检\n│   ├── jank.sh              掉帧采集\n│   ├── bench.sh             短基准\n│   ├── calibrate.sh         容量标定\n│   ├── evidence.sh          证据链\n│   └── ...\n├── webroot/\n│   ├── index.src.html       WebUI 源（含 @@INJECT 占位）\n│   ├── index.html           构建产物\n│   └── src/power-chart.js   图表模块\n├── tools/\n│   ├── build_webui.py       WebUI 构建\n│   ├── package.py           模块打包\n│   └── check.py             结构校验\n├── tests/test_shell.sh      67 个断言\n└── docs/</pre>\n\n<p><b>APK 源码</b>（独立构建，见《开发手册》）：<code>com.moyao.scheduler</code> 14 个类</p>\n\n<p>---</p>\n\n<h2>构建</h2>\n\n<pre># WebUI（改 index.src.html / src/*.js 后必须重跑）\npython tools/build_webui.py --src .\n\n# 校验\npython tools/check.py --root .\n\n# 打包\npython tools/package.py --src . --out dist/moyao-scheduler-v2.0.0.zip\n\n# 单测\nsh tests/test_shell.sh          # 67 断言\nnode tools/test_algo.js         # 36 断言</pre>\n\n<p>---</p>\n\n<h2>已知限制</h2>\n\n<h3>硬件 / 系统层面</h3>\n\n<li>**频率上限最终由内核 thermal 决定**：模块能接管（`sched takeover`），但关不掉 110℃ 硬件保护</li>\n<li>**`voltage_max` 内核锁定不可写**：充电上限只能用「到线后把电流压到最低」变相实现</li>\n<li>**`usb/input_current_limit` 写入即被覆盖**：充电限流只能走 `constant_charge_current`</li>\n<li>**GPU 压不满**：shell 产生不了图形负载，只能观察频率</li>\n<li>**部分内核的 `battery/temp` 单位不一致**：可能是 0.1℃（350=35.0℃）或毫℃（35000）</li>\n\n<h3>采样 / 精度</h3>\n\n<li>**压测采样在满载下会被饿死**：8 线程满载时 shell 抢不到 CPU，2s 间隔实际 6–7s</li>\n<li>**`apps scan` 要 43 秒**：`refresh()` 只读缓存，缓存不会自动过期</li>\n<li>**20 轮标定需要时间**：未满 20 轮前健康度用容量比预判，精度有限</li>\n<li>**内阻需要大电流阶跃**：ΔI < 300mA 的样本会被跳过，样本不足时整卡隐藏</li>\n\n<h3>AI</h3>\n\n<li>**AI 必须先配 API Key**：`ctl.sh ai key <你的Key>`，未配置时 `ai prompt` / `ai analyze` 返回 `no_key`</li>\n<li>**AI 依赖设备能访问厂商 API**：本地 Ollama 需要设备上跑着服务</li>\n<li>**AI 只做建议不做执行**：`profile ai` 给方案，实际应用要 `profile apply`</li>\n\n<h3>APK（开发版）</h3>\n\n<li>**APK 未随模块分发**：需单独安装，源码在桌面开发包里</li>\n<li>**APK 电池 / 芯片页数据对接未完成**：两套取数机制并存（页面自管 vs 框架推送）</li>\n<li>**`device.prop` 里的 `soc_hint` 是安装时快照**：重装或换 ROM 后可能显示 `unknown`，但 `soc_family()` 本身是动态计算的，不影响调度</li>\n\n<h3>工程</h3>\n\n<li>**APK 工具链必须在英文路径**：中文路径会让 `aapt2` 报「数据无效」</li>\n<li>**keystore 未入库**：换环境无法签同一签名，升级要卸载重装</li>\n\n<p>---</p>\n\n<h2>许可</h2>\n\n<p>MIT License · 作者 <b>LINMEYAO</b></p>\n",
+  "homepageUrl": "https://github.com/qiuyueai/moyao-scheduler",
+  "sourceUrl": "https://github.com/qiuyueai/moyao-scheduler",
+  "url": "https://github.com/qiuyueai/moyao-scheduler",
+  "latestRelease": {
+    "name": "v1.6.1",
+    "version": "v1.6.1",
+    "time": "2026-12-11T07:20:52Z",
+    "downloadUrl": "https://github.com/qiuyueai/moyao-scheduler/releases/download/v1.6.1/moyao-scheduler-v1.6.1.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.6.1",
+      "tagName": "v1.6.1",
+      "publishedAt": "2026-12-11T07:20:52Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "moyao-scheduler-v1.6.1.zip",
+          "downloadUrl": "https://github.com/qiuyueai/moyao-scheduler/releases/download/v1.6.1/moyao-scheduler-v1.6.1.zip",
+          "size": 153316,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v1.6.0",
+      "tagName": "v1.6.0",
+      "publishedAt": "2026-12-11T07:12:32Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "moyao-scheduler-v1.6.0.zip",
+          "downloadUrl": "https://github.com/qiuyueai/moyao-scheduler/releases/download/v1.6.0/moyao-scheduler-v1.6.0.zip",
+          "size": 152458,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.5.1",
+      "tagName": "v1.5.1",
+      "publishedAt": "2026-12-11T07:05:42Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "moyao-scheduler-v1.5.1.zip",
+          "downloadUrl": "https://github.com/qiuyueai/moyao-scheduler/releases/download/v1.5.1/moyao-scheduler-v1.5.1.zip",
+          "size": 147823,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.5.0",
+      "tagName": "v1.5.0",
+      "publishedAt": "2026-12-11T06:58:00Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "moyao-scheduler-v1.5.0.zip",
+          "downloadUrl": "https://github.com/qiuyueai/moyao-scheduler/releases/download/v1.5.0/moyao-scheduler-v1.5.0.zip",
+          "size": 145989,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.4.0",
+      "tagName": "v1.4.0",
+      "publishedAt": "2026-12-11T06:51:20Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "moyao-scheduler-v1.4.0.zip",
+          "downloadUrl": "https://github.com/qiuyueai/moyao-scheduler/releases/download/v1.4.0/moyao-scheduler-v1.4.0.zip",
+          "size": 135812,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v1.3.0",
+      "tagName": "v1.3.0",
+      "publishedAt": "2026-12-11T06:32:13Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "moyao-scheduler-v1.3.0.zip",
+          "downloadUrl": "https://github.com/qiuyueai/moyao-scheduler/releases/download/v1.3.0/moyao-scheduler-v1.3.0.zip",
+          "size": 125511,
+          "downloadCount": 2
+        }
+      ]
+    }
+  ]
+}

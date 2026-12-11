@@ -1,0 +1,29 @@
+{
+  "readme": "# Xiaomi HyperOS USB-C Headset Key Fix\n\n本模块修复 Xiaomi HyperOS 把 USB-C 耳机的下一曲和上一曲按键识别成音量键的问题。模块按 USB 音频接口和线控的按键事件识别耳机，支持提供 `KEY_NEXTSONG`（163）和 `KEY_PREVIOUSSONG`（165）的 USB-C 耳机线控。\n\nThis module restores next and previous track controls for USB-C headsets on Xiaomi HyperOS. It detects USB audio devices whose inline controls provide `KEY_NEXTSONG` (163) and `KEY_PREVIOUSSONG` (165).\n\n## 安装\n\n1. 从 [Releases](https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix/releases/latest) 下载 `Xiaomi-HyperOS-USB-C-Headset-Key-Fix-v*.zip`。\n2. 在 Magisk 或 KernelSU 管理器中选择本地 ZIP 安装，然后重启。\n3. 按耳机线控双击中键切换下一曲，三击中键切换上一曲。单击中键控制播放／暂停，线控音量键调节音量。\n\n实测环境：小米 17 Ultra（`25128PNA1C`）、Bose Noise Cancelling Wired Earbuds（USB-C）、HyperOS `OS4.0.9.0.XPACNXM`、Android 17。KernelSU 刷入模块并重启后，双击下一曲、三击上一曲、单击播放／暂停及线控音量键均正常。\n\n## 工作原理\n\n模块查找同时满足这些条件的输入设备：来自 USB 总线、所属 USB 设备提供 USB Audio Class 接口、线控输入提供按键代码 163 和 165。模块接管该线控，把 163 和 165 分别发送为下一曲和上一曲，并把其余线控按键转发给系统。\n\n## 从源码构建\n\n需要 Go 和 PowerShell 7。发行版使用 Go 1.27.5 构建，无第三方 Go 依赖。\n\n```powershell\npwsh -File ./build.ps1\n```\n\n构建脚本将 ARM64 程序和模块文件打包到 `dist/`，无需 Android SDK。\n\n## 许可证\n\n本项目采用 [GPL-3.0](LICENSE)。模块 ZIP 中的 `META-INF/com/google/android/update-binary` 来自 [topjohnwu/Magisk 的官方安装脚本](https://github.com/topjohnwu/Magisk/blob/cf47214ee4912ed1538fbea3d09ba9dd9b5746b0/scripts/module_installer.sh)。\n",
+  "readmeHTML": "<h1>Xiaomi HyperOS USB-C Headset Key Fix</h1>\n\n<p>本模块修复 Xiaomi HyperOS 把 USB-C 耳机的下一曲和上一曲按键识别成音量键的问题。模块按 USB 音频接口和线控的按键事件识别耳机，支持提供 <code>KEY_NEXTSONG</code>（163）和 <code>KEY_PREVIOUSSONG</code>（165）的 USB-C 耳机线控。</p>\n\n<p>This module restores next and previous track controls for USB-C headsets on Xiaomi HyperOS. It detects USB audio devices whose inline controls provide <code>KEY_NEXTSONG</code> (163) and <code>KEY_PREVIOUSSONG</code> (165).</p>\n\n<h2>安装</h2>\n\n<li>从 [Releases](https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix/releases/latest) 下载 `Xiaomi-HyperOS-USB-C-Headset-Key-Fix-v*.zip`。</li>\n<li>在 Magisk 或 KernelSU 管理器中选择本地 ZIP 安装，然后重启。</li>\n<li>按耳机线控双击中键切换下一曲，三击中键切换上一曲。单击中键控制播放／暂停，线控音量键调节音量。</li>\n\n<p>实测环境：小米 17 Ultra（<code>25128PNA1C</code>）、Bose Noise Cancelling Wired Earbuds（USB-C）、HyperOS <code>OS4.0.9.0.XPACNXM</code>、Android 17。KernelSU 刷入模块并重启后，双击下一曲、三击上一曲、单击播放／暂停及线控音量键均正常。</p>\n\n<h2>工作原理</h2>\n\n<p>模块查找同时满足这些条件的输入设备：来自 USB 总线、所属 USB 设备提供 USB Audio Class 接口、线控输入提供按键代码 163 和 165。模块接管该线控，把 163 和 165 分别发送为下一曲和上一曲，并把其余线控按键转发给系统。</p>\n\n<h2>从源码构建</h2>\n\n<p>需要 Go 和 PowerShell 7。发行版使用 Go 1.27.5 构建，无第三方 Go 依赖。</p>\n\n<pre>pwsh -File ./build.ps1</pre>\n\n<p>构建脚本将 ARM64 程序和模块文件打包到 <code>dist/</code>，无需 Android SDK。</p>\n\n<h2>许可证</h2>\n\n<p>本项目采用 <a href=\"LICENSE\">GPL-3.0</a>。模块 ZIP 中的 <code>META-INF/com/google/android/update-binary</code> 来自 <a href=\"https://github.com/topjohnwu/Magisk/blob/cf47214ee4912ed1538fbea3d09ba9dd9b5746b0/scripts/module_installer.sh\">topjohnwu/Magisk 的官方安装脚本</a>。</p>",
+  "homepageUrl": "https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix",
+  "sourceUrl": "https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix",
+  "url": "https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix",
+  "latestRelease": {
+    "name": "v1.0.0",
+    "version": "v1.0.0",
+    "time": "2026-12-11T07:42:00Z",
+    "downloadUrl": "https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix/releases/download/v1.0.0/Xiaomi-HyperOS-USB-C-Headset-Key-Fix-v1.0.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.0.0",
+      "tagName": "v1.0.0",
+      "publishedAt": "2026-12-11T07:42:00Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "Xiaomi-HyperOS-USB-C-Headset-Key-Fix-v1.0.0.zip",
+          "downloadUrl": "https://github.com/DuhMatt/xiaomi-hyperos-usb-c-headset-key-fix/releases/download/v1.0.0/Xiaomi-HyperOS-USB-C-Headset-Key-Fix-v1.0.0.zip",
+          "size": 840457,
+          "downloadCount": 0
+        }
+      ]
+    }
+  ]
+}
