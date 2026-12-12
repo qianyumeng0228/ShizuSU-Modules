@@ -1,0 +1,61 @@
+{
+  "readme": "<p align=\"center\">\n  <img src=\"https://raw.githubusercontent.com/Indspl0it/NightJar-Mast/main/website/public/favicon.svg\" width=\"96\" alt=\"NightJar Mast logo\">\n</p>\n\n<h1 align=\"center\">NightJar Mast</h1>\n\n<p align=\"center\">A cellular security toolkit for rooted Android phones.</p>\n\nNightJar Mast monitors the modem for interception and tracking attempts and hardens the radio configuration. It gives\nresearchers direct access to the modem's diagnostic and control interfaces.\n\nA Rust daemon runs as root, opens QRTR sockets to the modem, subscribes to QMI indications and collects DIAG log\npackets. An optional LSPosed hook in `com.android.phone` supplies RIL events. Detectors are declared in YAML and cover\nciphering, identity and positioning requests, cell parameters, SIM state and modem faults. Findings that belong\ntogether become one alert with a verdict of Info, Suspicious or Threat. The research tools work on the same transport:\na QMI console, an NV explorer, DIAG log masks, and replay of recorded events through any detector.\n\nThe version on `main` is 0.5.1. Install it only on a phone that you can recover.\n\n## Requirements\n\n- Android 14 or later, rooted with Magisk, KernelSU or APatch.\n- A Qualcomm modem for the modem checks. Other phones run on Android radio data only.\n- Optional: the boot module, to start monitoring at boot.\n- Optional: LSPosed, for telephony events that no public API exposes.\n\n## Install\n\n1. Install the APK and open NightJar Mast.\n2. Grant root on the Access step of the first run.\n3. Optionally flash the boot module zip in your root manager.\n4. Optionally enable the LSPosed module and set its scope.\n\nThe [install guide](https://indspl0it.github.io/NightJar-Mast/install/) covers each step, updates and removal. Read the\n[radio change cautions](https://indspl0it.github.io/NightJar-Mast/safety/radio-cautions/) before you turn on Protect.\n\n## Documentation\n\n- [Introduction](https://indspl0it.github.io/NightJar-Mast/intro/)\n- [Architecture](https://indspl0it.github.io/NightJar-Mast/internals/architecture/)\n- [Compatibility](https://indspl0it.github.io/NightJar-Mast/help/compatibility/)\n- [Troubleshooting](https://indspl0it.github.io/NightJar-Mast/help/troubleshooting/)\n- [Privacy](https://indspl0it.github.io/NightJar-Mast/safety/privacy/)\n- [Building from source](https://indspl0it.github.io/NightJar-Mast/dev/building/)\n\n## Project\n\n- [Contributing](CONTRIBUTING.md)\n- [Security policy](SECURITY.md)\n- [Changelog](CHANGELOG.md)\n\nNightJar Mast is licensed under the GNU General Public License, version 3. See [LICENSE](LICENSE), and\n[NOTICE](NOTICE) for bundled third-party data.\n",
+  "readmeHTML": "<p><p align=\"center\"></p>\n<p>  <img src=\"https://raw.githubusercontent.com/Indspl0it/NightJar-Mast/main/website/public/favicon.svg\" width=\"96\" alt=\"NightJar Mast logo\"></p>\n<p></p></p>\n\n<p><h1 align=\"center\">NightJar Mast</h1></p>\n\n<p><p align=\"center\">A cellular security toolkit for rooted Android phones.</p></p>\n\n<p>NightJar Mast monitors the modem for interception and tracking attempts and hardens the radio configuration. It gives</p>\n<p>researchers direct access to the modem's diagnostic and control interfaces.</p>\n\n<p>A Rust daemon runs as root, opens QRTR sockets to the modem, subscribes to QMI indications and collects DIAG log</p>\n<p>packets. An optional LSPosed hook in <code>com.android.phone</code> supplies RIL events. Detectors are declared in YAML and cover</p>\n<p>ciphering, identity and positioning requests, cell parameters, SIM state and modem faults. Findings that belong</p>\n<p>together become one alert with a verdict of Info, Suspicious or Threat. The research tools work on the same transport:</p>\n<p>a QMI console, an NV explorer, DIAG log masks, and replay of recorded events through any detector.</p>\n\n<p>The version on <code>main</code> is 0.5.1. Install it only on a phone that you can recover.</p>\n\n<h2>Requirements</h2>\n\n<li>Android 14 or later, rooted with Magisk, KernelSU or APatch.</li>\n<li>A Qualcomm modem for the modem checks. Other phones run on Android radio data only.</li>\n<li>Optional: the boot module, to start monitoring at boot.</li>\n<li>Optional: LSPosed, for telephony events that no public API exposes.</li>\n\n<h2>Install</h2>\n\n<li>Install the APK and open NightJar Mast.</li>\n<li>Grant root on the Access step of the first run.</li>\n<li>Optionally flash the boot module zip in your root manager.</li>\n<li>Optionally enable the LSPosed module and set its scope.</li>\n\n<p>The <a href=\"https://indspl0it.github.io/NightJar-Mast/install/\">install guide</a> covers each step, updates and removal. Read the</p>\n<p><a href=\"https://indspl0it.github.io/NightJar-Mast/safety/radio-cautions/\">radio change cautions</a> before you turn on Protect.</p>\n\n<h2>Documentation</h2>\n\n<li>[Introduction](https://indspl0it.github.io/NightJar-Mast/intro/)</li>\n<li>[Architecture](https://indspl0it.github.io/NightJar-Mast/internals/architecture/)</li>\n<li>[Compatibility](https://indspl0it.github.io/NightJar-Mast/help/compatibility/)</li>\n<li>[Troubleshooting](https://indspl0it.github.io/NightJar-Mast/help/troubleshooting/)</li>\n<li>[Privacy](https://indspl0it.github.io/NightJar-Mast/safety/privacy/)</li>\n<li>[Building from source](https://indspl0it.github.io/NightJar-Mast/dev/building/)</li>\n\n<h2>Project</h2>\n\n<li>[Contributing](CONTRIBUTING.md)</li>\n<li>[Security policy](SECURITY.md)</li>\n<li>[Changelog](CHANGELOG.md)</li>\n\n<p>NightJar Mast is licensed under the GNU General Public License, version 3. See <a href=\"LICENSE\">LICENSE</a>, and</p>\n<p><a href=\"NOTICE\">NOTICE</a> for bundled third-party data.</p>",
+  "homepageUrl": "https://indspl0it.github.io/NightJar-Mast/",
+  "sourceUrl": "https://github.com/Indspl0it/NightJar-Mast",
+  "url": "https://github.com/Indspl0it/NightJar-Mast",
+  "latestRelease": {
+    "name": "v0.5.1",
+    "version": "v0.5.1",
+    "time": "2026-12-12T07:48:03Z",
+    "downloadUrl": "https://github.com/Indspl0it/NightJar-Mast/releases/download/v0.5.1/nightjar-mast-0.5.1-module.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.5.1",
+      "tagName": "v0.5.1",
+      "publishedAt": "2026-12-12T07:48:03Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "nightjar-mast-0.5.1.apk",
+          "downloadUrl": "https://github.com/Indspl0it/NightJar-Mast/releases/download/v0.5.1/nightjar-mast-0.5.1.apk",
+          "size": 40484830,
+          "downloadCount": 1
+        },
+        {
+          "name": "nightjar-mast-0.5.1-module.zip",
+          "downloadUrl": "https://github.com/Indspl0it/NightJar-Mast/releases/download/v0.5.1/nightjar-mast-0.5.1-module.zip",
+          "size": 1780091,
+          "downloadCount": 2
+        },
+        {
+          "name": "SHA256SUMS",
+          "downloadUrl": "https://github.com/Indspl0it/NightJar-Mast/releases/download/v0.5.1/SHA256SUMS",
+          "size": 187,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.5.0",
+      "tagName": "v0.5.0",
+      "publishedAt": "2026-12-11T10:38:50Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "nightjar-mast-0.5.0.apk",
+          "downloadUrl": "https://github.com/Indspl0it/NightJar-Mast/releases/download/v0.5.0/nightjar-mast-0.5.0.apk",
+          "size": 40369549,
+          "downloadCount": 11
+        },
+        {
+          "name": "SHA256SUMS",
+          "downloadUrl": "https://github.com/Indspl0it/NightJar-Mast/releases/download/v0.5.0/SHA256SUMS",
+          "size": 90,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}
