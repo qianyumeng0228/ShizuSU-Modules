@@ -1,0 +1,163 @@
+{
+  "readme": "# xiaomi12lite-turnip\n\nMesa **Turnip** (freedreno Vulkan) built for the **Xiaomi 12 Lite** (`taoyao`,\nSnapdragon 778G / Adreno 642L), targeting **Android arm64 with KGSL**.\n\nThe output is a drop-in replacement for the stock vendor HAL:\n\n```\n/vendor/lib64/hw/vulkan.adreno.so\n```\n\nBuilt from Mesa `main` (`27.0.0-devel`) with `-O3 -mcpu=cortex-a78`, thin\n`libc++`, 16 KB page alignment and no dependency on `libc++_shared.so`.\n\n> **Status:** the build is scripted (Mesa and NDK inputs pinned) and verified\n> statically (ELF ABI, HAL entry point, DT_NEEDED, undefined-symbol resolution,\n> 16 KB alignment). It has not yet been validated inside a running Android\n> compositor on this exact unit. Keep the stock driver accessible so you can\n> roll back (see [docs/INSTALL.md](docs/INSTALL.md)).\n\n## Device\n\n| | |\n|---|---|\n| Model | Xiaomi 12 Lite (`taoyao` / `taoyaogl`) |\n| SoC | Qualcomm Snapdragon 778G (SM7325) |\n| CPU | 4× Cortex-A78 @ 2.4 GHz + 4× Cortex-A55 @ 1.8 GHz |\n| GPU | Adreno 642L (a642l), 315 / 450 / 550 MHz |\n| OS | Android 16 (SDK 36), kernel 5.4 |\n| KMD | KGSL (`/dev/kgsl-3d0`), also exposes msm DRM render node |\n\nThe vendor HAL is selected through `ro.hardware.vulkan=adreno`, so the module\ninstalls as `vulkan.adreno.so`.\n\n## Features\n\n* Mesa Turnip Vulkan driver, freedreno + KGSL backend.\n* Built for `aarch64-linux-android30`, runs on Android 10+.\n* Tuned for the A78/A55 cluster (`-mcpu=cortex-a78`), `-O3`, `-fno-plt`,\n  `-fno-semantic-interposition`, `-fomit-frame-pointer`.\n* Static libc++ (`libc++_shared.so` is **not** required).\n* 16 KB page-size compatible (`-Wl,-z,max-page-size=16384`).\n* Android WSI + gralloc support. `libhardware` is resolved lazily through a\n  small shim, so the same `.so` can also be loaded by emulator frontends\n  without pulling in a private platform library.\n* UBWC-aware on modern Qualcomm gralloc: compressed swapchain allocations are\n  requested from QTI gralloc and the private handle is decoded correctly even\n  though Android 16 no longer writes the legacy `gmsm` magic. This avoids the\n  linear-buffer fallback and its bandwidth cost / distorted output.\n* Imports Qualcomm-private YUV buffers (`0x7FA30C06` /\n  `YCbCr_420_SP_VENUS_UBWC` and friends) through `libgrallocutils.so`, so hwui\n  can keep rendering video frames on Vulkan instead of aborting.\n* Only public/LLNDK platform libraries are listed in `DT_NEEDED`:\n  `libc`, `libm`, `libdl`, `liblog`, `libz`, `libsync`, `libnativewindow`.\n\n## Quick start\n\n```bash\n# 1. Toolchain + AOSP headers (NDK r27c is ~634 MB)\n./scripts/fetch-ndk.sh\n./scripts/fetch-headers.sh\n\n# 2. Build (5 GB RAM device: keep -j4)\nJOBS=4 ./scripts/build.sh\n\n# 3. Verify and package as a Magisk module\n./scripts/bump-revision.sh      # only when packaging a new build for users\n./scripts/package.sh 27.0.0-r3\n# -> dist/xiaomi12lite-turnip-v27.0.0-r3-magisk.zip\n\n# 4. Optional: driver package for emulators using adrenotools\n./scripts/package-adrenotools.sh 27.0.0-r3\n# -> dist/xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip\n```\n\nThe build needs an **aarch64 Linux host** with clang 18, `ld.lld`, meson,\nninja, `glslang-tools`, `spirv-tools` and `pkg-config`. The official NDK only\nships x86_64 host binaries, so the build uses the host clang with the NDK\nsysroot/libc++/resource directory instead of executing NDK tools. See\n[docs/BUILD.md](docs/BUILD.md) for details and troubleshooting.\n\nTo publish the source and the packaged module to GitHub:\n\n```bash\nGITHUB_TOKEN=ghp_xxx ./scripts/publish.sh\n```\n\nThe token is read from the environment only; it is not written to\n`.git/config` or to disk.\n\n## Repository layout\n\n```\nscripts/\n  fetch-ndk.sh       download + verify NDK r27c\n  fetch-headers.sh   fetch the AOSP headers missing from the NDK\n  build.sh           cross-file generation, meson setup, ninja, artifacts\n  verify.sh          ELF/ABI/dependency/alignment checks\n  package.sh         Magisk module + sha256\n  package-adrenotools.sh  adrenotools (emulator) driver package\n  bump-revision.sh   increment the module revision (rN) for a new build\n  publish.sh         create the GitHub repo, push, optional release asset\nsrc/compat/\n  hw_get_module_shim.c   lazy libhardware resolver for app-namespace loading\npatches/\n  0001-...patch         modern Qualcomm UBWC detection without the gmsm magic\n  0002-...patch         request UBWC-compressed swapchain buffers\n  0003-...patch         import Qualcomm-private YUV buffers (video/camera)\n  0004-...patch         describe legacy YV12 AHardwareBuffers\ndocs/\n  DEVICE.md          verified device facts and stock-driver analysis\n  BUILD.md           build environment, flags, internals\n  INSTALL.md         Magisk/manual install, rollback, verification\n```\n\nMesa itself, the NDK and the fetched AOSP headers are ignored by git and\nrecreated by the scripts.\n\n## Performance notes\n\n* **LTO is disabled by default.** Mesa upstream refuses LTO because it is known\n  to miscompile drivers. `ALLOW_LTO=1` enables thin LTO with\n  `-Dallow-broken-lto=true`; treat it as experimental.\n* The driver is built as a release target with `-O3` and `-mcpu=cortex-a78`.\n  There is no runtime CPU dispatch: the binary is tuned for this phone.\n* Swapchain buffers are allocated as UBWC-compressed on Qualcomm gralloc (see\n  [patches/README.md](patches/README.md)). This is the main memory-bandwidth\n  win on Adreno and is what the stock driver does.\n* `-Dandroid-strict=false` keeps the full extension set exposed by Mesa instead\n  of limiting it to the Android-required allow-list.\n\n## Install\n\nUse the Magisk module (recommended) or replace the vendor file manually:\n\n```bash\nadb push dist/xiaomi12lite-turnip-v27.0.0-r3-magisk.zip /sdcard/\n# install from the Magisk app, then reboot\n```\n\nThe module does not touch the system renderer. hwui keeps whichever pipeline\nthe ROM selected. Turnip can import the Qualcomm-private YUV formats that the\nvideo decoder and camera produce (for example `0x7FA30C06`,\n`YCbCr_420_SP_VENUS_UBWC`), so social and video apps no longer abort with\n`Invalid GrBackendFormat` when hwui runs on Vulkan. See\n[patches/README.md](patches/README.md) and the troubleshooting section of\n[docs/INSTALL.md](docs/INSTALL.md).\n\nFor emulators that support custom Vulkan drivers through\n[adrenotools](https://github.com/bylaws/adrenotools) (Winlator, and other\nfrontends with a \"GPU driver\" picker), install\n`xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip` instead. It contains\n`meta.json` and `libvulkan_freedreno.so`, needs no Magisk and only affects the\nemulator process (Android 11 / API 30 or newer).\n\nManual installation and rollback instructions are in\n[docs/INSTALL.md](docs/INSTALL.md).\n\n## License\n\nThe build scripts and documentation in this repository are MIT licensed (see\n[LICENSE](LICENSE)). Mesa is also MIT licensed; the generated driver contains\nMesa code, LLVM libc++/compiler-rt and Android headers. See [NOTICE](NOTICE)\nand [LICENSES/](LICENSES/) for the full attribution.\n",
+  "readmeHTML": "<h1>xiaomi12lite-turnip</h1>\n\n<p>Mesa <b>Turnip</b> (freedreno Vulkan) built for the <b>Xiaomi 12 Lite</b> (<code>taoyao</code>,</p>\n<p>Snapdragon 778G / Adreno 642L), targeting <b>Android arm64 with KGSL</b>.</p>\n\n<p>The output is a drop-in replacement for the stock vendor HAL:</p>\n\n<pre>/vendor/lib64/hw/vulkan.adreno.so</pre>\n\n<p>Built from Mesa <code>main</code> (<code>27.0.0-devel</code>) with <code>-O3 -mcpu=cortex-a78</code>, thin</p>\n<p><code>libc++</code>, 16 KB page alignment and no dependency on <code>libc++_shared.so</code>.</p>\n\n<p>> <b>Status:</b> the build is scripted (Mesa and NDK inputs pinned) and verified</p>\n<p>> statically (ELF ABI, HAL entry point, DT_NEEDED, undefined-symbol resolution,</p>\n<p>> 16 KB alignment). It has not yet been validated inside a running Android</p>\n<p>> compositor on this exact unit. Keep the stock driver accessible so you can</p>\n<p>> roll back (see <a href=\"docs/INSTALL.md\">docs/INSTALL.md</a>).</p>\n\n<h2>Device</h2>\n\n<p>| | |</p>\n<p>|---|---|</p>\n<p>| Model | Xiaomi 12 Lite (<code>taoyao</code> / <code>taoyaogl</code>) |</p>\n<p>| SoC | Qualcomm Snapdragon 778G (SM7325) |</p>\n<p>| CPU | 4× Cortex-A78 @ 2.4 GHz + 4× Cortex-A55 @ 1.8 GHz |</p>\n<p>| GPU | Adreno 642L (a642l), 315 / 450 / 550 MHz |</p>\n<p>| OS | Android 16 (SDK 36), kernel 5.4 |</p>\n<p>| KMD | KGSL (<code>/dev/kgsl-3d0</code>), also exposes msm DRM render node |</p>\n\n<p>The vendor HAL is selected through <code>ro.hardware.vulkan=adreno</code>, so the module</p>\n<p>installs as <code>vulkan.adreno.so</code>.</p>\n\n<h2>Features</h2>\n\n<li>Mesa Turnip Vulkan driver, freedreno + KGSL backend.</li>\n<li>Built for `aarch64-linux-android30`, runs on Android 10+.</li>\n<li>Tuned for the A78/A55 cluster (`-mcpu=cortex-a78`), `-O3`, `-fno-plt`,</li>\n<p>  <code>-fno-semantic-interposition</code>, <code>-fomit-frame-pointer</code>.</p>\n<li>Static libc++ (`libc++_shared.so` is **not** required).</li>\n<li>16 KB page-size compatible (`-Wl,-z,max-page-size=16384`).</li>\n<li>Android WSI + gralloc support. `libhardware` is resolved lazily through a</li>\n<p>  small shim, so the same <code>.so</code> can also be loaded by emulator frontends</p>\n<p>  without pulling in a private platform library.</p>\n<li>UBWC-aware on modern Qualcomm gralloc: compressed swapchain allocations are</li>\n<p>  requested from QTI gralloc and the private handle is decoded correctly even</p>\n<p>  though Android 16 no longer writes the legacy <code>gmsm</code> magic. This avoids the</p>\n<p>  linear-buffer fallback and its bandwidth cost / distorted output.</p>\n<li>Imports Qualcomm-private YUV buffers (`0x7FA30C06` /</li>\n<p>  <code>YCbCr_420_SP_VENUS_UBWC</code> and friends) through <code>libgrallocutils.so</code>, so hwui</p>\n<p>  can keep rendering video frames on Vulkan instead of aborting.</p>\n<li>Only public/LLNDK platform libraries are listed in `DT_NEEDED`:</li>\n<p>  <code>libc</code>, <code>libm</code>, <code>libdl</code>, <code>liblog</code>, <code>libz</code>, <code>libsync</code>, <code>libnativewindow</code>.</p>\n\n<h2>Quick start</h2>\n\n<pre># 1. Toolchain + AOSP headers (NDK r27c is ~634 MB)\n./scripts/fetch-ndk.sh\n./scripts/fetch-headers.sh\n\n# 2. Build (5 GB RAM device: keep -j4)\nJOBS=4 ./scripts/build.sh\n\n# 3. Verify and package as a Magisk module\n./scripts/bump-revision.sh      # only when packaging a new build for users\n./scripts/package.sh 27.0.0-r3\n# -&gt; dist/xiaomi12lite-turnip-v27.0.0-r3-magisk.zip\n\n# 4. Optional: driver package for emulators using adrenotools\n./scripts/package-adrenotools.sh 27.0.0-r3\n# -&gt; dist/xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip</pre>\n\n<p>The build needs an <b>aarch64 Linux host</b> with clang 18, <code>ld.lld</code>, meson,</p>\n<p>ninja, <code>glslang-tools</code>, <code>spirv-tools</code> and <code>pkg-config</code>. The official NDK only</p>\n<p>ships x86_64 host binaries, so the build uses the host clang with the NDK</p>\n<p>sysroot/libc++/resource directory instead of executing NDK tools. See</p>\n<p><a href=\"docs/BUILD.md\">docs/BUILD.md</a> for details and troubleshooting.</p>\n\n<p>To publish the source and the packaged module to GitHub:</p>\n\n<pre>GITHUB_TOKEN=ghp_xxx ./scripts/publish.sh</pre>\n\n<p>The token is read from the environment only; it is not written to</p>\n<p><code>.git/config</code> or to disk.</p>\n\n<h2>Repository layout</h2>\n\n<pre>scripts/\n  fetch-ndk.sh       download + verify NDK r27c\n  fetch-headers.sh   fetch the AOSP headers missing from the NDK\n  build.sh           cross-file generation, meson setup, ninja, artifacts\n  verify.sh          ELF/ABI/dependency/alignment checks\n  package.sh         Magisk module + sha256\n  package-adrenotools.sh  adrenotools (emulator) driver package\n  bump-revision.sh   increment the module revision (rN) for a new build\n  publish.sh         create the GitHub repo, push, optional release asset\nsrc/compat/\n  hw_get_module_shim.c   lazy libhardware resolver for app-namespace loading\npatches/\n  0001-...patch         modern Qualcomm UBWC detection without the gmsm magic\n  0002-...patch         request UBWC-compressed swapchain buffers\n  0003-...patch         import Qualcomm-private YUV buffers (video/camera)\n  0004-...patch         describe legacy YV12 AHardwareBuffers\ndocs/\n  DEVICE.md          verified device facts and stock-driver analysis\n  BUILD.md           build environment, flags, internals\n  INSTALL.md         Magisk/manual install, rollback, verification</pre>\n\n<p>Mesa itself, the NDK and the fetched AOSP headers are ignored by git and</p>\n<p>recreated by the scripts.</p>\n\n<h2>Performance notes</h2>\n\n<li>**LTO is disabled by default.** Mesa upstream refuses LTO because it is known</li>\n<p>  to miscompile drivers. <code>ALLOW_LTO=1</code> enables thin LTO with</p>\n<p>  <code>-Dallow-broken-lto=true</code>; treat it as experimental.</p>\n<li>The driver is built as a release target with `-O3` and `-mcpu=cortex-a78`.</li>\n<p>  There is no runtime CPU dispatch: the binary is tuned for this phone.</p>\n<li>Swapchain buffers are allocated as UBWC-compressed on Qualcomm gralloc (see</li>\n<p>  <a href=\"patches/README.md\">patches/README.md</a>). This is the main memory-bandwidth</p>\n<p>  win on Adreno and is what the stock driver does.</p>\n<li>`-Dandroid-strict=false` keeps the full extension set exposed by Mesa instead</li>\n<p>  of limiting it to the Android-required allow-list.</p>\n\n<h2>Install</h2>\n\n<p>Use the Magisk module (recommended) or replace the vendor file manually:</p>\n\n<pre>adb push dist/xiaomi12lite-turnip-v27.0.0-r3-magisk.zip /sdcard/\n# install from the Magisk app, then reboot</pre>\n\n<p>The module does not touch the system renderer. hwui keeps whichever pipeline</p>\n<p>the ROM selected. Turnip can import the Qualcomm-private YUV formats that the</p>\n<p>video decoder and camera produce (for example <code>0x7FA30C06</code>,</p>\n<p><code>YCbCr_420_SP_VENUS_UBWC</code>), so social and video apps no longer abort with</p>\n<p><code>Invalid GrBackendFormat</code> when hwui runs on Vulkan. See</p>\n<p><a href=\"patches/README.md\">patches/README.md</a> and the troubleshooting section of</p>\n<p><a href=\"docs/INSTALL.md\">docs/INSTALL.md</a>.</p>\n\n<p>For emulators that support custom Vulkan drivers through</p>\n<p><a href=\"https://github.com/bylaws/adrenotools\">adrenotools</a> (Winlator, and other</p>\n<p>frontends with a \"GPU driver\" picker), install</p>\n<p><code>xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip</code> instead. It contains</p>\n<p><code>meta.json</code> and <code>libvulkan_freedreno.so</code>, needs no Magisk and only affects the</p>\n<p>emulator process (Android 11 / API 30 or newer).</p>\n\n<p>Manual installation and rollback instructions are in</p>\n<p><a href=\"docs/INSTALL.md\">docs/INSTALL.md</a>.</p>\n\n<h2>License</h2>\n\n<p>The build scripts and documentation in this repository are MIT licensed (see</p>\n<p><a href=\"LICENSE\">LICENSE</a>). Mesa is also MIT licensed; the generated driver contains</p>\n<p>Mesa code, LLVM libc++/compiler-rt and Android headers. See <a href=\"NOTICE\">NOTICE</a></p>\n<p>and <a href=\"LICENSES/\">LICENSES/</a> for the full attribution.</p>",
+  "homepageUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/latest",
+  "sourceUrl": "https://github.com/yazzXx/xiaomi12lite-turnip",
+  "url": "https://github.com/yazzXx/xiaomi12lite-turnip",
+  "latestRelease": {
+    "name": "v27.0.0-r5",
+    "version": "v27.0.0-r5",
+    "time": "2026-12-13T08:46:49Z",
+    "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r5/xiaomi12lite-turnip-v27.0.0-r5-magisk.zip"
+  },
+  "releases": [
+    {
+      "name": "v27.0.0-r5",
+      "tagName": "v27.0.0-r5",
+      "publishedAt": "2026-12-13T08:46:49Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r5-magisk.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r5/xiaomi12lite-turnip-v27.0.0-r5-magisk.zip",
+          "size": 2661149,
+          "downloadCount": 2
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r5-magisk.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r5/xiaomi12lite-turnip-v27.0.0-r5-magisk.zip.sha256",
+          "size": 108,
+          "downloadCount": 1
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r5-adrenotools.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r5/xiaomi12lite-turnip-v27.0.0-r5-adrenotools.zip",
+          "size": 2658592,
+          "downloadCount": 2
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r5-adrenotools.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r5/xiaomi12lite-turnip-v27.0.0-r5-adrenotools.zip.sha256",
+          "size": 113,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v27.0.0-r4",
+      "tagName": "v27.0.0-r4",
+      "publishedAt": "2026-12-13T07:35:08Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r4-magisk.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r4/xiaomi12lite-turnip-v27.0.0-r4-magisk.zip",
+          "size": 2659311,
+          "downloadCount": 2
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r4-magisk.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r4/xiaomi12lite-turnip-v27.0.0-r4-magisk.zip.sha256",
+          "size": 108,
+          "downloadCount": 1
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r4-adrenotools.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r4/xiaomi12lite-turnip-v27.0.0-r4-adrenotools.zip",
+          "size": 2656752,
+          "downloadCount": 1
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r4-adrenotools.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r4/xiaomi12lite-turnip-v27.0.0-r4-adrenotools.zip.sha256",
+          "size": 113,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v27.0.0-r1",
+      "tagName": "v27.0.0-r1",
+      "publishedAt": "2026-12-13T05:45:25Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r1-magisk.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r1/xiaomi12lite-turnip-v27.0.0-r1-magisk.zip",
+          "size": 4733189,
+          "downloadCount": 2
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r1-magisk.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r1/xiaomi12lite-turnip-v27.0.0-r1-magisk.zip.sha256",
+          "size": 108,
+          "downloadCount": 1
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r1-adrenotools.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r1/xiaomi12lite-turnip-v27.0.0-r1-adrenotools.zip",
+          "size": 4730631,
+          "downloadCount": 1
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r1-adrenotools.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r1/xiaomi12lite-turnip-v27.0.0-r1-adrenotools.zip.sha256",
+          "size": 113,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v27.0.0-r3",
+      "tagName": "v27.0.0-r3",
+      "publishedAt": "2026-12-12T21:31:01Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r3-magisk.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r3/xiaomi12lite-turnip-v27.0.0-r3-magisk.zip",
+          "size": 2658945,
+          "downloadCount": 4
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r3-magisk.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r3/xiaomi12lite-turnip-v27.0.0-r3-magisk.zip.sha256",
+          "size": 108,
+          "downloadCount": 1
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r3/xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip",
+          "size": 2656387,
+          "downloadCount": 4
+        },
+        {
+          "name": "xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v27.0.0-r3/xiaomi12lite-turnip-v27.0.0-r3-adrenotools.zip.sha256",
+          "size": 113,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.0.1",
+      "tagName": "v1.0.1",
+      "publishedAt": "2026-12-12T12:32:24Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "xiaomi12lite-turnip-v1.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v1.0.1/xiaomi12lite-turnip-v1.0.1-magisk.zip",
+          "size": 2658166,
+          "downloadCount": 3
+        },
+        {
+          "name": "xiaomi12lite-turnip-v1.0.1-magisk.zip.sha256",
+          "downloadUrl": "https://github.com/yazzXx/xiaomi12lite-turnip/releases/download/v1.0.1/xiaomi12lite-turnip-v1.0.1-magisk.zip.sha256",
+          "size": 104,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}
