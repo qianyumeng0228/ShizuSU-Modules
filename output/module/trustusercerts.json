@@ -1,16 +1,30 @@
 {
-  "readme": "# TrustUserCerts\nA Magisk/KernelSU module to trust user-added certs\n\n### Adding certificates\nInstall the certificate as a user certificate and restart the device.\n\n### Removing certificates\nRemove the certificate from the user store through the settings, and restart the device.\n\nThanks to [NVISOsecurity/MagiskTrustUserCerts](https://github.com/NVISOsecurity/MagiskTrustUserCerts)\n",
-  "readmeHTML": "<h1>TrustUserCerts</h1>\n<p>A Magisk/KernelSU module to trust user-added certs</p>\n\n<h3>Adding certificates</h3>\n<p>Install the certificate as a user certificate and restart the device.</p>\n\n<h3>Removing certificates</h3>\n<p>Remove the certificate from the user store through the settings, and restart the device.</p>\n\n<p>Thanks to <a href=\"https://github.com/NVISOsecurity/MagiskTrustUserCerts\">NVISOsecurity/MagiskTrustUserCerts</a></p>",
+  "readme": "# TrustUserCerts\nA Magisk/KernelSU module to trust user-added certs\n\n### Adding certificates\nInstall the certificate as a user certificate and restart the device.\n\n### Removing certificates\nRemove the certificate from the user store through the settings, and restart the device.\n\n### Unmount / DenyList\nThis module respects root manager unmount settings so hidden apps won't see the certificate mounts:\n- **KernelSU (v3.0+)**: Mounts are registered with KernelSU's custom umount. Apps with **Unmount modules** enabled will not trust user certificates; disable it for target apps that need to trust user certificates.\n- **Magisk**: Apps in the enforced **DenyList** will automatically unmount this module's certificate mounts.\n\nThanks to [NVISOsecurity/MagiskTrustUserCerts](https://github.com/NVISOsecurity/MagiskTrustUserCerts)\n",
+  "readmeHTML": "<h1>TrustUserCerts</h1>\n<p>A Magisk/KernelSU module to trust user-added certs</p>\n\n<h3>Adding certificates</h3>\n<p>Install the certificate as a user certificate and restart the device.</p>\n\n<h3>Removing certificates</h3>\n<p>Remove the certificate from the user store through the settings, and restart the device.</p>\n\n<h3>Unmount / DenyList</h3>\n<p>This module respects root manager unmount settings so hidden apps won't see the certificate mounts:</p>\n<li>**KernelSU (v3.0+)**: Mounts are registered with KernelSU's custom umount. Apps with **Unmount modules** enabled will not trust user certificates; disable it for target apps that need to trust user certificates.</li>\n<li>**Magisk**: Apps in the enforced **DenyList** will automatically unmount this module's certificate mounts.</li>\n\n<p>Thanks to <a href=\"https://github.com/NVISOsecurity/MagiskTrustUserCerts\">NVISOsecurity/MagiskTrustUserCerts</a></p>",
   "homepageUrl": "https://github.com/fei-ke/TrustUserCerts",
   "sourceUrl": "https://github.com/fei-ke/TrustUserCerts",
   "url": "https://github.com/fei-ke/TrustUserCerts",
   "latestRelease": {
-    "name": "1.1",
-    "version": "1.1",
-    "time": "2024-03-16T08:34:29Z",
-    "downloadUrl": "https://github.com/fei-ke/TrustUserCerts/releases/download/1.1/TrustUserCerts-v1.1.zip"
+    "name": "1.2",
+    "version": "1.2",
+    "time": "2026-12-13T23:36:17Z",
+    "downloadUrl": "https://github.com/fei-ke/TrustUserCerts/releases/download/1.2/TrustUserCerts-v1.2.zip"
   },
   "releases": [
+    {
+      "name": "1.2",
+      "tagName": "1.2",
+      "publishedAt": "2026-12-13T23:36:17Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "TrustUserCerts-v1.2.zip",
+          "downloadUrl": "https://github.com/fei-ke/TrustUserCerts/releases/download/1.2/TrustUserCerts-v1.2.zip",
+          "size": 14517,
+          "downloadCount": 4
+        }
+      ]
+    },
     {
       "name": "1.1",
       "tagName": "1.1",
@@ -21,7 +35,7 @@
           "name": "TrustUserCerts-v1.1.zip",
           "downloadUrl": "https://github.com/fei-ke/TrustUserCerts/releases/download/1.1/TrustUserCerts-v1.1.zip",
           "size": 14416,
-          "downloadCount": 1218
+          "downloadCount": 1223
         }
       ]
     },
@@ -35,7 +49,7 @@
           "name": "TrustUserCerts-v1.0.zip",
           "downloadUrl": "https://github.com/fei-ke/TrustUserCerts/releases/download/1.0/TrustUserCerts-v1.0.zip",
           "size": 14181,
-          "downloadCount": 215
+          "downloadCount": 216
         }
       ]
     }
