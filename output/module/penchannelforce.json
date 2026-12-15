@@ -1,0 +1,29 @@
+{
+  "readme": "# PenChannelForce\n\n一个用于 OPPO / 一加（欧加系）平板的 Magisk 模块，把手写笔的**书写通道**从蓝牙链路上解耦出来。\n\n## 它解决什么问题\n\n一根 OPPO Pencil 同时配对了多台平板时，两块屏只能用一块：笔的蓝牙链路一次只能挂一台主机，谁先连上谁独占，另一台的笔通道跟着失效。实际表现就是「两台互相顶掉」——在 A 上写完，拿到 B 上就写不动，必须重新配对。\n\n这个模块让书写不再依赖那条 BLE 链路。\n\n## 原理\n\n欧加系平板的触控驱动暴露了一个节点：\n\n```\n/proc/touchpanel/pencil_connected\n```\n\n它的值完全跟随蓝牙状态：蓝牙开着是 `1`，关掉立刻变 `0`，再开又回 `1`。驱动只在它为 `1` 时让触控 IC 进入手写笔模式，这就是「抢链路」的由来。\n\n但这个节点不是只读的状态上报——向它写入 `1` 会触发内核向触控固件下发真正的配置命令：\n\n```\n[TP]novatek,nf_nt36523: set pencil type to 1.\n```\n\n也就是说，可以直接命令触控 IC「按 OPPO Pencil 这一型工作」，绕开蓝牙协商。模块做的就是开机后把这个值保持在 `1`。\n\n## 兼容设备\n\n已在以下设备实测节点存在且写入生效：\n\n| 设备 | 型号 | 触控 IC | 节点 |\n|---|---|---|---|\n| OPPO Pad（一代） | OPD2101 | 联咏 NT36523 | `pencil_connected` |\n| OnePlus Pad 2 Pro | OPD2413 | 联咏 NT36536 | `pencil_connected`、`pencil_control`、`pencil_opp` |\n\n模块只依赖 `pencil_connected` 这一个节点，理论上覆盖所有使用联咏方案、且暴露该节点的欧加系设备。上手前可以先确认：\n\n```bash\nadb shell su -c \"ls -l /proc/touchpanel/pencil_connected\"\n```\n\n文件存在即可尝试；不存在则本模块无效。\n\n## 安装\n\n1. 设备已 Root（Magisk 或 KernelSU 均可）\n2. 在模块管理器中选择本 zip 刷入\n3. 重启\n\n每台需要共用的平板都要装。\n\n## 验证\n\n1. 两台平板都刷入并重启\n2. 把笔吸到 A 平板上，正常书写确认可用\n3. **不要重新配对**，直接把笔拿到 B 上书写\n4. B 上能落笔即生效\n\n## 临时关闭\n\n在 root 文件管理器里创建一个空文件：\n\n```\n/data/adb/penforce_off\n```\n\n后台循环会跳过写入，笔通道回到系统原生逻辑；删除该文件立刻恢复。重启不影响这个开关。\n\n## 日志\n\n```\n/data/adb/penforce.log\n```\n\n记录每次强制置位的动作和当时的前值。排查问题时先看这里。\n\n## 已知限制与风险\n\n- **实验性模块。** 「写入 1 会让驱动下发 `set pencil type`」已由内核日志证实；但「无蓝牙状态下笔能否稳定落笔」在不同固件上的表现尚未做全量验证。\n- **强制笔模式常开可能影响手指触控。** 系统会持续认为有笔在场，防误触策略和触摸过滤可能随之改变（如手指滑动变钝、边缘手势失灵）。遇到异常请先用上面的开关关闭，并反馈具体现象。\n- **压感量程由驱动硬编码。** 该平台驱动的压力上限固定为 16383（16K 级），笔侧若是 4K 级压感，未做映射时会表现为压感只能到约 25%。这是驱动行为，与本模块无关。\n- **可能与第三方笔补丁应用冲突。** 部分设备装过 `com.penedgefix`、`com.penpatch.aipaper` 一类补丁应用，它们同样会 Hook 输入事件。排查异常时建议先停用这些应用再测。\n- 存在极小的常驻轮询开销（每 5 秒读一次 proc 文件）。\n\n## 卸载\n\n在模块管理器中卸载并重启即可，模块不改动任何分区文件，不留下持久痕迹。\n\n## 目录结构\n\n```\n.\n├── module.prop   # 模块元信息\n├── service.sh    # 开机后维持笔通道使能的后台循环\n└── README.md\n```\n\n## 调试命令\n\n```bash\n# 查看当前状态\nadb shell su -c \"cat /proc/touchpanel/pencil_connected\"\n\n# 手动置位（会立即触发固件命令）\nadb shell su -c \"echo 1 > /proc/touchpanel/pencil_connected\"\n\n# 观察固件响应\nadb shell su -c \"dmesg | grep -i pencil | tail\"\n\n# 抓笔的原始输入事件（事件号因机型而异）\nadb shell su -c \"getevent -l /dev/input/event6\"\n```",
+  "readmeHTML": "<h1>PenChannelForce</h1>\n\n<p>一个用于 OPPO / 一加（欧加系）平板的 Magisk 模块，把手写笔的<b>书写通道</b>从蓝牙链路上解耦出来。</p>\n\n<h2>它解决什么问题</h2>\n\n<p>一根 OPPO Pencil 同时配对了多台平板时，两块屏只能用一块：笔的蓝牙链路一次只能挂一台主机，谁先连上谁独占，另一台的笔通道跟着失效。实际表现就是「两台互相顶掉」——在 A 上写完，拿到 B 上就写不动，必须重新配对。</p>\n\n<p>这个模块让书写不再依赖那条 BLE 链路。</p>\n\n<h2>原理</h2>\n\n<p>欧加系平板的触控驱动暴露了一个节点：</p>\n\n<pre>/proc/touchpanel/pencil_connected</pre>\n\n<p>它的值完全跟随蓝牙状态：蓝牙开着是 <code>1</code>，关掉立刻变 <code>0</code>，再开又回 <code>1</code>。驱动只在它为 <code>1</code> 时让触控 IC 进入手写笔模式，这就是「抢链路」的由来。</p>\n\n<p>但这个节点不是只读的状态上报——向它写入 <code>1</code> 会触发内核向触控固件下发真正的配置命令：</p>\n\n<pre>[TP]novatek,nf_nt36523: set pencil type to 1.</pre>\n\n<p>也就是说，可以直接命令触控 IC「按 OPPO Pencil 这一型工作」，绕开蓝牙协商。模块做的就是开机后把这个值保持在 <code>1</code>。</p>\n\n<h2>兼容设备</h2>\n\n<p>已在以下设备实测节点存在且写入生效：</p>\n\n<p>| 设备 | 型号 | 触控 IC | 节点 |</p>\n<p>|---|---|---|---|</p>\n<p>| OPPO Pad（一代） | OPD2101 | 联咏 NT36523 | <code>pencil_connected</code> |</p>\n<p>| OnePlus Pad 2 Pro | OPD2413 | 联咏 NT36536 | <code>pencil_connected</code>、<code>pencil_control</code>、<code>pencil_opp</code> |</p>\n\n<p>模块只依赖 <code>pencil_connected</code> 这一个节点，理论上覆盖所有使用联咏方案、且暴露该节点的欧加系设备。上手前可以先确认：</p>\n\n<pre>adb shell su -c \"ls -l /proc/touchpanel/pencil_connected\"</pre>\n\n<p>文件存在即可尝试；不存在则本模块无效。</p>\n\n<h2>安装</h2>\n\n<li>设备已 Root（Magisk 或 KernelSU 均可）</li>\n<li>在模块管理器中选择本 zip 刷入</li>\n<li>重启</li>\n\n<p>每台需要共用的平板都要装。</p>\n\n<h2>验证</h2>\n\n<li>两台平板都刷入并重启</li>\n<li>把笔吸到 A 平板上，正常书写确认可用</li>\n<li>**不要重新配对**，直接把笔拿到 B 上书写</li>\n<li>B 上能落笔即生效</li>\n\n<h2>临时关闭</h2>\n\n<p>在 root 文件管理器里创建一个空文件：</p>\n\n<pre>/data/adb/penforce_off</pre>\n\n<p>后台循环会跳过写入，笔通道回到系统原生逻辑；删除该文件立刻恢复。重启不影响这个开关。</p>\n\n<h2>日志</h2>\n\n<pre>/data/adb/penforce.log</pre>\n\n<p>记录每次强制置位的动作和当时的前值。排查问题时先看这里。</p>\n\n<h2>已知限制与风险</h2>\n\n<li>**实验性模块。** 「写入 1 会让驱动下发 `set pencil type`」已由内核日志证实；但「无蓝牙状态下笔能否稳定落笔」在不同固件上的表现尚未做全量验证。</li>\n<li>**强制笔模式常开可能影响手指触控。** 系统会持续认为有笔在场，防误触策略和触摸过滤可能随之改变（如手指滑动变钝、边缘手势失灵）。遇到异常请先用上面的开关关闭，并反馈具体现象。</li>\n<li>**压感量程由驱动硬编码。** 该平台驱动的压力上限固定为 16383（16K 级），笔侧若是 4K 级压感，未做映射时会表现为压感只能到约 25%。这是驱动行为，与本模块无关。</li>\n<li>**可能与第三方笔补丁应用冲突。** 部分设备装过 `com.penedgefix`、`com.penpatch.aipaper` 一类补丁应用，它们同样会 Hook 输入事件。排查异常时建议先停用这些应用再测。</li>\n<li>存在极小的常驻轮询开销（每 5 秒读一次 proc 文件）。</li>\n\n<h2>卸载</h2>\n\n<p>在模块管理器中卸载并重启即可，模块不改动任何分区文件，不留下持久痕迹。</p>\n\n<h2>目录结构</h2>\n\n<pre>.\n├── module.prop   # 模块元信息\n├── service.sh    # 开机后维持笔通道使能的后台循环\n└── README.md</pre>\n\n<h2>调试命令</h2>\n\n<pre># 查看当前状态\nadb shell su -c \"cat /proc/touchpanel/pencil_connected\"\n\n# 手动置位（会立即触发固件命令）\nadb shell su -c \"echo 1 &gt; /proc/touchpanel/pencil_connected\"\n\n# 观察固件响应\nadb shell su -c \"dmesg | grep -i pencil | tail\"\n\n# 抓笔的原始输入事件（事件号因机型而异）\nadb shell su -c \"getevent -l /dev/input/event6\"</pre>",
+  "homepageUrl": "https://github.com/LeiGuangTianYi/PenChannelForce",
+  "sourceUrl": "https://github.com/LeiGuangTianYi/PenChannelForce",
+  "url": "https://github.com/LeiGuangTianYi/PenChannelForce",
+  "latestRelease": {
+    "name": "v1.0",
+    "version": "v1.0",
+    "time": "2026-12-14T07:32:05Z",
+    "downloadUrl": "https://github.com/LeiGuangTianYi/PenChannelForce/releases/download/v1.0/PenChannelForce-v1.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.0",
+      "tagName": "v1.0",
+      "publishedAt": "2026-12-14T07:32:05Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "PenChannelForce-v1.0.zip",
+          "downloadUrl": "https://github.com/LeiGuangTianYi/PenChannelForce/releases/download/v1.0/PenChannelForce-v1.0.zip",
+          "size": 1075,
+          "downloadCount": 4
+        }
+      ]
+    }
+  ]
+}
