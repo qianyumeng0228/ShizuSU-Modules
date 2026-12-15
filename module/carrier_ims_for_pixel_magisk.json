@@ -1,0 +1,29 @@
+{
+  "readme": "> **Disclaimer: This is a vibe coding project.**  \n> Code was written quickly with AI assistance for personal use. It works, but don’t expect production-level polish, extensive testing, or long-term maintenance.\n\n本项目将 [ryfineZ/carrier-ims-for-pixel](https://github.com/ryfineZ/carrier-ims-for-pixel) 的核心功能汇总并迁移为 Magisk/KernelSU 适用的独立模块。\n\n## 实现方式\n\n原项目的核心是 Shizuku + `Instrumentation` 代理调用特权 API。模块改为**直接以 uid 0 运行 `app_process`**，通过 binder 反射调用同样的系统服务，因此不再需要 Shizuku：\n\n| 原项目代码 | 模块中的实现 |\n|---|---|\n| `ImsModifier.buildBundle()` 的全部 CarrierConfig 键（VoLTE/VoWiFi/VT/VoNR/Cross-SIM/UT/5G NR/5G 阈值/5G+ 图标/4G 图标/名称/ISO） | [Engine.java](./engine/Engine.java) `buildConfigBundle()` |\n| `ITelephony.setCarrierTestOverride`（MCC/MNC） | `setCarrierTestOverride()` |\n| `ImsResetter`（`resetIms(slot)`，即“手动注册”） | `resetIms()` |\n| `ImsModifier` 的 persistent 优先 + 失败降级 | `overrideConfig()` 持久化失败自动回退非持久化 |\n| `CaptivePortalFixer`（国内验证地址） | `apply_config.sh` 里的 `settings put global ...` |\n| TikTok 随机 3 位数字 ISO（仅 MCC 460） | `resolveTikTokIso()`，按 subId 缓存，重启保持一致 |\n| `SimReader` / `ConfigReader` | `status` / `dump` 诊断命令 |\n\n`service.sh` 开机等待 SIM 就绪后应用（失败重试 6 次）；`action.sh` 支持“操作”按钮立即应用；`uninstall.sh` 卸载时清除覆盖。\n\n## 使用\n\n- 刷入 zip，重启后自动生效\n- 手动生效：在 Magisk/KernelSU 中点击模块“操作”，或执行 `/data/adb/modules/carrier_ims_for_pixel/bin/apply_config.sh`\n- 配置：`/data/adb/carrier_ims/config.conf`\n- 日志：`/data/adb/carrier_ims/module.log`\n- 调试：执行 `/data/adb/modules/carrier_ims_for_pixel/bin/carrierims [status / dump]`\n\n## 说明\n\n- 适用 Android 13+（部分 5G+/VoNR 键在 Android 14+ 才生效），Pixel 系列机型效果最佳。\n- 默认 `PERSISTENT=1`；若系统拒绝持久化会自动改为非持久化，并由开机脚本每次重新应用。\n- 已用模拟框架测试 apply/reset/IMS 重置/状态/配置读取/TikTok 缓存及持久化回退逻辑，并成功编译 dex；Pixel 8 Pro 刷入后可用，其他机型需自行确认。\n",
+  "readmeHTML": "<p>> <b>Disclaimer: This is a vibe coding project.</b></p>\n<p>> Code was written quickly with AI assistance for personal use. It works, but don’t expect production-level polish, extensive testing, or long-term maintenance.</p>\n\n<p>本项目将 <a href=\"https://github.com/ryfineZ/carrier-ims-for-pixel\">ryfineZ/carrier-ims-for-pixel</a> 的核心功能汇总并迁移为 Magisk/KernelSU 适用的独立模块。</p>\n\n<h2>实现方式</h2>\n\n<p>原项目的核心是 Shizuku + <code>Instrumentation</code> 代理调用特权 API。模块改为<b>直接以 uid 0 运行 <code>app_process</code></b>，通过 binder 反射调用同样的系统服务，因此不再需要 Shizuku：</p>\n\n<p>| 原项目代码 | 模块中的实现 |</p>\n<p>|---|---|</p>\n<p>| <code>ImsModifier.buildBundle()</code> 的全部 CarrierConfig 键（VoLTE/VoWiFi/VT/VoNR/Cross-SIM/UT/5G NR/5G 阈值/5G+ 图标/4G 图标/名称/ISO） | <a href=\"./engine/Engine.java\">Engine.java</a> <code>buildConfigBundle()</code> |</p>\n<p>| <code>ITelephony.setCarrierTestOverride</code>（MCC/MNC） | <code>setCarrierTestOverride()</code> |</p>\n<p>| <code>ImsResetter</code>（<code>resetIms(slot)</code>，即“手动注册”） | <code>resetIms()</code> |</p>\n<p>| <code>ImsModifier</code> 的 persistent 优先 + 失败降级 | <code>overrideConfig()</code> 持久化失败自动回退非持久化 |</p>\n<p>| <code>CaptivePortalFixer</code>（国内验证地址） | <code>apply_config.sh</code> 里的 <code>settings put global ...</code> |</p>\n<p>| TikTok 随机 3 位数字 ISO（仅 MCC 460） | <code>resolveTikTokIso()</code>，按 subId 缓存，重启保持一致 |</p>\n<p>| <code>SimReader</code> / <code>ConfigReader</code> | <code>status</code> / <code>dump</code> 诊断命令 |</p>\n\n<p><code>service.sh</code> 开机等待 SIM 就绪后应用（失败重试 6 次）；<code>action.sh</code> 支持“操作”按钮立即应用；<code>uninstall.sh</code> 卸载时清除覆盖。</p>\n\n<h2>使用</h2>\n\n<li>刷入 zip，重启后自动生效</li>\n<li>手动生效：在 Magisk/KernelSU 中点击模块“操作”，或执行 `/data/adb/modules/carrier_ims_for_pixel/bin/apply_config.sh`</li>\n<li>配置：`/data/adb/carrier_ims/config.conf`</li>\n<li>日志：`/data/adb/carrier_ims/module.log`</li>\n<li>调试：执行 `/data/adb/modules/carrier_ims_for_pixel/bin/carrierims [status / dump]`</li>\n\n<h2>说明</h2>\n\n<li>适用 Android 13+（部分 5G+/VoNR 键在 Android 14+ 才生效），Pixel 系列机型效果最佳。</li>\n<li>默认 `PERSISTENT=1`；若系统拒绝持久化会自动改为非持久化，并由开机脚本每次重新应用。</li>\n<li>已用模拟框架测试 apply/reset/IMS 重置/状态/配置读取/TikTok 缓存及持久化回退逻辑，并成功编译 dex；Pixel 8 Pro 刷入后可用，其他机型需自行确认。</li>",
+  "homepageUrl": "https://github.com/MCUmbrella/carrier-ims-for-pixel-magisk",
+  "sourceUrl": "https://github.com/MCUmbrella/carrier-ims-for-pixel-magisk",
+  "url": "https://github.com/MCUmbrella/carrier-ims-for-pixel-magisk",
+  "latestRelease": {
+    "name": "v1.0.0",
+    "version": "v1.0.0",
+    "time": "2026-12-14T08:04:21Z",
+    "downloadUrl": "https://github.com/MCUmbrella/carrier-ims-for-pixel-magisk/releases/download/v1.0.0/carrier_ims_for_pixel-v1.0.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.0.0",
+      "tagName": "v1.0.0",
+      "publishedAt": "2026-12-14T08:04:21Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "carrier_ims_for_pixel-v1.0.0.zip",
+          "downloadUrl": "https://github.com/MCUmbrella/carrier-ims-for-pixel-magisk/releases/download/v1.0.0/carrier_ims_for_pixel-v1.0.0.zip",
+          "size": 17399,
+          "downloadCount": 2
+        }
+      ]
+    }
+  ]
+}
