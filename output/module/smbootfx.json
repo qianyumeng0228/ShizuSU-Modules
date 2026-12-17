@@ -1,0 +1,453 @@
+{
+  "readme": "<div align=\"center\">\n  <h1>SMbootFX - Custom Samsung Boot Animations</h1>\n</div>\n\n\n<div align=\"center\">\nImplements custom boot animations in `.qmg` format on Samsung devices with Magisk/KernelSU.\n\nThese modules replace the default boot animation with themed ones, offering a personalized startup and shutdown experience.\n</div>\n\n<div align=\"center\">\n  <h3>All themes are provided as ready-to-flash Magisk modules</h3>\n\n[![Magisk 27+](https://img.shields.io/badge/Magisk-27+-000000?style=flat&logo=magisk&logoColor=lightgreen)](https://github.com/topjohnwu/Magisk)\n[![Samsung](https://img.shields.io/badge/Samsung-OneUI-000000?style=flat&logo=samsung&logoColor=white)](#supported-devices) \n[![Android 6-16](https://img.shields.io/badge/Android-7<16-000000?style=flat&logo=android&logoColor=white)](https://www.android.com/)\n\n**See [Supported Devices](#supported-devices)**\n________________________________________________________________\n\n| Theme | Preview | Download |\n|-------|---------|----------|\n| **Android - Purple** | <img src=\"examples/android-purple-bootfx.gif\" alt=\"Android Purple\" width=\"160\"> | [android-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-bootfx-3.1.0-magisk.zip) |  |\n| **Android - Black on Pink** | — | [android-black-on-pink-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-black-on-pink-bootfx-3.1.0-magisk.zip) |  |\n| **Android - Red** | <img src=\"examples/android-bootfx.gif\" alt=\"Android Red\" width=\"160\"> | [android-red-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-red-bootfx-3.1.0-magisk.zip) |  |\n| **Android Green** | <img src=\"examples/android-green-on-black-bootfx.gif\" alt=\"Android Green on Black\" width=\"160\"> | [android-green-on-black-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-green-on-black-bootfx-3.1.0-magisk.zip) |  |\n| **Android White on Plum** | <img src=\"examples/android-white-on-plum-bootfx.gif\" alt=\"Android White on Plum\" width=\"160\"> | [android-white-on-plum-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-white-on-plum-bootfx-3.1.0-magisk.zip) |  |\n| **MIUI Blue Android on Black** | <img src=\"examples/miui-blue-android-on-black-bootfx.gif\" alt=\"MIUI Blue Android on Black\" width=\"160\"> | [miui-blue-android-on-black-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-blue-android-on-black-bootfx-3.1.0-magisk.zip) |  |\n| **MIUI Black Android on Pink** | <img src=\"examples/miui-black-on-pink-bootfx.gif\" alt=\"MIUI Black Android on Pink\" width=\"160\"> | [miui-black-android-on-pink-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-black-android-on-pink-bootfx-3.1.0-magisk.zip) |  |\n| **MIUI White Android on Black** | <img src=\"examples/miui-white-android-on-black-bootfx.gif\" alt=\"MIUI White Android on Black\" width=\"160\"> | [miui-white-android-on-black-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-white-android-on-black-bootfx-3.1.0-magisk.zip) |  |\n| **MIUI White Android on Blue** | <img src=\"examples/miui-white-android-on-blue-bootfx.gif\" alt=\"MIUI White Android on Blue\" width=\"160\"> | [miui-white-android-on-blue-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-white-android-on-blue-bootfx-3.1.0-magisk.zip) |  |\n| **Cyanogen Android** | <img src=\"examples/cyanogen-android-bootfx.gif\" alt=\"Cyanogen Android\" width=\"160\"> | [cyanogen-android-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/cyanogen-android-bootfx-3.1.0-magisk.zip) |  |\n| **Simple Android Black on Red** | <img src=\"examples/simple-android-black-on-red-bootfx.gif\" alt=\"Simple Android Black on Red\" width=\"160\"> | [simple-android-black-on-red-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/simple-android-black-on-red-bootfx-3.1.0-magisk.zip) |  |\n| **KitKat - Classic** | <img src=\"examples/kitkat-bootfx.gif\" alt=\"KitKat Classic\" width=\"160\"> | [kitkat-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/kitkat-bootfx-3.1.0-magisk.zip) |  |\n| **Android - KitKat Easter Egg** | — | [android-kitkat-easter-egg-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-kitkat-easter-egg-bootfx-3.1.0-magisk.zip) |  |\n| **AOKP** | <img src=\"examples/aokp-bootfx.gif\" alt=\"AOKP\" width=\"160\"> | [aokp-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/aokp-bootfx-3.1.0-magisk.zip) |  |\n| **AOKP Magical** | <img src=\"examples/aokp-magical-bootfx.gif\" alt=\"AOKP Magical\" width=\"160\"> | [aokp-magical-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/aokp-magical-bootfx-3.1.0-magisk.zip) |  |\n| **Apple - Static** | <img src=\"examples/apple-bootfx.png\" alt=\"Apple Static\" width=\"160\"> | [apple-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-bootfx-3.1.0-magisk.zip) |  |\n| **Apple - Black Static** | <img src=\"examples/apple-static-black-bootfx.png\" alt=\"Apple Black Static\" width=\"160\"> | [apple-black-static-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-black-static-bootfx-3.1.0-magisk.zip) |  |\n| **Apple - White Static** | <img src=\"examples/apple-static-white-bootfx.jpg\" alt=\"Apple White Static\" width=\"160\"> | [apple-white-static-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-white-static-bootfx-3.1.0-magisk.zip) |  |\n| **Apple Electrocution** | <img src=\"examples/apple-electrocution-bootfx.gif\" alt=\"Apple Electrocution\" width=\"160\"> | [apple-electrocution-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-electrocution-bootfx-3.1.0-magisk.zip) |  |\n| **Blue Lines A** | <img src=\"examples/blue-lines-a-bootfx.gif\" alt=\"Blue Lines A\" width=\"160\"> | [blue-lines-a-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/blue-lines-a-bootfx-3.1.0-magisk.zip) |  |\n| **CTOS - Watchdogs** | <img src=\"examples/ctos-bootfx.gif\" alt=\"CTOS\" width=\"160\"> | [ctos-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/ctos-bootfx-3.1.0-magisk.zip) |  |\n| **NetHunter** | <img src=\"examples/nethunter-bootfx.gif\" alt=\"NetHunter\" width=\"160\"> | [nethunter-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nethunter-bootfx-3.1.0-magisk.zip) |  |\n| **NSA** | <img src=\"examples/nsa-bootfx.png\" alt=\"NSA\" width=\"160\"> | [nsa-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nsa-bootfx-3.1.0-magisk.zip) |  |\n| **NetHunter - Glitch** | <img src=\"examples/nethunter-glitch-bootfx.gif\" alt=\"NetHunter Glitch\" width=\"160\"> | [nethunter-glitch-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nethunter-glitch-bootfx-3.1.0-magisk.zip) |  |\n| **NetHunter - Burning** | <img src=\"examples/nethunter-burning-bootfx.gif\" alt=\"NetHunter Burning\" width=\"160\"> | [nethunter-burning-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nethunter-burning-bootfx-3.1.0-magisk.zip) |  |\n| **CyanogenMod 7** | <img src=\"examples/cyanogen-bootfx.gif\" alt=\"CyanogenMod 7\" width=\"160\"> | [cyanogen7-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/cyanogen7-bootfx-3.1.0-magisk.zip) |  |\n| **OnePlus Cyberpunk** | <img src=\"examples/oneplus-bootfx.gif\" alt=\"OnePlus Cyberpunk\" width=\"160\"> | [oneplus-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/oneplus-bootfx-3.1.0-magisk.zip) |  |\n| **Pixel** | <img src=\"examples/pixel-bootfx.gif\" alt=\"Pixel\" width=\"160\"> | [pixel-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/pixel-bootfx-3.1.0-magisk.zip) |  |\n| **Windows** | <img src=\"examples/windows-bootfx.gif\" alt=\"Windows\" width=\"160\"> | [windows-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/windows-bootfx-3.1.0-magisk.zip) |  |\n| **Error** | <img src=\"examples/error-bootfx.gif\" alt=\"Error\" width=\"160\"> | [error-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/error-bootfx-3.1.0-magisk.zip) |  |\n| **Valorant** | <img src=\"examples/valorant-bootfx.gif\" alt=\"Valorant\" width=\"160\"> | [valorant-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/valorant-bootfx-3.1.0-magisk.zip) |  |\n| **EA Game's** | <img src=\"examples/ea-bootfx.gif\" alt=\"EA Games\" width=\"160\"> | [ea-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/ea-bootfx-3.1.0-magisk.zip) |  |\n| **Xbox One** | <img src=\"examples/xbox-bootfx.gif\" alt=\"Xbox One\" width=\"160\"> | [xbox-one-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/xbox-one-bootfx-3.1.0-magisk.zip) |  |\n| **S.H.I.E.L.D.** | <img src=\"examples/shield-bootfx.gif\" alt=\"S.H.I.E.L.D.\" width=\"160\"> | [shield-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/shield-bootfx-3.1.0-magisk.zip) |  |\n| **Simpsons** | <img src=\"examples/simpsons-bootfx.gif\" alt=\"Simpsons\" width=\"160\"> | [simpsons-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/simpsons-bootfx-3.1.0-magisk.zip) |  |\n| **Linux/Android** | <img src=\"examples/linux-bootfx.gif\" alt=\"Linux/Android\" width=\"160\"> | [linux-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/linux-bootfx-3.1.0-magisk.zip) |  |\n| **Marvel DC Clash** | <img src=\"examples/marvel-dc-bootfx.gif\" alt=\"Marvel DC Clash\" width=\"160\"> | [marvel-dc-clash-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/marvel-dc-clash-bootfx-3.1.0-magisk.zip) |  |\n| **Marvel Thor Dark World (Revision)** | <img src=\"examples/marvel-thor-bootfx.gif\" alt=\"Marvel Thor Dark World\" width=\"160\"> | [marvel-thor-dark-world-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/marvel-thor-dark-world-bootfx-3.1.0-magisk.zip) |  |\n| **Star Trek Twist (Revision)** | <img src=\"examples/star-trek-twist-bootfx.gif\" alt=\"Star Trek Twist\" width=\"160\"> | [star-trek-twist-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/star-trek-twist-bootfx-3.1.0-magisk.zip) | \n| **Dedsec Boot** | <img src=\"examples/dedsec-bootfx.gif\" alt=\"Dedsec\" width=\"160\"> | [dedsec-bootfx-3.1.0-magisk.zip](https://github.com/John0n1/SMbootFX/releases/download/3.1.0/dedsec-bootfx-3.1.0-magisk.zip) |  |\n| *More coming soon!* |  |  |  |\n</div>\n\n## Important Distinctions\n\n1. This project targets the **boot animation** that plays after the bootloader logo, during the Android system startup.\n2. Newer Samsung devices use the `.qmg` (**Qmage**) format, which is **not compatible** with non-Samsung devices.\n3. These Magisk modules provide custom animations in a compatible `.qmg` format.\n4. Modules include an **auto-backup** feature to safeguard your original Samsung boot animation files.\n\n## How It Works\n\n1. Magisk hooks into the system partition and uses its late-start service to systemlessly overlay the replacement boot animation files.\n2. The module automatically backs up the original files for easy restoration if needed.\n\n## Installation Guide\n\n1. **Download** your chosen boot animation module from the table above.\n2. **Open** the Magisk app.\n3. Go to **Modules** → **Install from storage**.\n4. Select the `.zip` file and **install**.\n5. **Reboot** your device.\n6. **Enjoy** the new boot animation!\n\n## Important Notes\n\n- Install only **one boot animation module** at a time.\n- **Uninstall** any previous boot animation modules before installing a new one.\n- Compatible with **Samsung devices only**.\n- The **auto-backup** feature protects your original files.\n- Use at your own risk—always back up your device before modifying system files.\n\n## Troubleshooting\n\n- If the animation doesn't change, ensure Magisk is properly installed and the module is enabled.\n- KernelSU Next 3.0+ requires a metamodule (e.g. `meta-overlayfs`) for modules to mount; install it in KernelSU Manager, then reinstall this module.\n- For installation issues, check Magisk logs or try reinstalling the module.\n- If problems persist, disable the module in Magisk and reboot to restore the original animation.\n- Please report any issues via the issues tab here on github. \n\n## Supported Devices\n\nMost Samsung Galaxy devices manufactured after 2012 are supported.\n\nConfirmed working on:\n\n* **Galaxy S, Ultra and S+ series:** S21, S22, S23, S24, S25, S26\n* **Galaxy A series:** A52, A53, A54, A55, A56, A70\n* **Galaxy Fold/Flip series**\n\nTo confirm support for your specific device, check if the following files exist in either `/system/media/` or `/vendor/media/`:\n\n* `bootsamsung.qmg`\n* `bootsamsungloop.qmg`\n* `shutdown.qmg`\n\nIf these files are present, your device should be compatible.\n\n## Contributions and Requests\n\nFeel free to open an issue for bug reports, feature requests, or new theme suggestions.  \nPull requests are welcome for new themes or improvements!\n\n## Credits\n\nThe .qmg files used in this project are made by various creators, and credits are given in the themes table above, if author is known.\n\n## Notices\n\n- This project is **not** affiliated with, sponsored, or endorsed by Samsung Electronics Co., Ltd., or any other mentioned or themed brands. All trademarks are the property of their respective owners.\n- The `.qmg` files are only distributed inside the flashable ZIPs in the **Releases** section due to GitHub file size limitations.\n- Be cautious when downloading forked versions—especially `.qmg` files—from unknown sources, as they may contain malware or unwanted modifications.\n- All .qmg's created by **John0n1** are licensed under the [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). The project’s source code is licensed under the **MIT License**.\n\n## License\n\nThis project is licensed under the [MIT License](LICENSE).\n\n",
+  "readmeHTML": "<p><div align=\"center\"></p>\n<p>  <h1>SMbootFX - Custom Samsung Boot Animations</h1></p>\n<p></div></p>\n\n\n<p><div align=\"center\"></p>\n<p>Implements custom boot animations in <code>.qmg</code> format on Samsung devices with Magisk/KernelSU.</p>\n\n<p>These modules replace the default boot animation with themed ones, offering a personalized startup and shutdown experience.</p>\n<p></div></p>\n\n<p><div align=\"center\"></p>\n<p>  <h3>All themes are provided as ready-to-flash Magisk modules</h3></p>\n\n<p><a href=\"https://img.shields.io/badge/Magisk-27+-000000?style=flat&logo=magisk&logoColor=lightgreen\">![Magisk 27+</a>](https://github.com/topjohnwu/Magisk)</p>\n<p><a href=\"https://img.shields.io/badge/Samsung-OneUI-000000?style=flat&logo=samsung&logoColor=white\">![Samsung</a>](#supported-devices)</p>\n<p><a href=\"https://img.shields.io/badge/Android-7<16-000000?style=flat&logo=android&logoColor=white\">![Android 6-16</a>](https://www.android.com/)</p>\n\n<p><b>See <a href=\"#supported-devices\">Supported Devices</a></b></p>\n<p>________________________________________________________________</p>\n\n<p>| Theme | Preview | Download |</p>\n<p>|-------|---------|----------|</p>\n<p>| <b>Android - Purple</b> | <img src=\"examples/android-purple-bootfx.gif\" alt=\"Android Purple\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-bootfx-3.1.0-magisk.zip\">android-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Android - Black on Pink</b> | — | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-black-on-pink-bootfx-3.1.0-magisk.zip\">android-black-on-pink-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Android - Red</b> | <img src=\"examples/android-bootfx.gif\" alt=\"Android Red\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-red-bootfx-3.1.0-magisk.zip\">android-red-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Android Green</b> | <img src=\"examples/android-green-on-black-bootfx.gif\" alt=\"Android Green on Black\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-green-on-black-bootfx-3.1.0-magisk.zip\">android-green-on-black-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Android White on Plum</b> | <img src=\"examples/android-white-on-plum-bootfx.gif\" alt=\"Android White on Plum\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-white-on-plum-bootfx-3.1.0-magisk.zip\">android-white-on-plum-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>MIUI Blue Android on Black</b> | <img src=\"examples/miui-blue-android-on-black-bootfx.gif\" alt=\"MIUI Blue Android on Black\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-blue-android-on-black-bootfx-3.1.0-magisk.zip\">miui-blue-android-on-black-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>MIUI Black Android on Pink</b> | <img src=\"examples/miui-black-on-pink-bootfx.gif\" alt=\"MIUI Black Android on Pink\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-black-android-on-pink-bootfx-3.1.0-magisk.zip\">miui-black-android-on-pink-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>MIUI White Android on Black</b> | <img src=\"examples/miui-white-android-on-black-bootfx.gif\" alt=\"MIUI White Android on Black\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-white-android-on-black-bootfx-3.1.0-magisk.zip\">miui-white-android-on-black-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>MIUI White Android on Blue</b> | <img src=\"examples/miui-white-android-on-blue-bootfx.gif\" alt=\"MIUI White Android on Blue\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/miui-white-android-on-blue-bootfx-3.1.0-magisk.zip\">miui-white-android-on-blue-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Cyanogen Android</b> | <img src=\"examples/cyanogen-android-bootfx.gif\" alt=\"Cyanogen Android\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/cyanogen-android-bootfx-3.1.0-magisk.zip\">cyanogen-android-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Simple Android Black on Red</b> | <img src=\"examples/simple-android-black-on-red-bootfx.gif\" alt=\"Simple Android Black on Red\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/simple-android-black-on-red-bootfx-3.1.0-magisk.zip\">simple-android-black-on-red-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>KitKat - Classic</b> | <img src=\"examples/kitkat-bootfx.gif\" alt=\"KitKat Classic\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/kitkat-bootfx-3.1.0-magisk.zip\">kitkat-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Android - KitKat Easter Egg</b> | — | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/android-kitkat-easter-egg-bootfx-3.1.0-magisk.zip\">android-kitkat-easter-egg-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>AOKP</b> | <img src=\"examples/aokp-bootfx.gif\" alt=\"AOKP\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/aokp-bootfx-3.1.0-magisk.zip\">aokp-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>AOKP Magical</b> | <img src=\"examples/aokp-magical-bootfx.gif\" alt=\"AOKP Magical\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/aokp-magical-bootfx-3.1.0-magisk.zip\">aokp-magical-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Apple - Static</b> | <img src=\"examples/apple-bootfx.png\" alt=\"Apple Static\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-bootfx-3.1.0-magisk.zip\">apple-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Apple - Black Static</b> | <img src=\"examples/apple-static-black-bootfx.png\" alt=\"Apple Black Static\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-black-static-bootfx-3.1.0-magisk.zip\">apple-black-static-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Apple - White Static</b> | <img src=\"examples/apple-static-white-bootfx.jpg\" alt=\"Apple White Static\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-white-static-bootfx-3.1.0-magisk.zip\">apple-white-static-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Apple Electrocution</b> | <img src=\"examples/apple-electrocution-bootfx.gif\" alt=\"Apple Electrocution\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/apple-electrocution-bootfx-3.1.0-magisk.zip\">apple-electrocution-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Blue Lines A</b> | <img src=\"examples/blue-lines-a-bootfx.gif\" alt=\"Blue Lines A\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/blue-lines-a-bootfx-3.1.0-magisk.zip\">blue-lines-a-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>CTOS - Watchdogs</b> | <img src=\"examples/ctos-bootfx.gif\" alt=\"CTOS\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/ctos-bootfx-3.1.0-magisk.zip\">ctos-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>NetHunter</b> | <img src=\"examples/nethunter-bootfx.gif\" alt=\"NetHunter\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nethunter-bootfx-3.1.0-magisk.zip\">nethunter-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>NSA</b> | <img src=\"examples/nsa-bootfx.png\" alt=\"NSA\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nsa-bootfx-3.1.0-magisk.zip\">nsa-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>NetHunter - Glitch</b> | <img src=\"examples/nethunter-glitch-bootfx.gif\" alt=\"NetHunter Glitch\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nethunter-glitch-bootfx-3.1.0-magisk.zip\">nethunter-glitch-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>NetHunter - Burning</b> | <img src=\"examples/nethunter-burning-bootfx.gif\" alt=\"NetHunter Burning\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/nethunter-burning-bootfx-3.1.0-magisk.zip\">nethunter-burning-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>CyanogenMod 7</b> | <img src=\"examples/cyanogen-bootfx.gif\" alt=\"CyanogenMod 7\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/cyanogen7-bootfx-3.1.0-magisk.zip\">cyanogen7-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>OnePlus Cyberpunk</b> | <img src=\"examples/oneplus-bootfx.gif\" alt=\"OnePlus Cyberpunk\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/oneplus-bootfx-3.1.0-magisk.zip\">oneplus-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Pixel</b> | <img src=\"examples/pixel-bootfx.gif\" alt=\"Pixel\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/pixel-bootfx-3.1.0-magisk.zip\">pixel-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Windows</b> | <img src=\"examples/windows-bootfx.gif\" alt=\"Windows\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/windows-bootfx-3.1.0-magisk.zip\">windows-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Error</b> | <img src=\"examples/error-bootfx.gif\" alt=\"Error\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/error-bootfx-3.1.0-magisk.zip\">error-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Valorant</b> | <img src=\"examples/valorant-bootfx.gif\" alt=\"Valorant\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/valorant-bootfx-3.1.0-magisk.zip\">valorant-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>EA Game's</b> | <img src=\"examples/ea-bootfx.gif\" alt=\"EA Games\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/ea-bootfx-3.1.0-magisk.zip\">ea-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Xbox One</b> | <img src=\"examples/xbox-bootfx.gif\" alt=\"Xbox One\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/xbox-one-bootfx-3.1.0-magisk.zip\">xbox-one-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>S.H.I.E.L.D.</b> | <img src=\"examples/shield-bootfx.gif\" alt=\"S.H.I.E.L.D.\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/shield-bootfx-3.1.0-magisk.zip\">shield-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Simpsons</b> | <img src=\"examples/simpsons-bootfx.gif\" alt=\"Simpsons\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/simpsons-bootfx-3.1.0-magisk.zip\">simpsons-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Linux/Android</b> | <img src=\"examples/linux-bootfx.gif\" alt=\"Linux/Android\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/linux-bootfx-3.1.0-magisk.zip\">linux-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Marvel DC Clash</b> | <img src=\"examples/marvel-dc-bootfx.gif\" alt=\"Marvel DC Clash\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/marvel-dc-clash-bootfx-3.1.0-magisk.zip\">marvel-dc-clash-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Marvel Thor Dark World (Revision)</b> | <img src=\"examples/marvel-thor-bootfx.gif\" alt=\"Marvel Thor Dark World\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/marvel-thor-dark-world-bootfx-3.1.0-magisk.zip\">marvel-thor-dark-world-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| <b>Star Trek Twist (Revision)</b> | <img src=\"examples/star-trek-twist-bootfx.gif\" alt=\"Star Trek Twist\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/star-trek-twist-bootfx-3.1.0-magisk.zip\">star-trek-twist-bootfx-3.1.0-magisk.zip</a> |</p>\n<p>| <b>Dedsec Boot</b> | <img src=\"examples/dedsec-bootfx.gif\" alt=\"Dedsec\" width=\"160\"> | <a href=\"https://github.com/John0n1/SMbootFX/releases/download/3.1.0/dedsec-bootfx-3.1.0-magisk.zip\">dedsec-bootfx-3.1.0-magisk.zip</a> |  |</p>\n<p>| *More coming soon!* |  |  |  |</p>\n<p></div></p>\n\n<h2>Important Distinctions</h2>\n\n<li>This project targets the **boot animation** that plays after the bootloader logo, during the Android system startup.</li>\n<li>Newer Samsung devices use the `.qmg` (**Qmage**) format, which is **not compatible** with non-Samsung devices.</li>\n<li>These Magisk modules provide custom animations in a compatible `.qmg` format.</li>\n<li>Modules include an **auto-backup** feature to safeguard your original Samsung boot animation files.</li>\n\n<h2>How It Works</h2>\n\n<li>Magisk hooks into the system partition and uses its late-start service to systemlessly overlay the replacement boot animation files.</li>\n<li>The module automatically backs up the original files for easy restoration if needed.</li>\n\n<h2>Installation Guide</h2>\n\n<li>**Download** your chosen boot animation module from the table above.</li>\n<li>**Open** the Magisk app.</li>\n<li>Go to **Modules** → **Install from storage**.</li>\n<li>Select the `.zip` file and **install**.</li>\n<li>**Reboot** your device.</li>\n<li>**Enjoy** the new boot animation!</li>\n\n<h2>Important Notes</h2>\n\n<li>Install only **one boot animation module** at a time.</li>\n<li>**Uninstall** any previous boot animation modules before installing a new one.</li>\n<li>Compatible with **Samsung devices only**.</li>\n<li>The **auto-backup** feature protects your original files.</li>\n<li>Use at your own risk—always back up your device before modifying system files.</li>\n\n<h2>Troubleshooting</h2>\n\n<li>If the animation doesn't change, ensure Magisk is properly installed and the module is enabled.</li>\n<li>KernelSU Next 3.0+ requires a metamodule (e.g. `meta-overlayfs`) for modules to mount; install it in KernelSU Manager, then reinstall this module.</li>\n<li>For installation issues, check Magisk logs or try reinstalling the module.</li>\n<li>If problems persist, disable the module in Magisk and reboot to restore the original animation.</li>\n<li>Please report any issues via the issues tab here on github.</li>\n\n<h2>Supported Devices</h2>\n\n<p>Most Samsung Galaxy devices manufactured after 2012 are supported.</p>\n\n<p>Confirmed working on:</p>\n\n<li>**Galaxy S, Ultra and S+ series:** S21, S22, S23, S24, S25, S26</li>\n<li>**Galaxy A series:** A52, A53, A54, A55, A56, A70</li>\n<li>**Galaxy Fold/Flip series**</li>\n\n<p>To confirm support for your specific device, check if the following files exist in either <code>/system/media/</code> or <code>/vendor/media/</code>:</p>\n\n<li>`bootsamsung.qmg`</li>\n<li>`bootsamsungloop.qmg`</li>\n<li>`shutdown.qmg`</li>\n\n<p>If these files are present, your device should be compatible.</p>\n\n<h2>Contributions and Requests</h2>\n\n<p>Feel free to open an issue for bug reports, feature requests, or new theme suggestions.</p>\n<p>Pull requests are welcome for new themes or improvements!</p>\n\n<h2>Credits</h2>\n\n<p>The .qmg files used in this project are made by various creators, and credits are given in the themes table above, if author is known.</p>\n\n<h2>Notices</h2>\n\n<li>This project is **not** affiliated with, sponsored, or endorsed by Samsung Electronics Co., Ltd., or any other mentioned or themed brands. All trademarks are the property of their respective owners.</li>\n<li>The `.qmg` files are only distributed inside the flashable ZIPs in the **Releases** section due to GitHub file size limitations.</li>\n<li>Be cautious when downloading forked versions—especially `.qmg` files—from unknown sources, as they may contain malware or unwanted modifications.</li>\n<li>All .qmg's created by **John0n1** are licensed under the [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). The project’s source code is licensed under the **MIT License**.</li>\n\n<h2>License</h2>\n\n<p>This project is licensed under the <a href=\"LICENSE\">MIT License</a>.</p>\n",
+  "homepageUrl": "https://github.com/John0n1/SMbootFX",
+  "sourceUrl": "https://github.com/John0n1/SMbootFX",
+  "url": "https://github.com/John0n1/SMbootFX",
+  "latestRelease": {
+    "name": "2.1.0",
+    "version": "2.1.0",
+    "time": "2025-10-22T19:11:06Z",
+    "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/white-on-black-bootfx-2.1.0-magisk.zip"
+  },
+  "releases": [
+    {
+      "name": "2.1.0",
+      "tagName": "2.1.0",
+      "publishedAt": "2025-10-22T19:11:06Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "white-on-black-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/white-on-black-bootfx-2.1.0-magisk.zip",
+          "size": 3326816,
+          "downloadCount": 9
+        },
+        {
+          "name": "superhero-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/superhero-bootfx-2.1.0-magisk.zip",
+          "size": 40077795,
+          "downloadCount": 86
+        },
+        {
+          "name": "simpsons-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/simpsons-bootfx-2.1.0-magisk.zip",
+          "size": 30456281,
+          "downloadCount": 107
+        },
+        {
+          "name": "simple-android-black-on-red-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/simple-android-black-on-red-bootfx-2.1.0-magisk.zip",
+          "size": 184897,
+          "downloadCount": 22
+        },
+        {
+          "name": "shield-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/shield-bootfx-2.1.0-magisk.zip",
+          "size": 30456275,
+          "downloadCount": 64
+        },
+        {
+          "name": "reactor-bootani-revision-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/reactor-bootani-revision-bootfx-2.1.0-magisk.zip",
+          "size": 211925376,
+          "downloadCount": 35
+        },
+        {
+          "name": "nethunter-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/nethunter-bootfx-2.1.0-magisk.zip",
+          "size": 891082,
+          "downloadCount": 303
+        },
+        {
+          "name": "miui-white-android-on-blue-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/miui-white-android-on-blue-bootfx-2.1.0-magisk.zip",
+          "size": 3852733,
+          "downloadCount": 19
+        },
+        {
+          "name": "miui-white-android-on-black-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/miui-white-android-on-black-bootfx-2.1.0-magisk.zip",
+          "size": 3730770,
+          "downloadCount": 33
+        },
+        {
+          "name": "miui-blue-android-on-black-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/miui-blue-android-on-black-bootfx-2.1.0-magisk.zip",
+          "size": 3648846,
+          "downloadCount": 34
+        },
+        {
+          "name": "marvel-avengers-sequence-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/marvel-avengers-sequence-bootfx-2.1.0-magisk.zip",
+          "size": 58017466,
+          "downloadCount": 72
+        },
+        {
+          "name": "linux-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/linux-bootfx-2.1.0-magisk.zip",
+          "size": 1368989,
+          "downloadCount": 605
+        },
+        {
+          "name": "kitkat-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/kitkat-bootfx-2.1.0-magisk.zip",
+          "size": 5456,
+          "downloadCount": 30
+        },
+        {
+          "name": "iron-man-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/iron-man-bootfx-2.1.0-magisk.zip",
+          "size": 78439670,
+          "downloadCount": 123
+        },
+        {
+          "name": "green-android-bootfx-2.1.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.1.0/green-android-bootfx-2.1.0-magisk.zip",
+          "size": 3670193,
+          "downloadCount": 4
+        }
+      ]
+    },
+    {
+      "name": "2.0.3",
+      "tagName": "2.0.3",
+      "publishedAt": "2025-10-05T02:22:26Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "android-black-on-pink-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/android-black-on-pink-bootfx-2.0.3-magisk.zip",
+          "size": 3623104,
+          "downloadCount": 62
+        },
+        {
+          "name": "android-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/android-bootfx-2.0.3-magisk.zip",
+          "size": 3323012,
+          "downloadCount": 65
+        },
+        {
+          "name": "android-green-on-black-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/android-green-on-black-bootfx-2.0.3-magisk.zip",
+          "size": 3660573,
+          "downloadCount": 98
+        },
+        {
+          "name": "android-kitkat-easter-egg-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/android-kitkat-easter-egg-bootfx-2.0.3-magisk.zip",
+          "size": 208463490,
+          "downloadCount": 35
+        },
+        {
+          "name": "android-red-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/android-red-bootfx-2.0.3-magisk.zip",
+          "size": 3328446,
+          "downloadCount": 48
+        },
+        {
+          "name": "aokp-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/aokp-bootfx-2.0.3-magisk.zip",
+          "size": 2415905,
+          "downloadCount": 52
+        },
+        {
+          "name": "aokp-magical-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/aokp-magical-bootfx-2.0.3-magisk.zip",
+          "size": 4123005,
+          "downloadCount": 64
+        },
+        {
+          "name": "apple-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/apple-bootfx-2.0.3-magisk.zip",
+          "size": 72752,
+          "downloadCount": 275
+        },
+        {
+          "name": "apple-electrocution-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/apple-electrocution-bootfx-2.0.3-magisk.zip",
+          "size": 18926644,
+          "downloadCount": 134
+        },
+        {
+          "name": "blue-lines-a-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/blue-lines-a-bootfx-2.0.3-magisk.zip",
+          "size": 11457998,
+          "downloadCount": 87
+        },
+        {
+          "name": "ctos-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/ctos-bootfx-2.0.3-magisk.zip",
+          "size": 691002,
+          "downloadCount": 177
+        },
+        {
+          "name": "cyanogen-android-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/cyanogen-android-bootfx-2.0.3-magisk.zip",
+          "size": 1580101,
+          "downloadCount": 26
+        },
+        {
+          "name": "cyanogen-dark-boot-logo-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/cyanogen-dark-boot-logo-bootfx-2.0.3-magisk.zip",
+          "size": 3454404,
+          "downloadCount": 32
+        },
+        {
+          "name": "ea-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/ea-bootfx-2.0.3-magisk.zip",
+          "size": 31035008,
+          "downloadCount": 41
+        },
+        {
+          "name": "iron-man-bootfx-2.0.3-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.3/iron-man-bootfx-2.0.3-magisk.zip",
+          "size": 78639545,
+          "downloadCount": 80
+        }
+      ]
+    },
+    {
+      "name": "2.0.2",
+      "tagName": "2.0.2",
+      "publishedAt": "2025-09-21T20:26:20Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "android-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/android-bootfx-2.0.2-magisk.zip",
+          "size": 3331535,
+          "downloadCount": 89
+        },
+        {
+          "name": "aokp-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/aokp-bootfx-2.0.2-magisk.zip",
+          "size": 2422222,
+          "downloadCount": 61
+        },
+        {
+          "name": "apple-boofx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/apple-boofx-2.0.2-magisk.zip",
+          "size": 74829,
+          "downloadCount": 50
+        },
+        {
+          "name": "ctos-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/ctos-bootfx-2.0.2-magisk.zip",
+          "size": 695010,
+          "downloadCount": 176
+        },
+        {
+          "name": "ea-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/ea-bootfx-2.0.2-magisk.zip",
+          "size": 31045583,
+          "downloadCount": 39
+        },
+        {
+          "name": "linux-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/linux-bootfx-2.0.2-magisk.zip",
+          "size": 1369566,
+          "downloadCount": 200
+        },
+        {
+          "name": "nethunter-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/nethunter-bootfx-2.0.2-magisk.zip",
+          "size": 893737,
+          "downloadCount": 157
+        },
+        {
+          "name": "shield-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/shield-bootfx-2.0.2-magisk.zip",
+          "size": 30330531,
+          "downloadCount": 38
+        },
+        {
+          "name": "simpsons-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/simpsons-bootfx-2.0.2-magisk.zip",
+          "size": 30330539,
+          "downloadCount": 96
+        },
+        {
+          "name": "superhero-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/superhero-bootfx-2.0.2-magisk.zip",
+          "size": 40105219,
+          "downloadCount": 91
+        },
+        {
+          "name": "kitkat-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/kitkat-bootfx-2.0.2-magisk.zip",
+          "size": 208509829,
+          "downloadCount": 55
+        },
+        {
+          "name": "android-red-bootfx-2.0.2-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.2/android-red-bootfx-2.0.2-magisk.zip",
+          "size": 3343116,
+          "downloadCount": 56
+        }
+      ]
+    },
+    {
+      "name": "2.0.1",
+      "tagName": "2.0.1",
+      "publishedAt": "2025-08-18T22:50:54Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "apple-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/apple-bootfx-2.0.1-magisk.zip",
+          "size": 73605,
+          "downloadCount": 223
+        },
+        {
+          "name": "ctos-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/ctos-bootfx-2.0.1-magisk.zip",
+          "size": 691877,
+          "downloadCount": 100
+        },
+        {
+          "name": "ea-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/ea-bootfx-2.0.1-magisk.zip",
+          "size": 31035872,
+          "downloadCount": 58
+        },
+        {
+          "name": "linux-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/linux-bootfx-2.0.1-magisk.zip",
+          "size": 1369393,
+          "downloadCount": 194
+        },
+        {
+          "name": "nethunter-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/nethunter-bootfx-2.0.1-magisk.zip",
+          "size": 891361,
+          "downloadCount": 130
+        },
+        {
+          "name": "shield-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/shield-bootfx-2.0.1-magisk.zip",
+          "size": 30317881,
+          "downloadCount": 45
+        },
+        {
+          "name": "superhero-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/superhero-bootfx-2.0.1-magisk.zip",
+          "size": 40082296,
+          "downloadCount": 70
+        },
+        {
+          "name": "android-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/android-bootfx-2.0.1-magisk.zip",
+          "size": 3331344,
+          "downloadCount": 41
+        },
+        {
+          "name": "aokp-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/aokp-bootfx-2.0.1-magisk.zip",
+          "size": 2422043,
+          "downloadCount": 10
+        },
+        {
+          "name": "android-red-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/android-red-bootfx-2.0.1-magisk.zip",
+          "size": 3342938,
+          "downloadCount": 21
+        },
+        {
+          "name": "simpsons-bootfx-2.0.1-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.1/simpsons-bootfx-2.0.1-magisk.zip",
+          "size": 335662081,
+          "downloadCount": 19
+        }
+      ]
+    },
+    {
+      "name": "2.0.0",
+      "tagName": "2.0.0",
+      "publishedAt": "2025-08-11T17:22:56Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "simpsons-bootfx-2.0.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.0/simpsons-bootfx-2.0.0-magisk.zip",
+          "size": 30330384,
+          "downloadCount": 5
+        },
+        {
+          "name": "shield-bootfx-2.0.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.0/shield-bootfx-2.0.0-magisk.zip",
+          "size": 30330369,
+          "downloadCount": 3
+        },
+        {
+          "name": "nethunter-bootfx-2.0.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.0/nethunter-bootfx-2.0.0-magisk.zip",
+          "size": 893577,
+          "downloadCount": 5
+        },
+        {
+          "name": "linux-bootfx-2.0.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.0/linux-bootfx-2.0.0-magisk.zip",
+          "size": 1369410,
+          "downloadCount": 4
+        },
+        {
+          "name": "apple-bootfx-2.0.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.0/apple-bootfx-2.0.0-magisk.zip",
+          "size": 74662,
+          "downloadCount": 6
+        },
+        {
+          "name": "ctos-bootfx-2.0.0-magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/2.0.0/ctos-bootfx-2.0.0-magisk.zip",
+          "size": 694860,
+          "downloadCount": 5
+        }
+      ]
+    },
+    {
+      "name": "v1.5.2",
+      "tagName": "v1.5.2",
+      "publishedAt": "2025-06-15T01:24:38Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "nethunter-bootfx_magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/v1.5.2/nethunter-bootfx_magisk.zip",
+          "size": 1781154,
+          "downloadCount": 32
+        },
+        {
+          "name": "simpsons-bootfx_magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/v1.5.2/simpsons-bootfx_magisk.zip",
+          "size": 60908852,
+          "downloadCount": 22
+        },
+        {
+          "name": "shield-bootfx_magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/v1.5.2/shield-bootfx_magisk.zip",
+          "size": 60910068,
+          "downloadCount": 17
+        },
+        {
+          "name": "linux-bootfx_magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/v1.5.2/linux-bootfx_magisk.zip",
+          "size": 2735476,
+          "downloadCount": 47
+        },
+        {
+          "name": "apple-bootfx_magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/v1.5.2/apple-bootfx_magisk.zip",
+          "size": 146028,
+          "downloadCount": 43
+        },
+        {
+          "name": "ctos-bootfx_magisk.zip",
+          "downloadUrl": "https://github.com/John0n1/SMbootFX/releases/download/v1.5.2/ctos-bootfx_magisk.zip",
+          "size": 1384500,
+          "downloadCount": 30
+        }
+      ]
+    }
+  ]
+}
