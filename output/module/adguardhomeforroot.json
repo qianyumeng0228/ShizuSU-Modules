@@ -1,6 +1,6 @@
 {
-  "readme": "# AdGuardHome for Root\n\n[English](README_en.md) | 简体中文\n\n![arm-64 support](https://img.shields.io/badge/arm--64-support-ef476f?logo=linux&logoColor=white&color=ef476f)\n![arm-v7 support](https://img.shields.io/badge/arm--v7-support-ffa500?logo=linux&logoColor=white&color=ffa500)\n![GitHub downloads](https://img.shields.io/github/downloads/twoone-3/AdGuardHomeForRoot/total?logo=github&logoColor=white&color=ffd166)\n![License](https://img.shields.io/badge/License-MIT-9b5de5?logo=opensourceinitiative&logoColor=white)\n[![Docs](https://img.shields.io/badge/Docs-Guide-0066ff?logo=book&logoColor=white)](docs/index.md)\n[![Join Telegram Channel](https://img.shields.io/badge/Telegram-Join%20Channel-06d6a0?logo=telegram&logoColor=white)](https://t.me/twoone3_tech_tips)\n[![Join Telegram Group](https://img.shields.io/badge/Telegram-Join%20Group-118ab2?logo=telegram&logoColor=white)](https://t.me/+Q3Ur_HCYdM0xM2I1)\n\n关注我们的频道获取最新消息，或加入我们的群组进行讨论！  \n\n## 简介\n\n- 本模块是一个在安卓设备上运行 [AdGuardHome](https://github.com/AdguardTeam/AdGuardHome) 的模块，提供了一个本地 DNS 服务器，能够屏蔽广告、恶意软件和跟踪器。\n- 它可以作为一个本地广告拦截模块使用，也可以通过调整配置文件，转变为一个独立运行的 AdGuardHome 工具。\n- 该模块支持 Magisk、KernelSU 和 APatch 等多种安装方式，适用于大多数 Android 设备。\n- 该模块的设计初衷是为了提供一个轻量级的广告拦截解决方案，避免了使用 VPN 的复杂性和性能损失。\n- 它可以与其他代理软件（如 [NekoBox](https://github.com/MatsuriDayo/NekoBoxForAndroid)、[FlClash](https://github.com/chen08209/FlClash)、[box for magisk](https://github.com/taamarin/box_for_magisk)、[akashaProxy](https://github.com/akashaProxy/akashaProxy) 等）共存，提供更好的隐私保护和网络安全。\n\n## 特性\n\n- 可选将本机 DNS 请求转发到本地 AdGuardHome 服务器\n- 使用 [秋风广告规则](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) 过滤广告，轻量，省电，少误杀；自定义内核包支持规则自动更新\n- 可选轻量 `aghcore` 自定义内核包（`AdGuardHomeForRoot_custom_<arch>.zip`），支持 DoH/DoT/普通 UDP/TCP 上游、并行竞速、规则增强、负缓存与乐观缓存，无 AdGuardHome 面板\n- 可从 <http://127.0.0.1:3000> 访问 AdGuardHome 后台，支持查询统计，修改 DNS 上游服务器以及自定义规则等功能\n\n## 快速开始\n\n1. 前往 [Release](https://github.com/twoone-3/AdGuardHomeForRoot/releases/latest) 页面下载模块\n2. 检查 Android 设置 -> 网络和互联网 -> 高级 -> 私人 DNS，确保 `私人 DNS` 关闭\n3. 在 root 管理器中安装模块，重启设备\n4. 若看到模块运行成功的提示，则可以访问 <http://127.0.0.1:3000> 进入 AdGuardHome 后台，默认用户密码 root/root\n5. 若需高级使用教程和常见问题解答，请访问 **[文档与教程](docs/index.md)**。\n\n## 鸣谢\n\n- [AWAvenue Ads Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)\n- [AdguardHome_magisk](https://github.com/410154425/AdGuardHome_magisk)\n- [akashaProxy](https://github.com/ModuleList/akashaProxy)\n- [box_for_magisk](https://github.com/taamarin/box_for_magisk)\n\n> 特别感谢赞助：\n>\n> - y******a - 200\n> - 偶****** - 10\n",
-  "readmeHTML": "<h1>AdGuardHome for Root</h1>\n\n<p><a href=\"README_en.md\">English</a> | 简体中文</p>\n\n<p>!<a href=\"https://img.shields.io/badge/arm--64-support-ef476f?logo=linux&logoColor=white&color=ef476f\">arm-64 support</a></p>\n<p>!<a href=\"https://img.shields.io/badge/arm--v7-support-ffa500?logo=linux&logoColor=white&color=ffa500\">arm-v7 support</a></p>\n<p>!<a href=\"https://img.shields.io/github/downloads/twoone-3/AdGuardHomeForRoot/total?logo=github&logoColor=white&color=ffd166\">GitHub downloads</a></p>\n<p>!<a href=\"https://img.shields.io/badge/License-MIT-9b5de5?logo=opensourceinitiative&logoColor=white\">License</a></p>\n<p><a href=\"https://img.shields.io/badge/Docs-Guide-0066ff?logo=book&logoColor=white\">![Docs</a>](docs/index.md)</p>\n<p><a href=\"https://img.shields.io/badge/Telegram-Join%20Channel-06d6a0?logo=telegram&logoColor=white\">![Join Telegram Channel</a>](https://t.me/twoone3_tech_tips)</p>\n<p><a href=\"https://img.shields.io/badge/Telegram-Join%20Group-118ab2?logo=telegram&logoColor=white\">![Join Telegram Group</a>](https://t.me/+Q3Ur_HCYdM0xM2I1)</p>\n\n<p>关注我们的频道获取最新消息，或加入我们的群组进行讨论！</p>\n\n<h2>简介</h2>\n\n<li>本模块是一个在安卓设备上运行 [AdGuardHome](https://github.com/AdguardTeam/AdGuardHome) 的模块，提供了一个本地 DNS 服务器，能够屏蔽广告、恶意软件和跟踪器。</li>\n<li>它可以作为一个本地广告拦截模块使用，也可以通过调整配置文件，转变为一个独立运行的 AdGuardHome 工具。</li>\n<li>该模块支持 Magisk、KernelSU 和 APatch 等多种安装方式，适用于大多数 Android 设备。</li>\n<li>该模块的设计初衷是为了提供一个轻量级的广告拦截解决方案，避免了使用 VPN 的复杂性和性能损失。</li>\n<li>它可以与其他代理软件（如 [NekoBox](https://github.com/MatsuriDayo/NekoBoxForAndroid)、[FlClash](https://github.com/chen08209/FlClash)、[box for magisk](https://github.com/taamarin/box_for_magisk)、[akashaProxy](https://github.com/akashaProxy/akashaProxy) 等）共存，提供更好的隐私保护和网络安全。</li>\n\n<h2>特性</h2>\n\n<li>可选将本机 DNS 请求转发到本地 AdGuardHome 服务器</li>\n<li>使用 [秋风广告规则](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) 过滤广告，轻量，省电，少误杀；自定义内核包支持规则自动更新</li>\n<li>可选轻量 `aghcore` 自定义内核包（`AdGuardHomeForRoot_custom_<arch>.zip`），支持 DoH/DoT/普通 UDP/TCP 上游、并行竞速、规则增强、负缓存与乐观缓存，无 AdGuardHome 面板</li>\n<li>可从 <http://127.0.0.1:3000> 访问 AdGuardHome 后台，支持查询统计，修改 DNS 上游服务器以及自定义规则等功能</li>\n\n<h2>快速开始</h2>\n\n<li>前往 [Release](https://github.com/twoone-3/AdGuardHomeForRoot/releases/latest) 页面下载模块</li>\n<li>检查 Android 设置 -> 网络和互联网 -> 高级 -> 私人 DNS，确保 `私人 DNS` 关闭</li>\n<li>在 root 管理器中安装模块，重启设备</li>\n<li>若看到模块运行成功的提示，则可以访问 <http://127.0.0.1:3000> 进入 AdGuardHome 后台，默认用户密码 root/root</li>\n<li>若需高级使用教程和常见问题解答，请访问 **[文档与教程](docs/index.md)**。</li>\n\n<h2>鸣谢</h2>\n\n<li>[AWAvenue Ads Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)</li>\n<li>[AdguardHome_magisk](https://github.com/410154425/AdGuardHome_magisk)</li>\n<li>[akashaProxy](https://github.com/ModuleList/akashaProxy)</li>\n<li>[box_for_magisk](https://github.com/taamarin/box_for_magisk)</li>\n\n<p>> 特别感谢赞助：</p>\n<p>></p>\n<p>> - y******a - 200</p>\n<p>> - 偶****** - 10</p>",
+  "readme": "# AdGuardHome for Root\n\n[English](README_en.md) | 简体中文\n\n![arm-64 support](https://img.shields.io/badge/arm--64-support-ef476f?logo=linux&logoColor=white&color=ef476f)\n![arm-v7 support](https://img.shields.io/badge/arm--v7-support-ffa500?logo=linux&logoColor=white&color=ffa500)\n![GitHub downloads](https://img.shields.io/github/downloads/twoone-3/AdGuardHomeForRoot/total?logo=github&logoColor=white&color=ffd166)\n![License](https://img.shields.io/badge/License-MIT-9b5de5?logo=opensourceinitiative&logoColor=white)\n[![Docs](https://img.shields.io/badge/Docs-Guide-0066ff?logo=book&logoColor=white)](docs/index.md)\n[![Join Telegram Channel](https://img.shields.io/badge/Telegram-Join%20Channel-06d6a0?logo=telegram&logoColor=white)](https://t.me/twoone3_tech_tips)\n[![Join Telegram Group](https://img.shields.io/badge/Telegram-Join%20Group-118ab2?logo=telegram&logoColor=white)](https://t.me/+Q3Ur_HCYdM0xM2I1)\n\n关注我们的频道获取最新消息，或加入我们的群组进行讨论！  \n\n## 简介\n\n- 本模块是一个在安卓设备上运行 [AdGuardHome](https://github.com/AdguardTeam/AdGuardHome) 的模块，提供了一个本地 DNS 服务器，能够屏蔽广告、恶意软件和跟踪器。\n- 它可以作为一个本地广告拦截模块使用，也可以通过调整配置文件，转变为一个独立运行的 AdGuardHome 工具。\n- 该模块支持 Magisk、KernelSU 和 APatch 等多种安装方式，适用于大多数 Android 设备。\n- 该模块的设计初衷是为了提供一个轻量级的广告拦截解决方案，避免了使用 VPN 的复杂性和性能损失。\n- 它可以与其他代理软件（如 [NekoBox](https://github.com/MatsuriDayo/NekoBoxForAndroid)、[FlClash](https://github.com/chen08209/FlClash)、[box for magisk](https://github.com/taamarin/box_for_magisk)、[akashaProxy](https://github.com/akashaProxy/akashaProxy) 等）共存，提供更好的隐私保护和网络安全。\n\n## 特性\n\n- 可选将本机 DNS 请求转发到本地 AdGuardHome 服务器\n- 使用 [秋风广告规则](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) 过滤广告，轻量，省电，少误杀\n- 可从 <http://127.0.0.1:3000> 访问 AdGuardHome 后台，支持查询统计，修改 DNS 上游服务器以及自定义规则等功能\n\n## 快速开始\n\n1. 前往 [Release](https://github.com/twoone-3/AdGuardHomeForRoot/releases/latest) 页面下载模块\n2. 检查 Android 设置 -> 网络和互联网 -> 高级 -> 私人 DNS，确保 `私人 DNS` 关闭\n3. 在 root 管理器中安装模块，重启设备\n4. 若看到模块运行成功的提示，则可以访问 <http://127.0.0.1:3000> 进入 AdGuardHome 后台，默认用户密码 root/root\n5. 若需高级使用教程和常见问题解答，请访问 **[文档与教程](docs/index.md)**。\n\n## 鸣谢\n\n- [AWAvenue Ads Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)\n- [AdguardHome_magisk](https://github.com/410154425/AdGuardHome_magisk)\n- [akashaProxy](https://github.com/ModuleList/akashaProxy)\n- [box_for_magisk](https://github.com/taamarin/box_for_magisk)\n\n> 特别感谢赞助：\n>\n> - y******a - 200\n> - 偶****** - 10\n",
+  "readmeHTML": "<h1>AdGuardHome for Root</h1>\n\n<p><a href=\"README_en.md\">English</a> | 简体中文</p>\n\n<p>!<a href=\"https://img.shields.io/badge/arm--64-support-ef476f?logo=linux&logoColor=white&color=ef476f\">arm-64 support</a></p>\n<p>!<a href=\"https://img.shields.io/badge/arm--v7-support-ffa500?logo=linux&logoColor=white&color=ffa500\">arm-v7 support</a></p>\n<p>!<a href=\"https://img.shields.io/github/downloads/twoone-3/AdGuardHomeForRoot/total?logo=github&logoColor=white&color=ffd166\">GitHub downloads</a></p>\n<p>!<a href=\"https://img.shields.io/badge/License-MIT-9b5de5?logo=opensourceinitiative&logoColor=white\">License</a></p>\n<p><a href=\"https://img.shields.io/badge/Docs-Guide-0066ff?logo=book&logoColor=white\">![Docs</a>](docs/index.md)</p>\n<p><a href=\"https://img.shields.io/badge/Telegram-Join%20Channel-06d6a0?logo=telegram&logoColor=white\">![Join Telegram Channel</a>](https://t.me/twoone3_tech_tips)</p>\n<p><a href=\"https://img.shields.io/badge/Telegram-Join%20Group-118ab2?logo=telegram&logoColor=white\">![Join Telegram Group</a>](https://t.me/+Q3Ur_HCYdM0xM2I1)</p>\n\n<p>关注我们的频道获取最新消息，或加入我们的群组进行讨论！</p>\n\n<h2>简介</h2>\n\n<li>本模块是一个在安卓设备上运行 [AdGuardHome](https://github.com/AdguardTeam/AdGuardHome) 的模块，提供了一个本地 DNS 服务器，能够屏蔽广告、恶意软件和跟踪器。</li>\n<li>它可以作为一个本地广告拦截模块使用，也可以通过调整配置文件，转变为一个独立运行的 AdGuardHome 工具。</li>\n<li>该模块支持 Magisk、KernelSU 和 APatch 等多种安装方式，适用于大多数 Android 设备。</li>\n<li>该模块的设计初衷是为了提供一个轻量级的广告拦截解决方案，避免了使用 VPN 的复杂性和性能损失。</li>\n<li>它可以与其他代理软件（如 [NekoBox](https://github.com/MatsuriDayo/NekoBoxForAndroid)、[FlClash](https://github.com/chen08209/FlClash)、[box for magisk](https://github.com/taamarin/box_for_magisk)、[akashaProxy](https://github.com/akashaProxy/akashaProxy) 等）共存，提供更好的隐私保护和网络安全。</li>\n\n<h2>特性</h2>\n\n<li>可选将本机 DNS 请求转发到本地 AdGuardHome 服务器</li>\n<li>使用 [秋风广告规则](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) 过滤广告，轻量，省电，少误杀</li>\n<li>可从 <http://127.0.0.1:3000> 访问 AdGuardHome 后台，支持查询统计，修改 DNS 上游服务器以及自定义规则等功能</li>\n\n<h2>快速开始</h2>\n\n<li>前往 [Release](https://github.com/twoone-3/AdGuardHomeForRoot/releases/latest) 页面下载模块</li>\n<li>检查 Android 设置 -> 网络和互联网 -> 高级 -> 私人 DNS，确保 `私人 DNS` 关闭</li>\n<li>在 root 管理器中安装模块，重启设备</li>\n<li>若看到模块运行成功的提示，则可以访问 <http://127.0.0.1:3000> 进入 AdGuardHome 后台，默认用户密码 root/root</li>\n<li>若需高级使用教程和常见问题解答，请访问 **[文档与教程](docs/index.md)**。</li>\n\n<h2>鸣谢</h2>\n\n<li>[AWAvenue Ads Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)</li>\n<li>[AdguardHome_magisk](https://github.com/410154425/AdGuardHome_magisk)</li>\n<li>[akashaProxy](https://github.com/ModuleList/akashaProxy)</li>\n<li>[box_for_magisk](https://github.com/taamarin/box_for_magisk)</li>\n\n<p>> 特别感谢赞助：</p>\n<p>></p>\n<p>> - y******a - 200</p>\n<p>> - 偶****** - 10</p>",
   "homepageUrl": "https://github.com/twoone-3/AdGuardHomeForRoot",
   "sourceUrl": "https://github.com/twoone-3/AdGuardHomeForRoot",
   "url": "https://github.com/twoone-3/AdGuardHomeForRoot",
@@ -21,7 +21,7 @@
           "name": "AdguardHome.zip",
           "downloadUrl": "https://github.com/twoone-3/AdGuardHomeForRoot/releases/download/20231218/AdguardHome.zip",
           "size": 8944046,
-          "downloadCount": 48
+          "downloadCount": 49
         }
       ]
     },
@@ -35,7 +35,7 @@
           "name": "AdguardHome.zip",
           "downloadUrl": "https://github.com/twoone-3/AdGuardHomeForRoot/releases/download/20231209/AdguardHome.zip",
           "size": 8942399,
-          "downloadCount": 46
+          "downloadCount": 47
         }
       ]
     },
@@ -49,7 +49,7 @@
           "name": "AdguardHome.zip",
           "downloadUrl": "https://github.com/twoone-3/AdGuardHomeForRoot/releases/download/20231208/AdguardHome.zip",
           "size": 8909705,
-          "downloadCount": 18
+          "downloadCount": 19
         }
       ]
     },
@@ -63,7 +63,7 @@
           "name": "AdguardHome.zip",
           "downloadUrl": "https://github.com/twoone-3/AdGuardHomeForRoot/releases/download/20231127/AdguardHome.zip",
           "size": 8910101,
-          "downloadCount": 18
+          "downloadCount": 19
         }
       ]
     },
@@ -77,7 +77,7 @@
           "name": "AdguardHome.zip",
           "downloadUrl": "https://github.com/twoone-3/AdGuardHomeForRoot/releases/download/20231126/AdguardHome.zip",
           "size": 8909470,
-          "downloadCount": 19
+          "downloadCount": 20
         }
       ]
     },
@@ -91,7 +91,7 @@
           "name": "AdguardHome.zip",
           "downloadUrl": "https://github.com/twoone-3/AdGuardHomeForRoot/releases/download/20231125/AdguardHome.zip",
           "size": 8909648,
-          "downloadCount": 24
+          "downloadCount": 25
         }
       ]
     }

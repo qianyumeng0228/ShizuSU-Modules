@@ -1,0 +1,29 @@
+{
+  "readme": "🔥 Snapdragon Full Thermal Disable & UserSpace v5.3\n\nAuthor: @Morningstar2404 | Compatibility: Qualcomm Snapdragon (MIUI / HyperOS / AOSP & CAF) | Root: Magisk / KernelSU / APatch\n\n📖 What Does This Module Do?\n\nBy default, Android slows down your phone’s processor, graphics, and charging speed whenever the device gets warm—causing sudden FPS drops in games. This module removes all software-based heat limits so your Snapdragon device delivers full, consistent performance at all times.\n\n⚙️ Technical Breakdown (8-Layer Full Override)\n\nFor advanced users, this module eliminates throttling across every software and kernel layer:\n• Kernel Thermal Subsystem: Sets thermal_zone*/mode to disabled, switches policy to user_space, and resets cooling_device*/cur_state to 0.\n• Qualcomm Thermal Drivers: Disables msm_thermal, core_control, and vdd_restriction so big CPU cores stay online under load.\n• CPU & DDR Bus Unlock: Restores CPU scaling_max_freq to hardware cpuinfo_max_freq and unlocks peak devfreq frequencies for DDR RAM and memory buses.\n• Adreno GPU (kgsl-3d0): Forces thermal_pwrlevel=0, max_pwrlevel=0, disables throttling flags, and continuously restores peak max_gpuclk.\n• Thermal Profiles & Charging: Resets thermal_message/sconfig to 0 and sets battery system_temp_level=0 to keep fast charging unrestricted.\n• System & Vendor Layer: Overlays /vendor/etc and /odm/etc thermal configs, stops thermal-engine / mi_thermald / HAL services, forces Android thermalservice status to 0, and disables PowerKeeper and Joyose.\n• Clean Revert: Automatically restores system services and packages upon uninstall.\n\n📥 Installation & Revert\n\n1. Download the .zip file from the Releases section on the right.\n2. Flash the .zip file in Magisk / KernelSU / APatch and reboot.\n3. To return to stock behavior, simply toggle off or uninstall the module and reboot.\n\n⚠️ Important Warnings (Read First!)\n\n• DWYOR (Do With Your Own Risk): You are responsible for any hardware wear or battery degradation.\n• Snapdragon Only: Do not flash on MediaTek devices.\n• Use a Phone Cooler: External cooling is strongly recommended during heavy gaming.\n• Avoid Gaming While Charging: Prevents excessive battery heat buildup.\n",
+  "readmeHTML": "<p>🔥 Snapdragon Full Thermal Disable & UserSpace v5.3</p>\n\n<p>Author: @Morningstar2404 | Compatibility: Qualcomm Snapdragon (MIUI / HyperOS / AOSP & CAF) | Root: Magisk / KernelSU / APatch</p>\n\n<p>📖 What Does This Module Do?</p>\n\n<p>By default, Android slows down your phone’s processor, graphics, and charging speed whenever the device gets warm—causing sudden FPS drops in games. This module removes all software-based heat limits so your Snapdragon device delivers full, consistent performance at all times.</p>\n\n<p>⚙️ Technical Breakdown (8-Layer Full Override)</p>\n\n<p>For advanced users, this module eliminates throttling across every software and kernel layer:</p>\n<p>• Kernel Thermal Subsystem: Sets thermal_zone*/mode to disabled, switches policy to user_space, and resets cooling_device*/cur_state to 0.</p>\n<p>• Qualcomm Thermal Drivers: Disables msm_thermal, core_control, and vdd_restriction so big CPU cores stay online under load.</p>\n<p>• CPU & DDR Bus Unlock: Restores CPU scaling_max_freq to hardware cpuinfo_max_freq and unlocks peak devfreq frequencies for DDR RAM and memory buses.</p>\n<p>• Adreno GPU (kgsl-3d0): Forces thermal_pwrlevel=0, max_pwrlevel=0, disables throttling flags, and continuously restores peak max_gpuclk.</p>\n<p>• Thermal Profiles & Charging: Resets thermal_message/sconfig to 0 and sets battery system_temp_level=0 to keep fast charging unrestricted.</p>\n<p>• System & Vendor Layer: Overlays /vendor/etc and /odm/etc thermal configs, stops thermal-engine / mi_thermald / HAL services, forces Android thermalservice status to 0, and disables PowerKeeper and Joyose.</p>\n<p>• Clean Revert: Automatically restores system services and packages upon uninstall.</p>\n\n<p>📥 Installation & Revert</p>\n\n<li>Download the .zip file from the Releases section on the right.</li>\n<li>Flash the .zip file in Magisk / KernelSU / APatch and reboot.</li>\n<li>To return to stock behavior, simply toggle off or uninstall the module and reboot.</li>\n\n<p>⚠️ Important Warnings (Read First!)</p>\n\n<p>• DWYOR (Do With Your Own Risk): You are responsible for any hardware wear or battery degradation.</p>\n<p>• Snapdragon Only: Do not flash on MediaTek devices.</p>\n<p>• Use a Phone Cooler: External cooling is strongly recommended during heavy gaming.</p>\n<p>• Avoid Gaming While Charging: Prevents excessive battery heat buildup.</p>",
+  "homepageUrl": "https://github.com/Morningstar2404/Snapdragon-full-disable-thermal-",
+  "sourceUrl": "https://github.com/Morningstar2404/Snapdragon-full-disable-thermal-",
+  "url": "https://github.com/Morningstar2404/Snapdragon-full-disable-thermal-",
+  "latestRelease": {
+    "name": "V5.3",
+    "version": "V5.3",
+    "time": "2026-12-17T21:47:27Z",
+    "downloadUrl": "https://github.com/Morningstar2404/Snapdragon-full-disable-thermal-/releases/download/V5.3/Snapdragon_Full_Thermal_UserSpace_v5.3_by%40morningstar2404.zip"
+  },
+  "releases": [
+    {
+      "name": "V5.3",
+      "tagName": "V5.3",
+      "publishedAt": "2026-12-17T21:47:27Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "Snapdragon_Full_Thermal_UserSpace_v5.3_by@morningstar2404.zip",
+          "downloadUrl": "https://github.com/Morningstar2404/Snapdragon-full-disable-thermal-/releases/download/V5.3/Snapdragon_Full_Thermal_UserSpace_v5.3_by%40morningstar2404.zip",
+          "size": 3221,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}
