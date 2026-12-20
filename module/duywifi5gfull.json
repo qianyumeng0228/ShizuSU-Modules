@@ -1,0 +1,105 @@
+{
+  "readme": "# DuyWiFi5GFull\n\nSamsung, OnePlus, Xiaomi & Android **Super 5G & Wi-Fi 160 MHz Router Root Module** (**KernelSU / KernelSU Next / APatch / Magisk**) tối ưu tối đa tốc độ phát Wi-Fi 6/6E **160 MHz (2401/2402 Mbps)**, **giữ sóng 5 GHz 160 MHz liên tục 24h ở chế độ Dual-Band Bridged**, **Hotspot 32 thiết bị (Additive RRO + HAL/prop)**, **5G NR + LTE-CA + Early BBRv3 + `mq`-safe FQ + UDP/QUIC/Hysteria2 Turbo + RFS + Adaptive Auto-RPS đa SoC**, hỗ trợ **cập nhật OTA trực tiếp qua `updateJson`**.\n\n## Tính năng chính (`v1.7.15` Multi-Phone & Multi-Kernel Router-Max — [Tải bản mới nhất `/releases/latest`](https://github.com/Doanduy09/duywifi5gfull/releases/latest))\n\n1. **Mở rộng & Giữ ổn định Điểm phát Wi-Fi (Hotspot 32 thiết bị + Giữ 5 GHz 160 MHz 24h)**\n   - **24h Dual-Band Bridged Keep-Alive (`86400000 ms`)**: Chống Android tự tắt băng tần 5 GHz 160 MHz (`wlan2`) sau 5 phút rảnh khi chạy chế độ phát song song `2.4 GHz + 5 GHz`.\n   - Trên **`b5q` (Galaxy Z Flip5)** giữ nguyên bind-mount `SoftapOverlay.apk` đã kiểm chứng thực tế cùng bản vá SHA256-guarded `semwifi-service.jar` & `hostapd` CH36 `160 MHz`.\n   - Trên mọi máy **Samsung khác (`Z Flip3/4`, `S23/S24/S25`, `Z Fold`, `Exynos`), OnePlus (`OxygenOS`), Xiaomi (`HyperOS/MIUI`) và AOSP**: tự động triển khai **Additive RRO** (`DuySoftapOverlay.apk`, package riêng `com.doanduy.wifi.softap.overlay`, `priority=999` tại duy nhất `/system/product/overlay/DuySoftapOverlay`) chồng lên trên RRO gốc, **bảo toàn 100% tính năng 6 GHz / Wi-Fi 7 11be / Dual-Band Bridged / WPA3-SAE của hãng** (tự nhận diện và bỏ qua an toàn trên Pixel dùng `com.google.android.wifi.resources`).\n   - Mở `vendor.wifiap.*maxclient=32`, `vendor.wifiap.5gindoor=1`, `vendor.wifiap.axmode=1`, tắt `wifi_ap_powersave_mode` (nếu có, tự sao lưu để khôi phục khi gỡ).\n\n2. **Wi-Fi STA & Hotspot 5 GHz 160 MHz (2401 / 2402 Mbps) + Qualcomm WCNSS Router-Max**\n   - **Mặc định an toàn đa vùng `WIFI_COUNTRY=AUTO` & `IGNORE_CAC=0`** trong [config.conf](config.conf) (giữ nguyên chuẩn tần số gốc, Kênh 12–13 2.4 GHz và DFS CAC trên mọi điện thoại); hỗ trợ **tùy chọn chủ động (opt-in) `US` / `DE` và `IGNORE_CAC=1`** (tự bảo toàn qua mọi lần cập nhật OTA) khi sử dụng ở môi trường/kênh tuân thủ quy định tần số địa phương.\n   - Trên mọi máy **Qualcomm (`qca6390`/`qca6490`/`kiwi_v2`/`peach_v2`, Samsung/OnePlus/Xiaomi)**, tự động nhân bản `WCNSS_qcom_cfg.ini` gốc và **tự refresh lúc boot** khi ROM OTA cập nhật hoặc khi anh đổi `IGNORE_CAC` / `ROUTER_MAX`:\n     - `gVhtChannelWidth=3` (không hạ cấp nếu Wi-Fi 7 gốc `> 3`), `gStaPrefer80MHzOver160MHz=0`, `discardDFSchannelforMode=0`\n     - `gEnableDFSMasterCap=1`, `gEnableSAPManadatoryChanList=0`, `gindoor_channel_support=1`, `g_mark_sap_indoor_as_disable=0`, `gSapAllowAllChannel=1`, `gIgnoreCAC=0` (hoặc `1` khi bật `IGNORE_CAC=1`), `g_sta_sap_scc_on_dfs_chan=2`\n     - **`ROUTER_MAX=1` (mặc định):** `enable_bus_suspend_in_sap_mode=0` (triệt tiêu giật lag do ngủ bus PCIe khi đang phát Hotspot), `gRuntimePMDelay=2000`, tăng tốc nâng xung bus CNSS/IPA (`1000 / 2500 / 5000`)\n     - `gSoftApMaxPeers=16` (ngưỡng an toàn firmware QCA chống crash `RDDM`, không hạ cấp nếu gốc `> 16`; tầng UI/framework/hostapd vẫn mở `32` thiết bị)\n   - Không bao giờ cưỡng bức tắt Wi-Fi khi đang phát Hotspot, đang gọi VoWiFi/di động, hoặc khi boot chưa kết nối xong AP (`mDriverCountryCode=null`).\n\n3. **Tối ưu 5G, Router Forwarding, QUIC/UDP, USB Tethering & Chống xung đột `box_for_root`**\n   - Tự tắt giới hạn tiết kiệm pin 5G (`psm_5G_mode=0` Single-SIM / `0,0` Dual-SIM), chống làm hỏng bản sao lưu khi Direct Boot (BFU).\n   - Bật sớm `bbr3`/`bbr` + **`mq`-safe `fq`** (hoặc **`cubic` + `fq_codel`** trên GKI kernel không có BBR, và tự bỏ qua không sinh lỗi trên kernel 5.4 legacy không biên dịch `fq`/`fq_codel` như Z Flip3 SM8350): bảo toàn 100% đa hàng đợi `mq`, Android eBPF `clsact ffff:`, bridge `noqueue` (`ap_br_*`), thiết bị VPN `tun*` và các bộ điều tiết lưu lượng tùy chỉnh (`cake`/`htb`/`tbf`).\n   - Bảo vệ SELinux `apply_ctx` fail-closed (`vendor_firmware_file` / `vendor_configs_file` / `hal_wifi_hostapd_default_exec` / `system_file`) bắt buộc `chcon` thành công trước mọi lệnh `mount -o bind`, kèm duy nhất 1 rule `nosuid_transition` tối giản trong `sepolicy.rule` (0 quyền `adb_data_file`).\n   - **QUIC / HTTP3 / Hysteria2 / WireGuard + RFS + NAPI (`ROUTER_MAX=1`)**: `tcp_rmem=\"4096 262144 16777216\"`, `tcp_wmem=\"4096 131072 8388608\"`, `optmem_max >= 65536`, `udp_rmem_min/udp_wmem_min >= 16384`, `netdev_budget >= 600`, `nf_conntrack_max >= 65536`, `tcp_tw_reuse=2` (chỉ loopback cho `box_for_root`, không xung đột CGNAT 5G), RFS `32768/4096` tự lưu & khôi phục.\n   - **Adaptive Auto-RPS (`RPS_PROFILE=auto`, thuần POSIX không `awk`/`libm`)**: tự động chuyển lên mức `performance` (vd `0x1e` = 2 nhân LITTLE + 2 nhân Mid A710 trên SM8550) ngay khi bật Hotspot hoặc USB Tethering (`rndis0`/`ncm0`) để kéo 5G + `box_for_root` + 2402 Mbps không nghẽn `ksoftirqd`, và tự hạ về `balanced` (`0x06` LITTLE mát máy) khi tắt phát mạng.\n   - Watcher sự kiện `ip monitor link` fast-path (giảm >95% CPU nền), lọc `NO-CARRIER`, tự phục hồi `bbr3` nếu module proxy (`box_for_root`) hạ về `cubic`, và diệt sạch cả process group (`PGID`) khi bấm `Action` hoặc gỡ module.\n\n## Kết quả đo thực tế trên Galaxy Z Flip5 (`SM-F731B`, Viettel 5G)\n\n- **Wi-Fi STA (`TPT Lam 5G`, 5180 MHz, 11ax)**: `2401 / 2401 Mbps`.\n- **Hotspot (`DOAN DUY`, 5 GHz CH 36, 160 MHz) nối Windows 11 Intel AX211**: `2402 / 2402 Mbps`.\n- **5G Viettel (`EN-DC LTE Band 3 + SecondaryServing NR`)**: `292.9 Mbps` (1 luồng) / `439.4 Mbps` (4 luồng song song).\n\n## Cách build & cài đặt\n\n```powershell\npowershell -ExecutionPolicy Bypass -File tools/build_module.ps1\n```\n\nFile flash sinh ra tại `dist/duywifi5gfull.zip`. Cài trực tiếp qua **KernelSU / KernelSU Next / APatch / Magisk Manager** rồi khởi động lại máy. Kiểm tra log sau boot tại `/data/adb/modules/duywifi5gfull/module.log`.\n\n- **Cập nhật OTA trong app Root**: Module đã gắn `updateJson` trỏ tới `https://raw.githubusercontent.com/Doanduy09/duywifi5gfull/main/update.json`. Khi có bản mới trên GitHub Releases, KernelSU / APatch / Magisk sẽ tự báo nút **Update** để anh nâng cấp trực tiếp, tự merge giữ nguyên lựa chọn trong `config.conf`.\n- **Nút `Action` 1 chạm trong KernelSU / APatch (`action.sh`)**: Bấm trực tiếp trong app Root để xem thông số live (BBRv3, RPS, Wi-Fi 160 MHz, Hotspot, 5G) và áp dụng ngay sửa đổi ở `config.conf` không cần khởi động lại máy.\n- **Gỡ sạch nguyên bản (`uninstall.sh`)**: Sao lưu cài đặt gốc trước khi chỉnh (`.orig_settings`) và tự khôi phục `psm_5G_mode`, `wifi_ap_chip_maxclient`, country code khi gỡ module.\n- **Tùy chỉnh nhanh (`config.conf`)**: `WIFI_COUNTRY` (`US`/`DE` cho full công suất; `AUTO` giữ stock), `IGNORE_CAC` (`1`/`0`), `FULL_5G_NO_PSM`, `NET_TUNING`, `RPS_TUNE`.\n\n## Cơ chế an toàn đa thiết bị\n\n- `customize.sh` **không bao giờ** ghi đè nhị phân (`hostapd`, `semwifi-service.jar`) sang máy khác model/SHA256; khi cài trên máy khác (`S23/S24/S25/Fold/Flip/Exynos/MediaTek`), module tự bỏ qua patch nhị phân đặc thù và áp dụng toàn bộ tối ưu tương thích (`WCNSS_qcom_cfg.ini` Qualcomm kể cả `kiwi_v2` WCN7850 hoặc giữ nguyên blob RF trên Exynos/MediaTek, `SoftapOverlay` + fallback RRO, props, Country US, `psm_5G_mode`, BBR/TCP/RPS đa nhân).\n- Ghi chú: Nếu dùng VPN/Proxy cục bộ (như `TPProxy`/`Xray`), hãy kiểm tra cấu hình bypass/routing khi dùng 5G cellular nếu ứng dụng chặn dữ liệu di động lúc khởi động.\n",
+  "readmeHTML": "<h1>DuyWiFi5GFull</h1>\n\n<p>Samsung, OnePlus, Xiaomi & Android <b>Super 5G & Wi-Fi 160 MHz Router Root Module</b> (<b>KernelSU / KernelSU Next / APatch / Magisk</b>) tối ưu tối đa tốc độ phát Wi-Fi 6/6E <b>160 MHz (2401/2402 Mbps)</b>, <b>giữ sóng 5 GHz 160 MHz liên tục 24h ở chế độ Dual-Band Bridged</b>, <b>Hotspot 32 thiết bị (Additive RRO + HAL/prop)</b>, <b>5G NR + LTE-CA + Early BBRv3 + <code>mq</code>-safe FQ + UDP/QUIC/Hysteria2 Turbo + RFS + Adaptive Auto-RPS đa SoC</b>, hỗ trợ <b>cập nhật OTA trực tiếp qua <code>updateJson</code></b>.</p>\n\n<h2>Tính năng chính (`v1.7.15` Multi-Phone & Multi-Kernel Router-Max — [Tải bản mới nhất `/releases/latest`](https://github.com/Doanduy09/duywifi5gfull/releases/latest))</h2>\n\n<li>**Mở rộng & Giữ ổn định Điểm phát Wi-Fi (Hotspot 32 thiết bị + Giữ 5 GHz 160 MHz 24h)**</li>\n<p>   - <b>24h Dual-Band Bridged Keep-Alive (<code>86400000 ms</code>)</b>: Chống Android tự tắt băng tần 5 GHz 160 MHz (<code>wlan2</code>) sau 5 phút rảnh khi chạy chế độ phát song song <code>2.4 GHz + 5 GHz</code>.</p>\n<p>   - Trên <b><code>b5q</code> (Galaxy Z Flip5)</b> giữ nguyên bind-mount <code>SoftapOverlay.apk</code> đã kiểm chứng thực tế cùng bản vá SHA256-guarded <code>semwifi-service.jar</code> & <code>hostapd</code> CH36 <code>160 MHz</code>.</p>\n<p>   - Trên mọi máy <b>Samsung khác (<code>Z Flip3/4</code>, <code>S23/S24/S25</code>, <code>Z Fold</code>, <code>Exynos</code>), OnePlus (<code>OxygenOS</code>), Xiaomi (<code>HyperOS/MIUI</code>) và AOSP</b>: tự động triển khai <b>Additive RRO</b> (<code>DuySoftapOverlay.apk</code>, package riêng <code>com.doanduy.wifi.softap.overlay</code>, <code>priority=999</code> tại duy nhất <code>/system/product/overlay/DuySoftapOverlay</code>) chồng lên trên RRO gốc, <b>bảo toàn 100% tính năng 6 GHz / Wi-Fi 7 11be / Dual-Band Bridged / WPA3-SAE của hãng</b> (tự nhận diện và bỏ qua an toàn trên Pixel dùng <code>com.google.android.wifi.resources</code>).</p>\n<p>   - Mở <code>vendor.wifiap.*maxclient=32</code>, <code>vendor.wifiap.5gindoor=1</code>, <code>vendor.wifiap.axmode=1</code>, tắt <code>wifi_ap_powersave_mode</code> (nếu có, tự sao lưu để khôi phục khi gỡ).</p>\n\n<li>**Wi-Fi STA & Hotspot 5 GHz 160 MHz (2401 / 2402 Mbps) + Qualcomm WCNSS Router-Max**</li>\n<p>   - <b>Mặc định an toàn đa vùng <code>WIFI_COUNTRY=AUTO</code> & <code>IGNORE_CAC=0</code></b> trong <a href=\"config.conf\">config.conf</a> (giữ nguyên chuẩn tần số gốc, Kênh 12–13 2.4 GHz và DFS CAC trên mọi điện thoại); hỗ trợ <b>tùy chọn chủ động (opt-in) <code>US</code> / <code>DE</code> và <code>IGNORE_CAC=1</code></b> (tự bảo toàn qua mọi lần cập nhật OTA) khi sử dụng ở môi trường/kênh tuân thủ quy định tần số địa phương.</p>\n<p>   - Trên mọi máy <b>Qualcomm (<code>qca6390</code>/<code>qca6490</code>/<code>kiwi_v2</code>/<code>peach_v2</code>, Samsung/OnePlus/Xiaomi)</b>, tự động nhân bản <code>WCNSS_qcom_cfg.ini</code> gốc và <b>tự refresh lúc boot</b> khi ROM OTA cập nhật hoặc khi anh đổi <code>IGNORE_CAC</code> / <code>ROUTER_MAX</code>:</p>\n<p>     - <code>gVhtChannelWidth=3</code> (không hạ cấp nếu Wi-Fi 7 gốc <code>> 3</code>), <code>gStaPrefer80MHzOver160MHz=0</code>, <code>discardDFSchannelforMode=0</code></p>\n<p>     - <code>gEnableDFSMasterCap=1</code>, <code>gEnableSAPManadatoryChanList=0</code>, <code>gindoor_channel_support=1</code>, <code>g_mark_sap_indoor_as_disable=0</code>, <code>gSapAllowAllChannel=1</code>, <code>gIgnoreCAC=0</code> (hoặc <code>1</code> khi bật <code>IGNORE_CAC=1</code>), <code>g_sta_sap_scc_on_dfs_chan=2</code></p>\n<p>     - <b><code>ROUTER_MAX=1</code> (mặc định):</b> <code>enable_bus_suspend_in_sap_mode=0</code> (triệt tiêu giật lag do ngủ bus PCIe khi đang phát Hotspot), <code>gRuntimePMDelay=2000</code>, tăng tốc nâng xung bus CNSS/IPA (<code>1000 / 2500 / 5000</code>)</p>\n<p>     - <code>gSoftApMaxPeers=16</code> (ngưỡng an toàn firmware QCA chống crash <code>RDDM</code>, không hạ cấp nếu gốc <code>> 16</code>; tầng UI/framework/hostapd vẫn mở <code>32</code> thiết bị)</p>\n<p>   - Không bao giờ cưỡng bức tắt Wi-Fi khi đang phát Hotspot, đang gọi VoWiFi/di động, hoặc khi boot chưa kết nối xong AP (<code>mDriverCountryCode=null</code>).</p>\n\n<li>**Tối ưu 5G, Router Forwarding, QUIC/UDP, USB Tethering & Chống xung đột `box_for_root`**</li>\n<p>   - Tự tắt giới hạn tiết kiệm pin 5G (<code>psm_5G_mode=0</code> Single-SIM / <code>0,0</code> Dual-SIM), chống làm hỏng bản sao lưu khi Direct Boot (BFU).</p>\n<p>   - Bật sớm <code>bbr3</code>/<code>bbr</code> + <b><code>mq</code>-safe <code>fq</code></b> (hoặc <b><code>cubic</code> + <code>fq_codel</code></b> trên GKI kernel không có BBR, và tự bỏ qua không sinh lỗi trên kernel 5.4 legacy không biên dịch <code>fq</code>/<code>fq_codel</code> như Z Flip3 SM8350): bảo toàn 100% đa hàng đợi <code>mq</code>, Android eBPF <code>clsact ffff:</code>, bridge <code>noqueue</code> (<code>ap_br_*</code>), thiết bị VPN <code>tun*</code> và các bộ điều tiết lưu lượng tùy chỉnh (<code>cake</code>/<code>htb</code>/<code>tbf</code>).</p>\n<p>   - Bảo vệ SELinux <code>apply_ctx</code> fail-closed (<code>vendor_firmware_file</code> / <code>vendor_configs_file</code> / <code>hal_wifi_hostapd_default_exec</code> / <code>system_file</code>) bắt buộc <code>chcon</code> thành công trước mọi lệnh <code>mount -o bind</code>, kèm duy nhất 1 rule <code>nosuid_transition</code> tối giản trong <code>sepolicy.rule</code> (0 quyền <code>adb_data_file</code>).</p>\n<p>   - <b>QUIC / HTTP3 / Hysteria2 / WireGuard + RFS + NAPI (<code>ROUTER_MAX=1</code>)</b>: <code>tcp_rmem=\"4096 262144 16777216\"</code>, <code>tcp_wmem=\"4096 131072 8388608\"</code>, <code>optmem_max >= 65536</code>, <code>udp_rmem_min/udp_wmem_min >= 16384</code>, <code>netdev_budget >= 600</code>, <code>nf_conntrack_max >= 65536</code>, <code>tcp_tw_reuse=2</code> (chỉ loopback cho <code>box_for_root</code>, không xung đột CGNAT 5G), RFS <code>32768/4096</code> tự lưu & khôi phục.</p>\n<p>   - <b>Adaptive Auto-RPS (<code>RPS_PROFILE=auto</code>, thuần POSIX không <code>awk</code>/<code>libm</code>)</b>: tự động chuyển lên mức <code>performance</code> (vd <code>0x1e</code> = 2 nhân LITTLE + 2 nhân Mid A710 trên SM8550) ngay khi bật Hotspot hoặc USB Tethering (<code>rndis0</code>/<code>ncm0</code>) để kéo 5G + <code>box_for_root</code> + 2402 Mbps không nghẽn <code>ksoftirqd</code>, và tự hạ về <code>balanced</code> (<code>0x06</code> LITTLE mát máy) khi tắt phát mạng.</p>\n<p>   - Watcher sự kiện <code>ip monitor link</code> fast-path (giảm >95% CPU nền), lọc <code>NO-CARRIER</code>, tự phục hồi <code>bbr3</code> nếu module proxy (<code>box_for_root</code>) hạ về <code>cubic</code>, và diệt sạch cả process group (<code>PGID</code>) khi bấm <code>Action</code> hoặc gỡ module.</p>\n\n<h2>Kết quả đo thực tế trên Galaxy Z Flip5 (`SM-F731B`, Viettel 5G)</h2>\n\n<li>**Wi-Fi STA (`TPT Lam 5G`, 5180 MHz, 11ax)**: `2401 / 2401 Mbps`.</li>\n<li>**Hotspot (`DOAN DUY`, 5 GHz CH 36, 160 MHz) nối Windows 11 Intel AX211**: `2402 / 2402 Mbps`.</li>\n<li>**5G Viettel (`EN-DC LTE Band 3 + SecondaryServing NR`)**: `292.9 Mbps` (1 luồng) / `439.4 Mbps` (4 luồng song song).</li>\n\n<h2>Cách build & cài đặt</h2>\n\n<pre>powershell -ExecutionPolicy Bypass -File tools/build_module.ps1</pre>\n\n<p>File flash sinh ra tại <code>dist/duywifi5gfull.zip</code>. Cài trực tiếp qua <b>KernelSU / KernelSU Next / APatch / Magisk Manager</b> rồi khởi động lại máy. Kiểm tra log sau boot tại <code>/data/adb/modules/duywifi5gfull/module.log</code>.</p>\n\n<li>**Cập nhật OTA trong app Root**: Module đã gắn `updateJson` trỏ tới `https://raw.githubusercontent.com/Doanduy09/duywifi5gfull/main/update.json`. Khi có bản mới trên GitHub Releases, KernelSU / APatch / Magisk sẽ tự báo nút **Update** để anh nâng cấp trực tiếp, tự merge giữ nguyên lựa chọn trong `config.conf`.</li>\n<li>**Nút `Action` 1 chạm trong KernelSU / APatch (`action.sh`)**: Bấm trực tiếp trong app Root để xem thông số live (BBRv3, RPS, Wi-Fi 160 MHz, Hotspot, 5G) và áp dụng ngay sửa đổi ở `config.conf` không cần khởi động lại máy.</li>\n<li>**Gỡ sạch nguyên bản (`uninstall.sh`)**: Sao lưu cài đặt gốc trước khi chỉnh (`.orig_settings`) và tự khôi phục `psm_5G_mode`, `wifi_ap_chip_maxclient`, country code khi gỡ module.</li>\n<li>**Tùy chỉnh nhanh (`config.conf`)**: `WIFI_COUNTRY` (`US`/`DE` cho full công suất; `AUTO` giữ stock), `IGNORE_CAC` (`1`/`0`), `FULL_5G_NO_PSM`, `NET_TUNING`, `RPS_TUNE`.</li>\n\n<h2>Cơ chế an toàn đa thiết bị</h2>\n\n<li>`customize.sh` **không bao giờ** ghi đè nhị phân (`hostapd`, `semwifi-service.jar`) sang máy khác model/SHA256; khi cài trên máy khác (`S23/S24/S25/Fold/Flip/Exynos/MediaTek`), module tự bỏ qua patch nhị phân đặc thù và áp dụng toàn bộ tối ưu tương thích (`WCNSS_qcom_cfg.ini` Qualcomm kể cả `kiwi_v2` WCN7850 hoặc giữ nguyên blob RF trên Exynos/MediaTek, `SoftapOverlay` + fallback RRO, props, Country US, `psm_5G_mode`, BBR/TCP/RPS đa nhân).</li>\n<li>Ghi chú: Nếu dùng VPN/Proxy cục bộ (như `TPProxy`/`Xray`), hãy kiểm tra cấu hình bypass/routing khi dùng 5G cellular nếu ứng dụng chặn dữ liệu di động lúc khởi động.</li>",
+  "homepageUrl": "https://github.com/Doanduy09/duywifi5gfull",
+  "sourceUrl": "https://github.com/Doanduy09/duywifi5gfull",
+  "url": "https://github.com/Doanduy09/duywifi5gfull",
+  "latestRelease": {
+    "name": "v1.7.4",
+    "version": "v1.7.4",
+    "time": "2026-12-19T20:25:35Z",
+    "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.7.4/duywifi5gfull.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.7.4",
+      "tagName": "v1.7.4",
+      "publishedAt": "2026-12-19T20:25:35Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "duywifi5gfull.zip",
+          "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.7.4/duywifi5gfull.zip",
+          "size": 2871855,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.7.3",
+      "tagName": "v1.7.3",
+      "publishedAt": "2026-12-19T20:08:40Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "duywifi5gfull.zip",
+          "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.7.3/duywifi5gfull.zip",
+          "size": 2871554,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v1.7.2",
+      "tagName": "v1.7.2",
+      "publishedAt": "2026-12-19T19:31:05Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "duywifi5gfull.zip",
+          "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.7.2/duywifi5gfull.zip",
+          "size": 2871354,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.7.1",
+      "tagName": "v1.7.1",
+      "publishedAt": "2026-12-19T19:27:18Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "duywifi5gfull.zip",
+          "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.7.1/duywifi5gfull.zip",
+          "size": 2871328,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.7.0",
+      "tagName": "v1.7.0",
+      "publishedAt": "2026-12-19T19:22:19Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "duywifi5gfull.zip",
+          "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.7.0/duywifi5gfull.zip",
+          "size": 2871280,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.6.0",
+      "tagName": "v1.6.0",
+      "publishedAt": "2026-12-17T09:04:50Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "duywifi5gfull.zip",
+          "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.6.0/duywifi5gfull.zip",
+          "size": 2870256,
+          "downloadCount": 8
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloadUrl": "https://github.com/Doanduy09/duywifi5gfull/releases/download/v1.6.0/SHA256SUMS.txt",
+          "size": 84,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}
