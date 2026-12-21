@@ -1,0 +1,53 @@
+{
+  "readme": "# HyperCar Display Fix\n\n**让手机保持熄屏锁定，同时在接收端操作 HyperCar 的高德地图和媒体应用。** 这是为 Pixel 7 Pro 特定固件制作的第三方兼容性补丁，不修改、重签或分发 [HyperCar](https://github.com/fw867/hypercar) 本体。\n\n[下载 Beta 6](https://github.com/EvanDbg/hypercar-display-fix/releases/tag/v2.0.0-beta6) · [安装与卸载](#安装与卸载) · [原理、验证与限制](docs/diagnostics.md) · [从源码构建](BUILD.md)\n\n> [!WARNING]\n> 只在 **Pixel 7 Pro（cheetah），Android 17，CP3A.261005.002.A1 / 16269273** 上验证。不是通用 Android 17 模块。需要 Root 和能在 `system_server` 加载模块的 Vector 框架。系统扩展有启动失败、额外耗电及影响其他应用的风险。先备份并准备 USB 救援；没有恢复手段请勿安装。只在停车或使用测试接收器时操作。\n\n## 哪些情况适用？\n\n| 在接收端看到的现象 | 模块如何处理 | 验证情况 |\n| --- | --- | --- |\n| 手机熄屏后，首页能点，第三方应用有画面但不能滑动 | Vector 把符合身份条件的地图和媒体虚拟屏与物理屏分组隔离；Magisk 在使用时为独立组保活 | 真机验证过滑动，未覆盖所有应用 |\n| 第一次正常，断开重连后点不动 | 检查被复用的显示组，确认它已睡眠后，定向请求恢复 | 测试过重连和应用切换 |\n| YouTube 等从全屏回到媒体小窗后黑底转圈 | 检查虚拟屏供电及实际合成状态；对符合条件的 YouTube / YouTube Music 画面重绑故障做有限恢复 | 观察到小窗重新出画，不保证无等待 |\n| 高德从卡片进入全屏时黑屏或退回 | 分辨正在工作的地图屏和同名闲置屏，反复确认系统显示为开、合成输出却关闭后，短暂重置该虚拟屏输出 | 已恢复多次；仍会偶发首帧超时 |\n| 高德卡片和全屏都拖不动，其他应用正常 | 当 Android 仍记着一根没有结束的虚拟手指、但没有真实触摸时，尝试一次 `ACTION_CANCEL` 清理残留手势 | 手动验证后又实测到自动恢复；有数秒延迟，不是根治 |\n\n**不处理车机未授权主画面的问题。** 如果连上以后只有声音、车机没有自动弹出 CarPlay，或者回到车机首页后再点图标进不去，应先核实车机是否重新授予主屏并建立视频流。本项目处理的是投屏后的 Android 虚拟屏，不会替车机抢占主屏。\n\n## 下载\n\n**同一套发布包含两个不同版本号的组件，两者需要配套。** 已装本套版本无需重复安装。\n\n- [整合包](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6-bundle.zip)：含安装文件、源码压缩包、中文说明和内部校验清单。**先解压，不要刷入外层 ZIP**。\n- [Magisk 模块 ZIP · 2.0.0-beta6](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6.zip) — 模块 ID `hypercar_display_fix`，在 Magisk 中选择原 ZIP。\n- [Vector 模块 APK · 2.0.0-beta1](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HC-Group-v2.0.0-beta1.apk) — 包名 `cc.evan.hclab`，名称 `HyperCar Group Fix (Pixel beta)`。这是框架扩展，不是 Vector 框架，也没有桌面启动入口。\n- [双模块源码](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6-source.zip) · [SHA-256 校验清单](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/SHA256SUMS.txt)。GitHub 自动生成的 **Source code** 同样不能刷入。\n\n## 安装与卸载\n\n实测组合：HyperCar `0.1.0.706` 自绘界面、Root Shizuku / Spike、Magisk、Vector `2.2`（API 102）。先让官方应用能正常连接并显示首页。用已授权的 USB ADB 检查：\n\n```sh\nadb shell getprop ro.build.fingerprint\n```\n\n必须完整匹配：`google/cheetah/cheetah:17/CP3A.261005.002.A1/16269273:user/release-keys`。不匹配请停止，勿删掉检测强行安装。下列命令假设仅连接一台已确认的设备；多台时用 `adb -s <设备序列号>` 指定目标。\n\n1. 断开投屏。核对下载文件 SHA-256；macOS 可用 `shasum -a 256 文件名`，Linux 可用 `sha256sum 文件名`。\n2. 在电脑执行 `adb install --no-incremental -r --user 0 HC-Group-v2.0.0-beta1.apk`。该固件实测增量安装可能让框架在开机早期读不到 APK。若签名冲突，先核实旧包来源，不要直接覆盖。\n3. 在 Vector 中启用 **HyperCar Group Fix (Pixel beta)**，作用域仅选 **系统框架 / System Framework（system，用户 0）**；不要勾选所有应用。\n4. 在 Magisk → 模块 → 从本地安装中选择 `HyperCar-Display-Fix-v2.0.0-beta6.zip`。确认安装成功后，正常重启手机。首次解锁后检查 Shizuku、HyperCar 授权及 Vector 加载记录。\n5. 重新连接，锁屏后测试高德卡片、全屏拖动、媒体小窗和断开重连。若仅高德无响应，先松手等约 8 秒再试。查看 [诊断与停用开关](docs/diagnostics.md)。\n\n**卸载**：断开投屏，在 Vector 停用该模块，在 Magisk 移除 `HyperCar Display Fix`，然后重启并卸载 `cc.evan.hclab`。仅停用 Magisk 不会撤销已加载的系统框架扩展。不要误删其他模块或框架本身。计划 OTA 前先停用两部分并重启，升级后重新核对兼容性。\n\n## 源码与归属\n\n- [`magisk/`](magisk/)：守护进程、模块安装及启动脚本、测试。分组保活名单覆盖高德车机活动、YouTube、YouTube Music、QQ 音乐、抖音，不能据此推断其他应用都支持。\n- [`vector/`](vector/)：显示分组扩展、静态作用域、测试及 APK 检查器。依赖 [libxposed API](https://github.com/libxposed/api)，框架另行安装。\n- 非 HyperCar、Google、车机厂商或框架作者的官方发行。AOSP 衍生测试保留原声明和 [Apache 2.0 文本](vector/test/LICENSE-2.0.txt)，该文件不代表全仓统一授权。仓库不含签名私钥、手机日志或原机专用回退脚本。\n",
+  "readmeHTML": "<h1>HyperCar Display Fix</h1>\n\n<p><b>让手机保持熄屏锁定，同时在接收端操作 HyperCar 的高德地图和媒体应用。</b> 这是为 Pixel 7 Pro 特定固件制作的第三方兼容性补丁，不修改、重签或分发 <a href=\"https://github.com/fw867/hypercar\">HyperCar</a> 本体。</p>\n\n<p><a href=\"https://github.com/EvanDbg/hypercar-display-fix/releases/tag/v2.0.0-beta6\">下载 Beta 6</a> · <a href=\"#安装与卸载\">安装与卸载</a> · <a href=\"docs/diagnostics.md\">原理、验证与限制</a> · <a href=\"BUILD.md\">从源码构建</a></p>\n\n<p>> [!WARNING]</p>\n<p>> 只在 <b>Pixel 7 Pro（cheetah），Android 17，CP3A.261005.002.A1 / 16269273</b> 上验证。不是通用 Android 17 模块。需要 Root 和能在 <code>system_server</code> 加载模块的 Vector 框架。系统扩展有启动失败、额外耗电及影响其他应用的风险。先备份并准备 USB 救援；没有恢复手段请勿安装。只在停车或使用测试接收器时操作。</p>\n\n<h2>哪些情况适用？</h2>\n\n<p>| 在接收端看到的现象 | 模块如何处理 | 验证情况 |</p>\n<p>| --- | --- | --- |</p>\n<p>| 手机熄屏后，首页能点，第三方应用有画面但不能滑动 | Vector 把符合身份条件的地图和媒体虚拟屏与物理屏分组隔离；Magisk 在使用时为独立组保活 | 真机验证过滑动，未覆盖所有应用 |</p>\n<p>| 第一次正常，断开重连后点不动 | 检查被复用的显示组，确认它已睡眠后，定向请求恢复 | 测试过重连和应用切换 |</p>\n<p>| YouTube 等从全屏回到媒体小窗后黑底转圈 | 检查虚拟屏供电及实际合成状态；对符合条件的 YouTube / YouTube Music 画面重绑故障做有限恢复 | 观察到小窗重新出画，不保证无等待 |</p>\n<p>| 高德从卡片进入全屏时黑屏或退回 | 分辨正在工作的地图屏和同名闲置屏，反复确认系统显示为开、合成输出却关闭后，短暂重置该虚拟屏输出 | 已恢复多次；仍会偶发首帧超时 |</p>\n<p>| 高德卡片和全屏都拖不动，其他应用正常 | 当 Android 仍记着一根没有结束的虚拟手指、但没有真实触摸时，尝试一次 <code>ACTION_CANCEL</code> 清理残留手势 | 手动验证后又实测到自动恢复；有数秒延迟，不是根治 |</p>\n\n<p><b>不处理车机未授权主画面的问题。</b> 如果连上以后只有声音、车机没有自动弹出 CarPlay，或者回到车机首页后再点图标进不去，应先核实车机是否重新授予主屏并建立视频流。本项目处理的是投屏后的 Android 虚拟屏，不会替车机抢占主屏。</p>\n\n<h2>下载</h2>\n\n<p><b>同一套发布包含两个不同版本号的组件，两者需要配套。</b> 已装本套版本无需重复安装。</p>\n\n<li>[整合包](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6-bundle.zip)：含安装文件、源码压缩包、中文说明和内部校验清单。**先解压，不要刷入外层 ZIP**。</li>\n<li>[Magisk 模块 ZIP · 2.0.0-beta6](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6.zip) — 模块 ID `hypercar_display_fix`，在 Magisk 中选择原 ZIP。</li>\n<li>[Vector 模块 APK · 2.0.0-beta1](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HC-Group-v2.0.0-beta1.apk) — 包名 `cc.evan.hclab`，名称 `HyperCar Group Fix (Pixel beta)`。这是框架扩展，不是 Vector 框架，也没有桌面启动入口。</li>\n<li>[双模块源码](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6-source.zip) · [SHA-256 校验清单](https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/SHA256SUMS.txt)。GitHub 自动生成的 **Source code** 同样不能刷入。</li>\n\n<h2>安装与卸载</h2>\n\n<p>实测组合：HyperCar <code>0.1.0.706</code> 自绘界面、Root Shizuku / Spike、Magisk、Vector <code>2.2</code>（API 102）。先让官方应用能正常连接并显示首页。用已授权的 USB ADB 检查：</p>\n\n<pre>adb shell getprop ro.build.fingerprint</pre>\n\n<p>必须完整匹配：<code>google/cheetah/cheetah:17/CP3A.261005.002.A1/16269273:user/release-keys</code>。不匹配请停止，勿删掉检测强行安装。下列命令假设仅连接一台已确认的设备；多台时用 <code>adb -s <设备序列号></code> 指定目标。</p>\n\n<li>断开投屏。核对下载文件 SHA-256；macOS 可用 `shasum -a 256 文件名`，Linux 可用 `sha256sum 文件名`。</li>\n<li>在电脑执行 `adb install --no-incremental -r --user 0 HC-Group-v2.0.0-beta1.apk`。该固件实测增量安装可能让框架在开机早期读不到 APK。若签名冲突，先核实旧包来源，不要直接覆盖。</li>\n<li>在 Vector 中启用 **HyperCar Group Fix (Pixel beta)**，作用域仅选 **系统框架 / System Framework（system，用户 0）**；不要勾选所有应用。</li>\n<li>在 Magisk → 模块 → 从本地安装中选择 `HyperCar-Display-Fix-v2.0.0-beta6.zip`。确认安装成功后，正常重启手机。首次解锁后检查 Shizuku、HyperCar 授权及 Vector 加载记录。</li>\n<li>重新连接，锁屏后测试高德卡片、全屏拖动、媒体小窗和断开重连。若仅高德无响应，先松手等约 8 秒再试。查看 [诊断与停用开关](docs/diagnostics.md)。</li>\n\n<p><b>卸载</b>：断开投屏，在 Vector 停用该模块，在 Magisk 移除 <code>HyperCar Display Fix</code>，然后重启并卸载 <code>cc.evan.hclab</code>。仅停用 Magisk 不会撤销已加载的系统框架扩展。不要误删其他模块或框架本身。计划 OTA 前先停用两部分并重启，升级后重新核对兼容性。</p>\n\n<h2>源码与归属</h2>\n\n<li>[`magisk/`](magisk/)：守护进程、模块安装及启动脚本、测试。分组保活名单覆盖高德车机活动、YouTube、YouTube Music、QQ 音乐、抖音，不能据此推断其他应用都支持。</li>\n<li>[`vector/`](vector/)：显示分组扩展、静态作用域、测试及 APK 检查器。依赖 [libxposed API](https://github.com/libxposed/api)，框架另行安装。</li>\n<li>非 HyperCar、Google、车机厂商或框架作者的官方发行。AOSP 衍生测试保留原声明和 [Apache 2.0 文本](vector/test/LICENSE-2.0.txt)，该文件不代表全仓统一授权。仓库不含签名私钥、手机日志或原机专用回退脚本。</li>",
+  "homepageUrl": "https://github.com/EvanDbg/hypercar-display-fix",
+  "sourceUrl": "https://github.com/EvanDbg/hypercar-display-fix",
+  "url": "https://github.com/EvanDbg/hypercar-display-fix",
+  "latestRelease": {
+    "name": "v2.0.0-beta6",
+    "version": "v2.0.0-beta6",
+    "time": "2026-12-20T06:47:52Z",
+    "downloadUrl": "https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6.zip"
+  },
+  "releases": [
+    {
+      "name": "v2.0.0-beta6",
+      "tagName": "v2.0.0-beta6",
+      "publishedAt": "2026-12-20T06:47:52Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "HC-Group-v2.0.0-beta1.apk",
+          "downloadUrl": "https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HC-Group-v2.0.0-beta1.apk",
+          "size": 17006,
+          "downloadCount": 9
+        },
+        {
+          "name": "HyperCar-Display-Fix-v2.0.0-beta6.zip",
+          "downloadUrl": "https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6.zip",
+          "size": 29510,
+          "downloadCount": 2
+        },
+        {
+          "name": "HyperCar-Display-Fix-v2.0.0-beta6-bundle.zip",
+          "downloadUrl": "https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6-bundle.zip",
+          "size": 110427,
+          "downloadCount": 2
+        },
+        {
+          "name": "HyperCar-Display-Fix-v2.0.0-beta6-source.zip",
+          "downloadUrl": "https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/HyperCar-Display-Fix-v2.0.0-beta6-source.zip",
+          "size": 62026,
+          "downloadCount": 2
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloadUrl": "https://github.com/EvanDbg/hypercar-display-fix/releases/download/v2.0.0-beta6/SHA256SUMS.txt",
+          "size": 418,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}
