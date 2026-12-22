@@ -1,0 +1,63 @@
+{
+  "readme": "# Shizuku 自动启动\n\n在 root 会话可用时自动以 root 身份启动 Shizuku，并在检测到 adb 模式（uid 2000）的 Shizuku 时将其替换为 root 模式（uid 0）。\n\n适用于 SukiSU-Nova / KernelSU 等会在 root 会话或软重启时执行模块 `service.sh` 的管理器；需要 Shizuku 13.6.0 或更新版本（arm64）。\n\n## 功能\n\n- root 会话就绪后自动以 root 身份启动 Shizuku，无需手动点击“启动”。\n- 已有 adb 模式的 `shizuku_server` 时，等待 `DELAY` 秒后以 root 身份替换旧进程，并校验新进程 uid 为 0。\n- 已经是当前会话的 root 模式（uid 0）时幂等跳过，不重复重启服务；软重启后遗留的陈旧 `shizuku_server`（进程存活但 binder 已失效）会自动重启。\n- 完整重启后尚未获取 root 时不运行，不影响通过无线调试使用 adb 模式 Shizuku。\n- 多次调用/并发调用通过内核 `flock` 串行执行，执行中被软重启打断后也能在后续调用中自动收敛。\n- 模块卡片提供「执行」按钮（`action.sh`）：可手动触发检查/启动 root Shizuku 服务，并输出最近日志。\n\n## 工作原理\n\n1. 等待 `sys.boot_completed=1`，并通过 `pm path moe.shizuku.privileged.api` 定位 Shizuku APK。\n2. 读取 `shizuku_server` 进程的 `/proc/<pid>/status`：\n   - 无进程：以 root 身份启动；\n   - uid 为 0：当前会话的新进程跳过；若启动时间早于当前 zygote（软重启遗留的陈旧进程）则重启；\n   - uid 非 0：等待 `DELAY` 秒后再次检查，仍非 0 则执行 `<apk目录>/lib/arm64/libshizuku.so --apk=<apk>` 以 root 身份替换，并校验新进程 uid 为 0（失败会退避重试，最多 5 次）。\n3. 使用 `busybox flock` 文件锁串行执行（进程退出或被终止时锁自动释放）；启动 `shizuku_server` 前关闭继承的锁 fd，避免常驻进程持锁。日志写入 `/data/local/tmp/shizuku-autostart.log`。\n\n## 要求\n\n- Android 设备已安装 Shizuku（包名 `moe.shizuku.privileged.api`，13.6.0+，arm64）。\n- root 管理器（如 SukiSU-Nova、KernelSU）已在超级用户列表中允许 Shizuku，并在 root 会话/软重启时执行模块 `service.sh`。\n\n## 安装\n\n1. 从 [Releases](https://github.com/yegetables/shizuku-autostart/releases) 下载 `shizuku-autostart-v<version>.zip`。\n2. 在 root 管理器的模块页刷入并重启（或软重启）使模块生效。\n3. 确认 root 管理器的超级用户列表中已允许 Shizuku。\n\n## 配置（可选）\n\n创建 `/data/adb/shizuku-autostart.conf`：\n\n```sh\nDELAY=3   # 检测到非 root 的 shizuku_server 后等待多少秒再替换（默认 3）\nSETTLE=3  # 等待 sys.boot_completed=1 连续稳定的秒数（默认 3）\n```\n\n## 日志与排查\n\n日志文件：`/data/local/tmp/shizuku-autostart.log`\n\n- `started root shizuku_server pid=... uid=0`：启动/替换成功。\n- `already root uid=0; skip`：已是 root 模式，无需处理。\n- `stale after soft reboot; restarting root server`：检测到软重启前遗留的失效 server，正在重启。\n- `not ready`：未能定位 Shizuku APK，确认 Shizuku 已安装。\n- `starter not found`：确认 Shizuku 版本为 13.6.0+ 且设备为 arm64。\n- `failed to start root shizuku_server after 5 attempts`：确认 root 管理器已允许 Shizuku 获取 root，并查看日志中的 uid。\n\n## 开发与发布\n\n- 版本号由 `module/module.prop` 中的 `version` 与 `versionCode` 决定，`versionCode` 必须递增。\n- 推送 `v*` 标签会触发 GitHub Actions，校验模块并发布不可变 Release，资产名为 `shizuku-autostart-v<version>.zip`，并自动附带 `update.json` 供模块检查更新（`updateJson` 指向最新 Release 的该资产）。\n- KernelSU Modules 商店元数据见 `module.yaml`。\n\n## 许可证\n\n[MIT](LICENSE)\n",
+  "readmeHTML": "<h1>Shizuku 自动启动</h1>\n\n<p>在 root 会话可用时自动以 root 身份启动 Shizuku，并在检测到 adb 模式（uid 2000）的 Shizuku 时将其替换为 root 模式（uid 0）。</p>\n\n<p>适用于 SukiSU-Nova / KernelSU 等会在 root 会话或软重启时执行模块 <code>service.sh</code> 的管理器；需要 Shizuku 13.6.0 或更新版本（arm64）。</p>\n\n<h2>功能</h2>\n\n<li>root 会话就绪后自动以 root 身份启动 Shizuku，无需手动点击“启动”。</li>\n<li>已有 adb 模式的 `shizuku_server` 时，等待 `DELAY` 秒后以 root 身份替换旧进程，并校验新进程 uid 为 0。</li>\n<li>已经是当前会话的 root 模式（uid 0）时幂等跳过，不重复重启服务；软重启后遗留的陈旧 `shizuku_server`（进程存活但 binder 已失效）会自动重启。</li>\n<li>完整重启后尚未获取 root 时不运行，不影响通过无线调试使用 adb 模式 Shizuku。</li>\n<li>多次调用/并发调用通过内核 `flock` 串行执行，执行中被软重启打断后也能在后续调用中自动收敛。</li>\n<li>模块卡片提供「执行」按钮（`action.sh`）：可手动触发检查/启动 root Shizuku 服务，并输出最近日志。</li>\n\n<h2>工作原理</h2>\n\n<li>等待 `sys.boot_completed=1`，并通过 `pm path moe.shizuku.privileged.api` 定位 Shizuku APK。</li>\n<li>读取 `shizuku_server` 进程的 `/proc/<pid>/status`：</li>\n<p>   - 无进程：以 root 身份启动；</p>\n<p>   - uid 为 0：当前会话的新进程跳过；若启动时间早于当前 zygote（软重启遗留的陈旧进程）则重启；</p>\n<p>   - uid 非 0：等待 <code>DELAY</code> 秒后再次检查，仍非 0 则执行 <code><apk目录>/lib/arm64/libshizuku.so --apk=<apk></code> 以 root 身份替换，并校验新进程 uid 为 0（失败会退避重试，最多 5 次）。</p>\n<li>使用 `busybox flock` 文件锁串行执行（进程退出或被终止时锁自动释放）；启动 `shizuku_server` 前关闭继承的锁 fd，避免常驻进程持锁。日志写入 `/data/local/tmp/shizuku-autostart.log`。</li>\n\n<h2>要求</h2>\n\n<li>Android 设备已安装 Shizuku（包名 `moe.shizuku.privileged.api`，13.6.0+，arm64）。</li>\n<li>root 管理器（如 SukiSU-Nova、KernelSU）已在超级用户列表中允许 Shizuku，并在 root 会话/软重启时执行模块 `service.sh`。</li>\n\n<h2>安装</h2>\n\n<li>从 [Releases](https://github.com/yegetables/shizuku-autostart/releases) 下载 `shizuku-autostart-v<version>.zip`。</li>\n<li>在 root 管理器的模块页刷入并重启（或软重启）使模块生效。</li>\n<li>确认 root 管理器的超级用户列表中已允许 Shizuku。</li>\n\n<h2>配置（可选）</h2>\n\n<p>创建 <code>/data/adb/shizuku-autostart.conf</code>：</p>\n\n<pre>DELAY=3   # 检测到非 root 的 shizuku_server 后等待多少秒再替换（默认 3）\nSETTLE=3  # 等待 sys.boot_completed=1 连续稳定的秒数（默认 3）</pre>\n\n<h2>日志与排查</h2>\n\n<p>日志文件：<code>/data/local/tmp/shizuku-autostart.log</code></p>\n\n<li>`started root shizuku_server pid=... uid=0`：启动/替换成功。</li>\n<li>`already root uid=0; skip`：已是 root 模式，无需处理。</li>\n<li>`stale after soft reboot; restarting root server`：检测到软重启前遗留的失效 server，正在重启。</li>\n<li>`not ready`：未能定位 Shizuku APK，确认 Shizuku 已安装。</li>\n<li>`starter not found`：确认 Shizuku 版本为 13.6.0+ 且设备为 arm64。</li>\n<li>`failed to start root shizuku_server after 5 attempts`：确认 root 管理器已允许 Shizuku 获取 root，并查看日志中的 uid。</li>\n\n<h2>开发与发布</h2>\n\n<li>版本号由 `module/module.prop` 中的 `version` 与 `versionCode` 决定，`versionCode` 必须递增。</li>\n<li>推送 `v*` 标签会触发 GitHub Actions，校验模块并发布不可变 Release，资产名为 `shizuku-autostart-v<version>.zip`，并自动附带 `update.json` 供模块检查更新（`updateJson` 指向最新 Release 的该资产）。</li>\n<li>KernelSU Modules 商店元数据见 `module.yaml`。</li>\n\n<h2>许可证</h2>\n\n<p><a href=\"LICENSE\">MIT</a></p>",
+  "homepageUrl": "https://github.com/yegetables/shizuku-autostart",
+  "sourceUrl": "https://github.com/yegetables/shizuku-autostart",
+  "url": "https://github.com/yegetables/shizuku-autostart",
+  "latestRelease": {
+    "name": "v1.7",
+    "version": "v1.7",
+    "time": "2026-12-21T23:11:48Z",
+    "downloadUrl": "https://github.com/yegetables/shizuku-autostart/releases/download/v1.7/shizuku-autostart-v1.7.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.7",
+      "tagName": "v1.7",
+      "publishedAt": "2026-12-21T23:11:48Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "shizuku-autostart-v1.7.zip",
+          "downloadUrl": "https://github.com/yegetables/shizuku-autostart/releases/download/v1.7/shizuku-autostart-v1.7.zip",
+          "size": 4837,
+          "downloadCount": 8
+        },
+        {
+          "name": "update.json",
+          "downloadUrl": "https://github.com/yegetables/shizuku-autostart/releases/download/v1.7/update.json",
+          "size": 256,
+          "downloadCount": 8
+        }
+      ]
+    },
+    {
+      "name": "v1.6",
+      "tagName": "v1.6",
+      "publishedAt": "2026-12-21T22:03:17Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "shizuku-autostart-v1.6.zip",
+          "downloadUrl": "https://github.com/yegetables/shizuku-autostart/releases/download/v1.6/shizuku-autostart-v1.6.zip",
+          "size": 4771,
+          "downloadCount": 3
+        }
+      ]
+    },
+    {
+      "name": "v1.5",
+      "tagName": "v1.5",
+      "publishedAt": "2026-12-21T18:57:55Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "shizuku-autostart-v1.5.zip",
+          "downloadUrl": "https://github.com/yegetables/shizuku-autostart/releases/download/v1.5/shizuku-autostart-v1.5.zip",
+          "size": 3304,
+          "downloadCount": 5
+        }
+      ]
+    }
+  ]
+}

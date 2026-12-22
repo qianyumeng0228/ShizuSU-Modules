@@ -1,0 +1,77 @@
+{
+  "readme": "# 爱玩机-shizuku\n\n在 root 会话可用时，为爱玩机工具箱自动部署 rish-su 包装，让爱玩机通过 Shizuku 以 root 身份执行命令。\n\n本模块只负责爱玩机的 rish-su 包装与自定义 SU 配置，不负责启动 Shizuku。适用于 SukiSU-Nova / KernelSU 等在 root 会话或软重启时执行模块 `service.sh` 的管理器；需要 Shizuku 13.6.0 或更新版本（arm64）和爱玩机工具箱（`com.byyoung.setting`）。\n\n## 功能\n\n- 自动为爱玩机部署 rish-su 包装：从已安装的 Shizuku APK 中提取 `assets/rish` 与 `assets/rish_shizuku.dex`，把 `rish` 默认应用包改为 `com.byyoung.setting`，连同 `su` 包装写入爱玩机私有目录 `files/rish-su/`。\n- 自动按爱玩机数据目录解析 `uid:gid`，设置目录 700、`rish`/`su` 755、`rish_shizuku.dex` 400（Android 14+ 禁止可写 dex）及 `app_data_file` SELinux context。\n- 自动把爱玩机自定义 SU 配置写入 `shared_prefs/setting.xml`：`RootPermission=true`、`superMaster` 和 `execMaster` 指向包装后的 `su`（`-mm` 参数用 `&#9;` 制表符写入 XML）。仅当配置缺失或旧值不对时才修改；每次部署都会先强制停止爱玩机（清除旧进程缓存的免 ROOT 状态），修改配置前把原文件备份到 `/data/adb/shizuku-aiwanji/backup/`。\n- 幂等：文件与配置已就绪时不重复写入；每次部署都会从当前 Shizuku APK 重新提取 rish 与 dex，随 Shizuku 更新自动同步。\n- 仅在 root 会话生效；完整重启后的无 root 状态不运行，也不会向任何 root 管理器的超级用户列表添加爱玩机。\n\n## 要求\n\n- Android arm64 设备，已安装 Shizuku（`moe.shizuku.privileged.api`，13.6.0+）与爱玩机工具箱（`com.byyoung.setting`）。\n- 已有 root 模式的 Shizuku 服务（可使用独立模块 [shizuku-autostart](https://github.com/yegetables/shizuku-autostart)，或在 root 管理器中允许 Shizuku 获取 root 后启动）。\n- 在 Shizuku App → 应用管理 中为爱玩机开启「始终允许」（只需授权一次；模块无法代点授权弹窗）。\n- 建议给 Shizuku App 开启自启动和省电无限制，避免 rish 唤醒 Shizuku 时超时。\n\n## 安装\n\n1. 从 [Releases](https://github.com/yegetables/shizuku-aiwanji-module/releases) 下载 `shizuku-aiwanji-v<version>.zip`（本地构建输出在 `dist/`）。\n2. 在 root 管理器的模块页刷入 zip，然后重启或软重启（或在 root 会话里执行一次模块的「操作」按钮）使模块生效。\n3. 确认已有 root 模式 Shizuku 服务，且 root 管理器已允许 Shizuku 获取 root。\n4. 若尚未授权：打开 Shizuku App → 应用管理 → 爱玩机工具箱 → 始终允许。\n\n模块安装后不会立即生效；在下次 root 会话启动或软重启时，`service.sh` 会部署 rish-su 包装。\n\n## 更新、清数据与手动修复\n\n- 爱玩机更新或覆盖安装后，之前部署的包装通常仍在；若被清数据或删除包装目录，重新提权/软重启后模块会自动重建。\n- 也可以在 root 管理器模块卡片点击「操作」（`action.sh`），或 root shell 执行：\n\n  ```sh\n  su -c 'sh /data/adb/modules/shizuku-aiwanji/action.sh'\n  ```\n\n  会重新部署 rish-su 包装并输出最近日志。\n- 每次部署（root 会话启动/软重启/操作按钮）都会强制停止爱玩机一次，之后重新打开爱玩机即可；如界面“使用ROOT权限工作”显示滞后，以 `setting.xml` 中 `RootPermission=true` 为准。\n\n## 配置（可选）\n\n创建 `/data/adb/shizuku-aiwanji.conf`：\n\n```sh\nSETTLE=3                        # 等待 sys.boot_completed=1 连续稳定的秒数（默认 3）\nTARGET_PKG=com.byyoung.setting  # 目标应用包名（默认爱玩机工具箱）\n```\n\n## 工作原理\n\n1. 使用 `busybox flock` 文件锁串行执行；进程被终止时锁由内核自动释放。\n2. 等待 `sys.boot_completed=1`，并要求连续 `SETTLE` 秒保持为 1（避免在软重启中途部署）。\n3. 调用 `lib/deploy-rish-su.sh`：解析当前 Shizuku APK 路径与爱玩机数据目录 `uid:gid`，部署 `rish`/`su`/`rish_shizuku.dex` 并更新 `setting.xml`；爱玩机或 Shizuku 未安装时记录日志并安全跳过。\n\n## 日志与排查\n\n日志文件：`/data/local/tmp/shizuku-aiwanji.log`\n\n- `deploy: rish-su for com.byyoung.setting ready (uid=... gid=...) files=... settings=...`：rish-su 部署成功；`files=unchanged settings=ok` 表示此前已就绪。\n- `deploy: ... not installed; skip rish-su deployment`：Shizuku 或爱玩机未安装，已安全跳过。\n- `deploy: setting.xml has no <map> root; settings left untouched`：setting.xml 格式异常，原文件已保留；可在爱玩机 → 权限中心 → 自定义 SU 命令填 `/data/user/0/com.byyoung.setting/files/rish-su/su`。\n- `boot not completed after 120s`：系统尚未启动完成，本次跳过；下次 root 会话或软重启会重试。\n\n`setting.xml` 修改前的备份位于 `/data/adb/shizuku-aiwanji/backup/setting.xml.<时间>.bak`（保留最近 5 份）。恢复前先强制停止爱玩机，再把备份内容覆盖写回原路径（保持原文件属主不变）。\n\n## 开发\n\n- `module/` 为模块目录：`module.prop`、`service.sh`、`action.sh`、`customize.sh`、`lib/deploy-rish-su.sh`、`assets/su`、`META-INF/`。\n- 版本号由 `module/module.prop` 的 `version` 与 `versionCode` 决定，`versionCode` 必须递增。\n- 本地打包（Windows PowerShell）：\n\n  ```powershell\n  powershell -ExecutionPolicy Bypass -File scripts/build.ps1\n  ```\n\n  输出 `dist/shizuku-aiwanji-v<version>.zip` 并打印 SHA-256。\n- 推送 `v*` 标签会触发 GitHub Actions，校验模块并发布不可变 Release，资产名为 `shizuku-aiwanji-v<version>.zip`，并自动附带 `update.json` 供模块检查更新（`updateJson` 指向最新 Release 的该资产）。\n- 手动安装到设备（root shell）：\n\n  ```sh\n  ksud module install /data/local/tmp/shizuku-aiwanji-v1.0.zip\n  ```\n\n## 许可证\n\n[MIT](LICENSE)\n",
+  "readmeHTML": "<h1>爱玩机-shizuku</h1>\n\n<p>在 root 会话可用时，为爱玩机工具箱自动部署 rish-su 包装，让爱玩机通过 Shizuku 以 root 身份执行命令。</p>\n\n<p>本模块只负责爱玩机的 rish-su 包装与自定义 SU 配置，不负责启动 Shizuku。适用于 SukiSU-Nova / KernelSU 等在 root 会话或软重启时执行模块 <code>service.sh</code> 的管理器；需要 Shizuku 13.6.0 或更新版本（arm64）和爱玩机工具箱（<code>com.byyoung.setting</code>）。</p>\n\n<h2>功能</h2>\n\n<li>自动为爱玩机部署 rish-su 包装：从已安装的 Shizuku APK 中提取 `assets/rish` 与 `assets/rish_shizuku.dex`，把 `rish` 默认应用包改为 `com.byyoung.setting`，连同 `su` 包装写入爱玩机私有目录 `files/rish-su/`。</li>\n<li>自动按爱玩机数据目录解析 `uid:gid`，设置目录 700、`rish`/`su` 755、`rish_shizuku.dex` 400（Android 14+ 禁止可写 dex）及 `app_data_file` SELinux context。</li>\n<li>自动把爱玩机自定义 SU 配置写入 `shared_prefs/setting.xml`：`RootPermission=true`、`superMaster` 和 `execMaster` 指向包装后的 `su`（`-mm` 参数用 `&#9;` 制表符写入 XML）。仅当配置缺失或旧值不对时才修改；每次部署都会先强制停止爱玩机（清除旧进程缓存的免 ROOT 状态），修改配置前把原文件备份到 `/data/adb/shizuku-aiwanji/backup/`。</li>\n<li>幂等：文件与配置已就绪时不重复写入；每次部署都会从当前 Shizuku APK 重新提取 rish 与 dex，随 Shizuku 更新自动同步。</li>\n<li>仅在 root 会话生效；完整重启后的无 root 状态不运行，也不会向任何 root 管理器的超级用户列表添加爱玩机。</li>\n\n<h2>要求</h2>\n\n<li>Android arm64 设备，已安装 Shizuku（`moe.shizuku.privileged.api`，13.6.0+）与爱玩机工具箱（`com.byyoung.setting`）。</li>\n<li>已有 root 模式的 Shizuku 服务（可使用独立模块 [shizuku-autostart](https://github.com/yegetables/shizuku-autostart)，或在 root 管理器中允许 Shizuku 获取 root 后启动）。</li>\n<li>在 Shizuku App → 应用管理 中为爱玩机开启「始终允许」（只需授权一次；模块无法代点授权弹窗）。</li>\n<li>建议给 Shizuku App 开启自启动和省电无限制，避免 rish 唤醒 Shizuku 时超时。</li>\n\n<h2>安装</h2>\n\n<li>从 [Releases](https://github.com/yegetables/shizuku-aiwanji-module/releases) 下载 `shizuku-aiwanji-v<version>.zip`（本地构建输出在 `dist/`）。</li>\n<li>在 root 管理器的模块页刷入 zip，然后重启或软重启（或在 root 会话里执行一次模块的「操作」按钮）使模块生效。</li>\n<li>确认已有 root 模式 Shizuku 服务，且 root 管理器已允许 Shizuku 获取 root。</li>\n<li>若尚未授权：打开 Shizuku App → 应用管理 → 爱玩机工具箱 → 始终允许。</li>\n\n<p>模块安装后不会立即生效；在下次 root 会话启动或软重启时，<code>service.sh</code> 会部署 rish-su 包装。</p>\n\n<h2>更新、清数据与手动修复</h2>\n\n<li>爱玩机更新或覆盖安装后，之前部署的包装通常仍在；若被清数据或删除包装目录，重新提权/软重启后模块会自动重建。</li>\n<li>也可以在 root 管理器模块卡片点击「操作」（`action.sh`），或 root shell 执行：</li>\n\n<p>  ```sh</p>\n<p>  su -c 'sh /data/adb/modules/shizuku-aiwanji/action.sh'</p>\n<p>  ```</p>\n\n<p>  会重新部署 rish-su 包装并输出最近日志。</p>\n<li>每次部署（root 会话启动/软重启/操作按钮）都会强制停止爱玩机一次，之后重新打开爱玩机即可；如界面“使用ROOT权限工作”显示滞后，以 `setting.xml` 中 `RootPermission=true` 为准。</li>\n\n<h2>配置（可选）</h2>\n\n<p>创建 <code>/data/adb/shizuku-aiwanji.conf</code>：</p>\n\n<pre>SETTLE=3                        # 等待 sys.boot_completed=1 连续稳定的秒数（默认 3）\nTARGET_PKG=com.byyoung.setting  # 目标应用包名（默认爱玩机工具箱）</pre>\n\n<h2>工作原理</h2>\n\n<li>使用 `busybox flock` 文件锁串行执行；进程被终止时锁由内核自动释放。</li>\n<li>等待 `sys.boot_completed=1`，并要求连续 `SETTLE` 秒保持为 1（避免在软重启中途部署）。</li>\n<li>调用 `lib/deploy-rish-su.sh`：解析当前 Shizuku APK 路径与爱玩机数据目录 `uid:gid`，部署 `rish`/`su`/`rish_shizuku.dex` 并更新 `setting.xml`；爱玩机或 Shizuku 未安装时记录日志并安全跳过。</li>\n\n<h2>日志与排查</h2>\n\n<p>日志文件：<code>/data/local/tmp/shizuku-aiwanji.log</code></p>\n\n<li>`deploy: rish-su for com.byyoung.setting ready (uid=... gid=...) files=... settings=...`：rish-su 部署成功；`files=unchanged settings=ok` 表示此前已就绪。</li>\n<li>`deploy: ... not installed; skip rish-su deployment`：Shizuku 或爱玩机未安装，已安全跳过。</li>\n<li>`deploy: setting.xml has no <map> root; settings left untouched`：setting.xml 格式异常，原文件已保留；可在爱玩机 → 权限中心 → 自定义 SU 命令填 `/data/user/0/com.byyoung.setting/files/rish-su/su`。</li>\n<li>`boot not completed after 120s`：系统尚未启动完成，本次跳过；下次 root 会话或软重启会重试。</li>\n\n<p><code>setting.xml</code> 修改前的备份位于 <code>/data/adb/shizuku-aiwanji/backup/setting.xml.<时间>.bak</code>（保留最近 5 份）。恢复前先强制停止爱玩机，再把备份内容覆盖写回原路径（保持原文件属主不变）。</p>\n\n<h2>开发</h2>\n\n<li>`module/` 为模块目录：`module.prop`、`service.sh`、`action.sh`、`customize.sh`、`lib/deploy-rish-su.sh`、`assets/su`、`META-INF/`。</li>\n<li>版本号由 `module/module.prop` 的 `version` 与 `versionCode` 决定，`versionCode` 必须递增。</li>\n<li>本地打包（Windows PowerShell）：</li>\n\n<p>  ```powershell</p>\n<p>  powershell -ExecutionPolicy Bypass -File scripts/build.ps1</p>\n<p>  ```</p>\n\n<p>  输出 <code>dist/shizuku-aiwanji-v<version>.zip</code> 并打印 SHA-256。</p>\n<li>推送 `v*` 标签会触发 GitHub Actions，校验模块并发布不可变 Release，资产名为 `shizuku-aiwanji-v<version>.zip`，并自动附带 `update.json` 供模块检查更新（`updateJson` 指向最新 Release 的该资产）。</li>\n<li>手动安装到设备（root shell）：</li>\n\n<p>  ```sh</p>\n<p>  ksud module install /data/local/tmp/shizuku-aiwanji-v1.0.zip</p>\n<p>  ```</p>\n\n<h2>许可证</h2>\n\n<p><a href=\"LICENSE\">MIT</a></p>",
+  "homepageUrl": "https://github.com/yegetables/shizuku-aiwanji-module",
+  "sourceUrl": "https://github.com/yegetables/shizuku-aiwanji-module",
+  "url": "https://github.com/yegetables/shizuku-aiwanji-module",
+  "latestRelease": {
+    "name": "v1.3",
+    "version": "v1.3",
+    "time": "2026-12-21T23:12:12Z",
+    "downloadUrl": "https://github.com/yegetables/shizuku-aiwanji-module/releases/download/v1.3/shizuku-aiwanji-v1.3.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.3",
+      "tagName": "v1.3",
+      "publishedAt": "2026-12-21T23:12:12Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "update.json",
+          "downloadUrl": "https://github.com/yegetables/shizuku-aiwanji-module/releases/download/v1.3/update.json",
+          "size": 264,
+          "downloadCount": 9
+        },
+        {
+          "name": "shizuku-aiwanji-v1.3.zip",
+          "downloadUrl": "https://github.com/yegetables/shizuku-aiwanji-module/releases/download/v1.3/shizuku-aiwanji-v1.3.zip",
+          "size": 7646,
+          "downloadCount": 4
+        }
+      ]
+    },
+    {
+      "name": "v1.2",
+      "tagName": "v1.2",
+      "publishedAt": "2026-12-21T22:08:53Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "shizuku-aiwanji-v1.2.zip",
+          "downloadUrl": "https://github.com/yegetables/shizuku-aiwanji-module/releases/download/v1.2/shizuku-aiwanji-v1.2.zip",
+          "size": 7576,
+          "downloadCount": 3
+        }
+      ]
+    },
+    {
+      "name": "v1.1",
+      "tagName": "v1.1",
+      "publishedAt": "2026-12-21T21:59:29Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "shizuku-aiwanji-v1.1.zip",
+          "downloadUrl": "https://github.com/yegetables/shizuku-aiwanji-module/releases/download/v1.1/shizuku-aiwanji-v1.1.zip",
+          "size": 7660,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v1.0",
+      "tagName": "v1.0",
+      "publishedAt": "2026-12-21T20:10:40Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "shizuku-aiwanji-v1.0.zip",
+          "downloadUrl": "https://github.com/yegetables/shizuku-aiwanji-module/releases/download/v1.0/shizuku-aiwanji-v1.0.zip",
+          "size": 7233,
+          "downloadCount": 2
+        }
+      ]
+    }
+  ]
+}
