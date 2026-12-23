@@ -1,0 +1,43 @@
+{
+  "readme": "# VerifiedBootState Green\n\nA tiny Magisk module that reports a **locked / verified** bootloader state to\nlocal `getprop` checks on a device whose bootloader is actually unlocked.\n\nSome apps refuse to run on an unlocked bootloader simply by reading properties\nlike `ro.boot.verifiedbootstate` and bailing out if the value is `orange`\n(unlocked). This module rewrites those properties to the values a stock,\nlocked device would report, so those **local** checks pass.\n\n## What it does\n\nAt boot, Magisk reads `system.prop` and applies each line with `resetprop` at\nthe `post-fs-data` stage, **system-wide**. The properties set:\n\n| Property | Value | Meaning |\n|---|---|---|\n| `ro.boot.verifiedbootstate` | `green` | Verified boot OK |\n| `ro.boot.flash.locked` | `1` | Bootloader locked |\n| `ro.boot.vbmeta.device_state` | `locked` | vbmeta locked |\n| `ro.boot.veritymode` | `enforcing` | dm-verity enforcing |\n| `ro.boot.warranty_bit` / `ro.warranty_bit` | `0` | Warranty bit clear |\n\n## What it does NOT do\n\n- **It does not hide root.** Use a dedicated hider (ReZygisk + Treat Wheel,\n  Shamiko / Zygisk Next, HideMyApplist, etc.) for that.\n- **It does not affect Play Integrity, SafetyNet, or any hardware-backed\n  attestation.** Those read the real boot state directly from the TEE/secure\n  element, not from `getprop`, so this module cannot change their verdict. It\n  only helps apps that trust the local property values.\n- It does not touch `/proc/cmdline` or `/proc/bootconfig`, which still expose\n  the real state to anything that reads them.\n\nIn short: it defeats *naive, local* boot-state checks, nothing more.\n\n## Requirements\n\n- A rooted device with **Magisk** (tested on Magisk 31.1).\n- An unlocked bootloader (if yours is already locked you don't need this).\n\n## Install\n\n**Magisk app:** Modules → Install from storage → pick `vbstate-green.zip` → reboot.\n\n**ADB / shell:**\n```sh\nmagisk --install-module vbstate-green.zip\n```\n\n### Building the zip\n\nThe two files must sit at the **root** of the zip (no wrapping folder):\n```sh\ncd vbstate-green\nzip -r ../vbstate-green.zip module.prop system.prop\n```\n\n### Releasing\n\nPushing a version tag makes GitHub Actions build the zip and publish a release:\n\n1. Raise `version` and `versionCode` in `module.prop`, then commit and push.\n2. Push a tag that matches `version` exactly, such as `v1.2` for `version=1.2`.\n\nTo test the build without publishing, run the workflow by hand from the **Actions**\ntab, or with `gh workflow run release.yml`.\n\n## Uninstall\n\nRemove the module in the Magisk app and reboot. The properties revert to their\nreal values on the next boot.\n\n## Notes\n\n- Use on your own device. This only changes how your device reports its own\n  state to local checks.\n  \n- Tested on Magisk version 31.1 (31100)\n",
+  "readmeHTML": "<h1>VerifiedBootState Green</h1>\n\n<p>A tiny Magisk module that reports a <b>locked / verified</b> bootloader state to</p>\n<p>local <code>getprop</code> checks on a device whose bootloader is actually unlocked.</p>\n\n<p>Some apps refuse to run on an unlocked bootloader simply by reading properties</p>\n<p>like <code>ro.boot.verifiedbootstate</code> and bailing out if the value is <code>orange</code></p>\n<p>(unlocked). This module rewrites those properties to the values a stock,</p>\n<p>locked device would report, so those <b>local</b> checks pass.</p>\n\n<h2>What it does</h2>\n\n<p>At boot, Magisk reads <code>system.prop</code> and applies each line with <code>resetprop</code> at</p>\n<p>the <code>post-fs-data</code> stage, <b>system-wide</b>. The properties set:</p>\n\n<p>| Property | Value | Meaning |</p>\n<p>|---|---|---|</p>\n<p>| <code>ro.boot.verifiedbootstate</code> | <code>green</code> | Verified boot OK |</p>\n<p>| <code>ro.boot.flash.locked</code> | <code>1</code> | Bootloader locked |</p>\n<p>| <code>ro.boot.vbmeta.device_state</code> | <code>locked</code> | vbmeta locked |</p>\n<p>| <code>ro.boot.veritymode</code> | <code>enforcing</code> | dm-verity enforcing |</p>\n<p>| <code>ro.boot.warranty_bit</code> / <code>ro.warranty_bit</code> | <code>0</code> | Warranty bit clear |</p>\n\n<h2>What it does NOT do</h2>\n\n<li>**It does not hide root.** Use a dedicated hider (ReZygisk + Treat Wheel,</li>\n<p>  Shamiko / Zygisk Next, HideMyApplist, etc.) for that.</p>\n<li>**It does not affect Play Integrity, SafetyNet, or any hardware-backed</li>\n<p>  attestation.** Those read the real boot state directly from the TEE/secure</p>\n<p>  element, not from <code>getprop</code>, so this module cannot change their verdict. It</p>\n<p>  only helps apps that trust the local property values.</p>\n<li>It does not touch `/proc/cmdline` or `/proc/bootconfig`, which still expose</li>\n<p>  the real state to anything that reads them.</p>\n\n<p>In short: it defeats *naive, local* boot-state checks, nothing more.</p>\n\n<h2>Requirements</h2>\n\n<li>A rooted device with **Magisk** (tested on Magisk 31.1).</li>\n<li>An unlocked bootloader (if yours is already locked you don't need this).</li>\n\n<h2>Install</h2>\n\n<p><b>Magisk app:</b> Modules → Install from storage → pick <code>vbstate-green.zip</code> → reboot.</p>\n\n<p><b>ADB / shell:</b></p>\n<pre>magisk --install-module vbstate-green.zip</pre>\n\n<h3>Building the zip</h3>\n\n<p>The two files must sit at the <b>root</b> of the zip (no wrapping folder):</p>\n<pre>cd vbstate-green\nzip -r ../vbstate-green.zip module.prop system.prop</pre>\n\n<h3>Releasing</h3>\n\n<p>Pushing a version tag makes GitHub Actions build the zip and publish a release:</p>\n\n<li>Raise `version` and `versionCode` in `module.prop`, then commit and push.</li>\n<li>Push a tag that matches `version` exactly, such as `v1.2` for `version=1.2`.</li>\n\n<p>To test the build without publishing, run the workflow by hand from the <b>Actions</b></p>\n<p>tab, or with <code>gh workflow run release.yml</code>.</p>\n\n<h2>Uninstall</h2>\n\n<p>Remove the module in the Magisk app and reboot. The properties revert to their</p>\n<p>real values on the next boot.</p>\n\n<h2>Notes</h2>\n\n<li>Use on your own device. This only changes how your device reports its own</li>\n<p>  state to local checks.</p>\n\n<li>Tested on Magisk version 31.1 (31100)</li>",
+  "homepageUrl": "https://github.com/syrupderg/vbstate-green",
+  "sourceUrl": "https://github.com/syrupderg/vbstate-green",
+  "url": "https://github.com/syrupderg/vbstate-green",
+  "latestRelease": {
+    "name": "v1.3",
+    "version": "v1.3",
+    "time": "2026-12-22T20:12:27Z",
+    "downloadUrl": "https://github.com/syrupderg/vbstate-green/releases/download/v1.3/vbstate-green.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.3",
+      "tagName": "v1.3",
+      "publishedAt": "2026-12-22T20:12:27Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "vbstate-green.zip",
+          "downloadUrl": "https://github.com/syrupderg/vbstate-green/releases/download/v1.3/vbstate-green.zip",
+          "size": 694,
+          "downloadCount": 3
+        }
+      ]
+    },
+    {
+      "name": "v1.0.0",
+      "tagName": "v1.0.0",
+      "publishedAt": "2026-12-17T18:53:16Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "vbstate_green-magisk-module.zip",
+          "downloadUrl": "https://github.com/syrupderg/vbstate-green/releases/download/v1.0.0/vbstate_green-magisk-module.zip",
+          "size": 681,
+          "downloadCount": 2
+        }
+      ]
+    }
+  ]
+}
