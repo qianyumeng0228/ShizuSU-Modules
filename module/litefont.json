@@ -1,0 +1,95 @@
+{
+  "readme": "<div align=\"center\">\n\n# LiteFont\n\n**极致轻量化的 ColorOS / Android 换字体模块**  \n仅 **~28 KB** · 零裁剪主字体 · 默认零 XML 覆写 · NoMount / 元模块通用 · 内置 6.7 KB Zygisk 预热 · Material You WebUI\n\n[![Release](https://img.shields.io/github/v/release/LikeZHY/LiteFont?style=flat-square&color=2b5da3)](https://github.com/LikeZHY/LiteFont/releases)\n[![License](https://img.shields.io/github/license/LikeZHY/LiteFont?style=flat-square)](./LICENSE)\n[![Android](https://img.shields.io/badge/ColorOS-16%20%2F%2017%20(Android%2016--17)-34a853?style=flat-square)](#兼容性)\n\n</div>\n\n---\n\n## WebUI 预览\n\n<div align=\"center\">\n  <table>\n    <tr>\n      <td align=\"center\"><img src=\"./docs/assets/webui-config.webp\" alt=\"LiteFont 配置页\" width=\"260\" /></td>\n      <td align=\"center\"><img src=\"./docs/assets/webui-preview.webp\" alt=\"LiteFont 实时预览页\" width=\"260\" /></td>\n    </tr>\n    <tr>\n      <td align=\"center\"><b>配置页</b>（槽位管理 · 状态检测 · 字重微调）</td>\n      <td align=\"center\"><b>预览页</b>（实时字号 · 可变字重 · 9 档对照）</td>\n    </tr>\n  </table>\n</div>\n\n---\n\n## 为什么做 LiteFont？\n\n不少传统换字体模块体积动辄上百 MB（内嵌庞大补充字库、WASM 运行时与静态工具链），并且会用写死的旧版 `fonts.xml` 覆盖系统原生配置，或对未设置独立英文时的主字体强行做 CJK 裁剪，在 Android 16/17、ColorOS 17 或 NoMount 等新环境下容易引发部分应用字体回退错乱、缺字甚至崩溃。\n\n**LiteFont** 回归「干净、克制、稳定」的设计理念：\n\n- **体积极致精简（~28 KB）**：不含任何预置大字体、冗余补充字库、Pyodide 或 Go/HarfBuzz 重型二进制。\n- **完整保留主字体，绝不强行裁剪**：未单独配置英文字体时，主字体完整统一映射到简/繁/英全部核心槽位，日韩汉字与特殊符号保持统一风格，不触发裁剪副作用。\n- **默认零 XML 覆写，按需最小化修补本机原生 XML**：\n  - 不开字重微调时，**100% 不触碰系统 XML**，原汁原味保留 ColorOS 17 原生配置；\n  - 开启字重微调（整体偏移 / 区间映射 / 自定义 9 档）或按需开启 `font_fallback.xml` 修补时，纯 POSIX `awk` 直接基于安装时备份的**本机原生 XML** 做最小化定向修改；若修补后与原生无差异则自动跳过覆写。\n- **兼容 NoMount 与所有主流元模块**：\n  - 每个槽位先生成独立新 inode，再通过硬链共享 + 原子 `mv` 替换，不原地截断已映射文件（避免 VFS 共享 page cache 触发 SIGBUS），8 个目标字体在磁盘上仅占 **1 份**空间；\n  - 统一 `umask 022`、`0755/0644` 权限与精确 SELinux 上下文（`u:object_r:system_file:s0` / `u:object_r:system_font_fallback_file:s0`）；\n  - 在 NoMount 环境下自动执行 `nm module unload/load` 热刷新 VFS 规则，无 `(deleted)` 失效引用残留。\n- **极简 Zygisk 字体预热（~7 KB）**：\n  - `arm64-v8a.so` 仅依赖 `[liblog.so]` 与 `[libc.so]`（无 `libc++_shared.so`），16 KB 页对齐；\n  - 在 `preAppSpecialize` 按 `preload.list` 精准预热实际被替换的字体路径（跳过未替换的原生等宽/Emoji/Roboto）后立即 `DLCLOSE` 卸载自身，零常驻内存与 Hook 开销，让开启卸载模块 / DenyList 的应用同样正常渲染。\n- **可选 `Roboto-Regular.ttf` 同步替换开关**：默认关闭以保留系统 `sans-serif-condensed` 窄体与西文兜底；如需覆盖海外 App / 原生组件英文，可在 WebUI 高级配置一键开启。\n- **Material You (M3) 双页原生 WebUI**：\n  - 零前端框架、纯原生 HTML/CSS/JS，自动跟随系统浅/深色模式与状态栏/手势条安全区；\n  - **配置页**：环境状态卡片（Zygisk / 挂载方案 / XML 模式）、4 个核心槽位 + 内置 `/sdcard` 文件浏览器、折叠式字重微调、实时应用日志；\n  - **预览页**：支持**免重启实时预览已选新字体**（硬链零拷贝 + 原生 `FontFace` 流式加载，并可一键切换对比「已选新字体」与「当前系统字体」、实时预览字重微调映射后的 9 档粗细）。\n\n---\n\n## 兼容性\n\n| 项目 | 支持情况 |\n| --- | --- |\n| **系统** | ColorOS 16 / 17（Android 16 / 17，已在 OnePlus ColorOS 17.0.2 / SDK 37 实机长期验证） |\n| **架构** | `arm64-v8a` |\n| **Root 管理器** | KernelSU / SukiSU / APatch（内置 WebUI）；Magisk 20.4+（配合 KsuWebUI Standalone / WebUI X 打开 WebUI，或手动放文件） |\n| **挂载方案 / 元模块** | **NoMount**、**Hybrid Mount (`meta-hybrid_mount`)**、**mountify**、**`meta-overlayfs`**、**Magic Mount**、Magisk 原生挂载 |\n| **Zygisk 环境** | KernelSU/SukiSU 内置 Zygisk、Zygisk Next、ReZygisk、NeoZygisk、Magisk 内置 Zygisk |\n\n---\n\n## 快速上手\n\n### 1. 安装模块\n\n1. 如之前装过其他换字体模块（如 `FontMM`、`FontLoader` 等），建议先**卸载或停用并重启一次**，确保首次安装时备份到干净的原厂 XML。\n2. 在系统「设置 → 显示与亮度 → 字体」中保持默认的 **OPPO Sans**（避免主题商店字体抢占优先级）。\n3. 前往 [Releases](https://github.com/LikeZHY/LiteFont/releases) 下载最新的 `LiteFont_v*.zip`，在 KernelSU / Magisk / APatch 中刷入并重启。\n\n### 2. 通过 WebUI 配置字体\n\n1. 在 Root 管理器中点击 **LiteFont → WebUI** 打开界面。\n2. 点击 **「主字体 → 选择」**，在内置文件浏览器中挑选手机里的 `.ttf` / `.otf` 字体。\n3. （可选）按需设置独立英文、等宽或 Emoji 字体；留空则英文完整跟随主字体、等宽/Emoji 保持系统原生。\n4. （可选）如需调整可变字体的粗细，展开 **「高级配置 · 字重微调与 XML」** 开启微调。\n5. 点击底部 **「应用并重启」** 即可全局生效。\n\n### 3. 手动放置字体（无需 WebUI）\n\n将字体放入 `/data/adb/modules/LiteFont/FONTS/`：\n\n| 文件名 | 槽位用途 |\n| --- | --- |\n| `main.ttf` | 主字体（必选，默认完整覆盖简/繁/英） |\n| `en.ttf` | 独立英文与数字（可选） |\n| `mono.ttf` | 等宽字体 `DroidSansMono.ttf`（可选） |\n| `emoji.ttf` | Emoji 表情 `NotoColorEmoji.ttf`（可选） |\n\n随后在模块列表点击 **Action** 按钮（或执行 `sh /data/adb/modules/LiteFont/apply.sh`）并重启手机。\n\n---\n\n## 卸载与恢复\n\nLiteFont 全程采用纯 Systemless 方式运行，**不会修改 `/system` 分区或系统字体设置**。在 Root 管理器中卸载模块并重启手机，即可 100% 彻底恢复原厂字体与系统配置，不留任何残留。\n\n---\n\n## 本地构建\n\n```bash\n# 直接打包（使用预编译的 module/zygisk/arm64-v8a.so）\nnode build.mjs\n\n# 如修改了 native/src/litefont.cpp，设置 ANDROID_NDK_HOME 后重新编译并打包\nANDROID_NDK_HOME=/path/to/android-ndk-r27c node build.mjs\n```\n\n---\n\n## 目录结构\n\n```text\nLiteFont/\n├── build.mjs                    # 零依赖打包与 SHA256 生成脚本\n├── native/src/\n│   ├── litefont.cpp             # 极简 Zygisk 字体预热器\n│   └── zygisk.hpp               # Zygisk API v4 头文件\n└── module/\n    ├── module.prop\n    ├── customize.sh             # 安装与原生 XML 备份/升级继承\n    ├── apply.sh                 # 原子安装、权限/SELinux 修复与 NoMount 热刷新\n    ├── action.sh                # 快捷应用按钮\n    ├── uninstall.sh\n    ├── tools/xml-patch.awk      # 纯 POSIX awk 本机 XML 最小化修补器\n    ├── zygisk/arm64-v8a.so      # 预编译 6.7 KB 预热库\n    └── webroot/                 # Material You (M3) 零框架双页 WebUI\n```\n\n---\n\n## 致谢与许可\n\n- Zygisk API 头文件 [`zygisk.hpp`](./native/src/zygisk.hpp) 来自 [topjohnwu/zygisk-module-sample](https://github.com/topjohnwu/zygisk-module-sample)。\n- 字体预热思路参考了 [JingMatrix/FontLoader](https://github.com/JingMatrix/FontLoader) 与 ColorOS 字体体系实践。\n- 本项目基于 [MIT License](./LICENSE) 开源。\n",
+  "readmeHTML": "<p><div align=\"center\"></p>\n\n<h1>LiteFont</h1>\n\n<p><b>极致轻量化的 ColorOS / Android 换字体模块</b></p>\n<p>仅 <b>~28 KB</b> · 零裁剪主字体 · 默认零 XML 覆写 · NoMount / 元模块通用 · 内置 6.7 KB Zygisk 预热 · Material You WebUI</p>\n\n<p><a href=\"https://img.shields.io/github/v/release/LikeZHY/LiteFont?style=flat-square&color=2b5da3\">![Release</a>](https://github.com/LikeZHY/LiteFont/releases)</p>\n<p><a href=\"https://img.shields.io/github/license/LikeZHY/LiteFont?style=flat-square\">![License</a>](./LICENSE)</p>\n<p><a href=\"https://img.shields.io/badge/ColorOS-16%20%2F%2017%20(Android%2016--17\">![Android</a>-34a853?style=flat-square)](#兼容性)</p>\n\n<p></div></p>\n\n<p>---</p>\n\n<h2>WebUI 预览</h2>\n\n<p><div align=\"center\"></p>\n<p>  <table></p>\n<p>    <tr></p>\n<p>      <td align=\"center\"><img src=\"./docs/assets/webui-config.webp\" alt=\"LiteFont 配置页\" width=\"260\" /></td></p>\n<p>      <td align=\"center\"><img src=\"./docs/assets/webui-preview.webp\" alt=\"LiteFont 实时预览页\" width=\"260\" /></td></p>\n<p>    </tr></p>\n<p>    <tr></p>\n<p>      <td align=\"center\"><b>配置页</b>（槽位管理 · 状态检测 · 字重微调）</td></p>\n<p>      <td align=\"center\"><b>预览页</b>（实时字号 · 可变字重 · 9 档对照）</td></p>\n<p>    </tr></p>\n<p>  </table></p>\n<p></div></p>\n\n<p>---</p>\n\n<h2>为什么做 LiteFont？</h2>\n\n<p>不少传统换字体模块体积动辄上百 MB（内嵌庞大补充字库、WASM 运行时与静态工具链），并且会用写死的旧版 <code>fonts.xml</code> 覆盖系统原生配置，或对未设置独立英文时的主字体强行做 CJK 裁剪，在 Android 16/17、ColorOS 17 或 NoMount 等新环境下容易引发部分应用字体回退错乱、缺字甚至崩溃。</p>\n\n<p><b>LiteFont</b> 回归「干净、克制、稳定」的设计理念：</p>\n\n<li>**体积极致精简（~28 KB）**：不含任何预置大字体、冗余补充字库、Pyodide 或 Go/HarfBuzz 重型二进制。</li>\n<li>**完整保留主字体，绝不强行裁剪**：未单独配置英文字体时，主字体完整统一映射到简/繁/英全部核心槽位，日韩汉字与特殊符号保持统一风格，不触发裁剪副作用。</li>\n<li>**默认零 XML 覆写，按需最小化修补本机原生 XML**：</li>\n<p>  - 不开字重微调时，<b>100% 不触碰系统 XML</b>，原汁原味保留 ColorOS 17 原生配置；</p>\n<p>  - 开启字重微调（整体偏移 / 区间映射 / 自定义 9 档）或按需开启 <code>font_fallback.xml</code> 修补时，纯 POSIX <code>awk</code> 直接基于安装时备份的<b>本机原生 XML</b> 做最小化定向修改；若修补后与原生无差异则自动跳过覆写。</p>\n<li>**兼容 NoMount 与所有主流元模块**：</li>\n<p>  - 每个槽位先生成独立新 inode，再通过硬链共享 + 原子 <code>mv</code> 替换，不原地截断已映射文件（避免 VFS 共享 page cache 触发 SIGBUS），8 个目标字体在磁盘上仅占 <b>1 份</b>空间；</p>\n<p>  - 统一 <code>umask 022</code>、<code>0755/0644</code> 权限与精确 SELinux 上下文（<code>u:object_r:system_file:s0</code> / <code>u:object_r:system_font_fallback_file:s0</code>）；</p>\n<p>  - 在 NoMount 环境下自动执行 <code>nm module unload/load</code> 热刷新 VFS 规则，无 <code>(deleted)</code> 失效引用残留。</p>\n<li>**极简 Zygisk 字体预热（~7 KB）**：</li>\n<p>  - <code>arm64-v8a.so</code> 仅依赖 <code>[liblog.so]</code> 与 <code>[libc.so]</code>（无 <code>libc++_shared.so</code>），16 KB 页对齐；</p>\n<p>  - 在 <code>preAppSpecialize</code> 按 <code>preload.list</code> 精准预热实际被替换的字体路径（跳过未替换的原生等宽/Emoji/Roboto）后立即 <code>DLCLOSE</code> 卸载自身，零常驻内存与 Hook 开销，让开启卸载模块 / DenyList 的应用同样正常渲染。</p>\n<li>**可选 `Roboto-Regular.ttf` 同步替换开关**：默认关闭以保留系统 `sans-serif-condensed` 窄体与西文兜底；如需覆盖海外 App / 原生组件英文，可在 WebUI 高级配置一键开启。</li>\n<li>**Material You (M3) 双页原生 WebUI**：</li>\n<p>  - 零前端框架、纯原生 HTML/CSS/JS，自动跟随系统浅/深色模式与状态栏/手势条安全区；</p>\n<p>  - <b>配置页</b>：环境状态卡片（Zygisk / 挂载方案 / XML 模式）、4 个核心槽位 + 内置 <code>/sdcard</code> 文件浏览器、折叠式字重微调、实时应用日志；</p>\n<p>  - <b>预览页</b>：支持<b>免重启实时预览已选新字体</b>（硬链零拷贝 + 原生 <code>FontFace</code> 流式加载，并可一键切换对比「已选新字体」与「当前系统字体」、实时预览字重微调映射后的 9 档粗细）。</p>\n\n<p>---</p>\n\n<h2>兼容性</h2>\n\n<p>| 项目 | 支持情况 |</p>\n<p>| --- | --- |</p>\n<p>| <b>系统</b> | ColorOS 16 / 17（Android 16 / 17，已在 OnePlus ColorOS 17.0.2 / SDK 37 实机长期验证） |</p>\n<p>| <b>架构</b> | <code>arm64-v8a</code> |</p>\n<p>| <b>Root 管理器</b> | KernelSU / SukiSU / APatch（内置 WebUI）；Magisk 20.4+（配合 KsuWebUI Standalone / WebUI X 打开 WebUI，或手动放文件） |</p>\n<p>| <b>挂载方案 / 元模块</b> | <b>NoMount</b>、<b>Hybrid Mount (<code>meta-hybrid_mount</code>)</b>、<b>mountify</b>、<b><code>meta-overlayfs</code></b>、<b>Magic Mount</b>、Magisk 原生挂载 |</p>\n<p>| <b>Zygisk 环境</b> | KernelSU/SukiSU 内置 Zygisk、Zygisk Next、ReZygisk、NeoZygisk、Magisk 内置 Zygisk |</p>\n\n<p>---</p>\n\n<h2>快速上手</h2>\n\n<h3>1. 安装模块</h3>\n\n<li>如之前装过其他换字体模块（如 `FontMM`、`FontLoader` 等），建议先**卸载或停用并重启一次**，确保首次安装时备份到干净的原厂 XML。</li>\n<li>在系统「设置 → 显示与亮度 → 字体」中保持默认的 **OPPO Sans**（避免主题商店字体抢占优先级）。</li>\n<li>前往 [Releases](https://github.com/LikeZHY/LiteFont/releases) 下载最新的 `LiteFont_v*.zip`，在 KernelSU / Magisk / APatch 中刷入并重启。</li>\n\n<h3>2. 通过 WebUI 配置字体</h3>\n\n<li>在 Root 管理器中点击 **LiteFont → WebUI** 打开界面。</li>\n<li>点击 **「主字体 → 选择」**，在内置文件浏览器中挑选手机里的 `.ttf` / `.otf` 字体。</li>\n<li>（可选）按需设置独立英文、等宽或 Emoji 字体；留空则英文完整跟随主字体、等宽/Emoji 保持系统原生。</li>\n<li>（可选）如需调整可变字体的粗细，展开 **「高级配置 · 字重微调与 XML」** 开启微调。</li>\n<li>点击底部 **「应用并重启」** 即可全局生效。</li>\n\n<h3>3. 手动放置字体（无需 WebUI）</h3>\n\n<p>将字体放入 <code>/data/adb/modules/LiteFont/FONTS/</code>：</p>\n\n<p>| 文件名 | 槽位用途 |</p>\n<p>| --- | --- |</p>\n<p>| <code>main.ttf</code> | 主字体（必选，默认完整覆盖简/繁/英） |</p>\n<p>| <code>en.ttf</code> | 独立英文与数字（可选） |</p>\n<p>| <code>mono.ttf</code> | 等宽字体 <code>DroidSansMono.ttf</code>（可选） |</p>\n<p>| <code>emoji.ttf</code> | Emoji 表情 <code>NotoColorEmoji.ttf</code>（可选） |</p>\n\n<p>随后在模块列表点击 <b>Action</b> 按钮（或执行 <code>sh /data/adb/modules/LiteFont/apply.sh</code>）并重启手机。</p>\n\n<p>---</p>\n\n<h2>卸载与恢复</h2>\n\n<p>LiteFont 全程采用纯 Systemless 方式运行，<b>不会修改 <code>/system</code> 分区或系统字体设置</b>。在 Root 管理器中卸载模块并重启手机，即可 100% 彻底恢复原厂字体与系统配置，不留任何残留。</p>\n\n<p>---</p>\n\n<h2>本地构建</h2>\n\n<pre># 直接打包（使用预编译的 module/zygisk/arm64-v8a.so）\nnode build.mjs\n\n# 如修改了 native/src/litefont.cpp，设置 ANDROID_NDK_HOME 后重新编译并打包\nANDROID_NDK_HOME=/path/to/android-ndk-r27c node build.mjs</pre>\n\n<p>---</p>\n\n<h2>目录结构</h2>\n\n<pre>LiteFont/\n├── build.mjs                    # 零依赖打包与 SHA256 生成脚本\n├── native/src/\n│   ├── litefont.cpp             # 极简 Zygisk 字体预热器\n│   └── zygisk.hpp               # Zygisk API v4 头文件\n└── module/\n    ├── module.prop\n    ├── customize.sh             # 安装与原生 XML 备份/升级继承\n    ├── apply.sh                 # 原子安装、权限/SELinux 修复与 NoMount 热刷新\n    ├── action.sh                # 快捷应用按钮\n    ├── uninstall.sh\n    ├── tools/xml-patch.awk      # 纯 POSIX awk 本机 XML 最小化修补器\n    ├── zygisk/arm64-v8a.so      # 预编译 6.7 KB 预热库\n    └── webroot/                 # Material You (M3) 零框架双页 WebUI</pre>\n\n<p>---</p>\n\n<h2>致谢与许可</h2>\n\n<li>Zygisk API 头文件 [`zygisk.hpp`](./native/src/zygisk.hpp) 来自 [topjohnwu/zygisk-module-sample](https://github.com/topjohnwu/zygisk-module-sample)。</li>\n<li>字体预热思路参考了 [JingMatrix/FontLoader](https://github.com/JingMatrix/FontLoader) 与 ColorOS 字体体系实践。</li>\n<li>本项目基于 [MIT License](./LICENSE) 开源。</li>",
+  "homepageUrl": "https://github.com/LikeZHY/LiteFont",
+  "sourceUrl": "https://github.com/LikeZHY/LiteFont",
+  "url": "https://github.com/LikeZHY/LiteFont",
+  "latestRelease": {
+    "name": "v1.0.4",
+    "version": "v1.0.4",
+    "time": "2026-12-25T02:45:32Z",
+    "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.4/LiteFont_v1.0.4.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.0.4",
+      "tagName": "v1.0.4",
+      "publishedAt": "2026-12-25T02:45:32Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "LiteFont_v1.0.4.zip",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.4/LiteFont_v1.0.4.zip",
+          "size": 33322,
+          "downloadCount": 12
+        },
+        {
+          "name": "LiteFont_v1.0.4.zip.sha256",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.4/LiteFont_v1.0.4.zip.sha256",
+          "size": 86,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v1.0.3",
+      "tagName": "v1.0.3",
+      "publishedAt": "2026-12-25T01:29:31Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "LiteFont_v1.0.3.zip.sha256",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.3/LiteFont_v1.0.3.zip.sha256",
+          "size": 86,
+          "downloadCount": 1
+        },
+        {
+          "name": "LiteFont_v1.0.3.zip",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.3/LiteFont_v1.0.3.zip",
+          "size": 30668,
+          "downloadCount": 6
+        }
+      ]
+    },
+    {
+      "name": "v1.0.2",
+      "tagName": "v1.0.2",
+      "publishedAt": "2026-12-24T04:19:15Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "LiteFont_v1.0.2.zip",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.2/LiteFont_v1.0.2.zip",
+          "size": 29289,
+          "downloadCount": 25
+        },
+        {
+          "name": "LiteFont_v1.0.2.zip.sha256",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.2/LiteFont_v1.0.2.zip.sha256",
+          "size": 86,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.0.1",
+      "tagName": "v1.0.1",
+      "publishedAt": "2026-12-24T04:09:45Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "LiteFont_v1.0.1.zip",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.1/LiteFont_v1.0.1.zip",
+          "size": 29294,
+          "downloadCount": 5
+        },
+        {
+          "name": "LiteFont_v1.0.1.zip.sha256",
+          "downloadUrl": "https://github.com/LikeZHY/LiteFont/releases/download/v1.0.1/LiteFont_v1.0.1.zip.sha256",
+          "size": 86,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}

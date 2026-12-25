@@ -1,0 +1,57 @@
+{
+  "readme": "# Pixel 6a Sustained Performance Mod (v2.0)\n\nA **KernelSU Next / Magisk** module designed to unlock sustained performance on the **Google Pixel 6a (Tensor G1 / GS101)** without keeping your phone hot during daily use.\n\nInstead of blindly disabling thermals system-wide, **v2.0** pairs custom Android Thermal HAL configs with a lightweight **per-app kernel CPU & GPU daemon** and a native **KernelSU Next WebUI**—staying cool in everyday apps and boosting only the games or benchmarks you select.\n\n---\n\n## 🚀 Why use this?\n\nStock Pixel 6a thermal limits are overly aggressive, throttling Tensor G1 down to ~50k GIPS within minutes of sustained load. Even raising Android's `VIRTUAL-SKIN` thresholds alone still leaves the kernel TMU (`step_wise`) and charging configs clamping clocks early.\n\n**v2.0 solves all three layers safely:**\n* **Cool Daily Driver Mode:** Normal apps and screen-off idle run cooler than stock (`85°C` passive trip on `BIG`/`MID`/`G3D`, `90°C` on `LITTLE`).\n* **Per-App Safe Performance Mode:** Automatically boosts only apps you toggle ON (`94°C` on `BIG`/`MID`/`G3D`, `97°C` on `LITTLE`, `2°C` hysteresis) while keeping hardware emergency cutoffs (`108–110°C` / `115°C`) completely untouched.\n* **Mali GPU Anti-Stutter Floor:** Automatically hooks `scaling_min_freq` on the Mali GPU in boosted apps to smooth frame pacing and prevent idle clock drops.\n* **Built-In Battery Safety Cutoff:** Continuously monitors real battery temperature and forces **Cool Mode (`GUARD`)** if the battery hits your selected limit (`42°C` / `43°C` / `45°C`), holding until it cools by `3°C`.\n* **Charging & Bypass Parity:** Mirrors `thermal_info_config.json` to `thermal_info_config_charge.json` so plugged-in and battery-idle bypass sessions don't fall back to stock throttling.\n* **KernelSU Next WebUI:** Manage per-app toggles, GPU boost, battery safety limit, and live `CPU BIG` / `GPU G3D` / `BATTERY` temperatures straight from your root manager—no reboots needed.\n\n---\n\n## 📊 Performance Comparison (CPU Throttling Test)\n\n| Configuration | Sustained Performance | Behavior |\n| :--- | :--- | :--- |\n| **Stock Pixel 6a** | Drops to **~50,000 GIPS** | Heavy thermal throttling within 1–2 minutes |\n| **v1.0 (HAL JSON only)** | **~210,000 GIPS** avg (217k max) | Removes HAL wall; kernel TMU still steps down clocks at 90°C |\n| **v2.0 (HAL + Kernel TMU + GPU)** | **~220,000+ GIPS** avg (240k+ max) | Little (1.80 GHz) & Mid (2.25 GHz) hold flat; tighter Big core curve |\n\n---\n\n## ⚠️ Important Warnings\n\n* **Heat:** Your phone will get noticeably warmer during boosted apps or benchmarks. This is expected when sustaining higher CPU/GPU clocks.\n* **Safety:** Use at your own risk. Hardware emergency shutdown trips (`115°C`) are never modified, and the daemon includes an automatic battery cutoff—keep the cutoff at **42°C** or **43°C** when playing bare-handed.\n* **External Cooling:** Only use the **45°C (Cooler)** preset with an active external semiconductor/Peltier phone cooler during long gaming sessions or benchmarks.\n\n---\n\n## 📋 Compatibility\n\n* **Device:** Google Pixel 6a (`bluejay` — Tensor G1 / GS101)\n* **Root Required:** **KernelSU Next** (recommended for native WebUI & OTA updates), KernelSU, or Magisk *(Magisk users can manage settings via KsuWebUI Standalone or by editing `/data/adb/thermal_remover/apps.list` and `config.conf`)*.\n\n---\n\n## 📥 Installation\n\n1. Download the latest `thermal.remover.v2.zip` from the [Releases](https://github.com/Mimo135/thermal-remover/releases) page.\n2. Open **KernelSU Next** (or Magisk) and go to the **Modules** tab.\n3. Tap **Install**, select `thermal.remover.v2.zip`, and **Reboot**.\n4. Wait ~20 seconds after unlocking, reopen **Modules**, and tap **Open** on the module card to launch the **Thermal Control WebUI** and select your apps.\n\n---\n\n## ✅ Verification\n\nRun this in a root terminal (Termux / ADB) to verify the daemon, active mode, Mali GPU link, and both mounted vendor thermal configs:\n\n```sh\nsu -c 'cat /data/adb/thermal_remover/status.txt && echo \"---\" && ls -l /vendor/etc/thermal_info_config*.json'\n```\n\nYou should see:\n* `MODE=COOL` on the home screen (switching automatically to `MODE=PERF` while a toggled app is open)\n* A linked `GPU_NODE` (e.g. `/sys/devices/platform/1c500000.mali/scaling_min_freq`)\n* Both `thermal_info_config.json` and `thermal_info_config_charge.json` mounted with matching sizes\n\n---\n\n## 🛠️ Credits\n\n* **Built by:** [@Mimo135](https://github.com/Mimo135)\n* **Based on:** Custom Tensor G1 (`thermal_info_config.json` + `thermal_info_config_charge.json`) tuning, dynamic TMU/Mali sysfs control, and KernelSU WebUI.\n",
+  "readmeHTML": "<h1>Pixel 6a Sustained Performance Mod (v2.0)</h1>\n\n<p>A <b>KernelSU Next / Magisk</b> module designed to unlock sustained performance on the <b>Google Pixel 6a (Tensor G1 / GS101)</b> without keeping your phone hot during daily use.</p>\n\n<p>Instead of blindly disabling thermals system-wide, <b>v2.0</b> pairs custom Android Thermal HAL configs with a lightweight <b>per-app kernel CPU & GPU daemon</b> and a native <b>KernelSU Next WebUI</b>—staying cool in everyday apps and boosting only the games or benchmarks you select.</p>\n\n<p>---</p>\n\n<h2>🚀 Why use this?</h2>\n\n<p>Stock Pixel 6a thermal limits are overly aggressive, throttling Tensor G1 down to ~50k GIPS within minutes of sustained load. Even raising Android's <code>VIRTUAL-SKIN</code> thresholds alone still leaves the kernel TMU (<code>step_wise</code>) and charging configs clamping clocks early.</p>\n\n<p><b>v2.0 solves all three layers safely:</b></p>\n<li>**Cool Daily Driver Mode:** Normal apps and screen-off idle run cooler than stock (`85°C` passive trip on `BIG`/`MID`/`G3D`, `90°C` on `LITTLE`).</li>\n<li>**Per-App Safe Performance Mode:** Automatically boosts only apps you toggle ON (`94°C` on `BIG`/`MID`/`G3D`, `97°C` on `LITTLE`, `2°C` hysteresis) while keeping hardware emergency cutoffs (`108–110°C` / `115°C`) completely untouched.</li>\n<li>**Mali GPU Anti-Stutter Floor:** Automatically hooks `scaling_min_freq` on the Mali GPU in boosted apps to smooth frame pacing and prevent idle clock drops.</li>\n<li>**Built-In Battery Safety Cutoff:** Continuously monitors real battery temperature and forces **Cool Mode (`GUARD`)** if the battery hits your selected limit (`42°C` / `43°C` / `45°C`), holding until it cools by `3°C`.</li>\n<li>**Charging & Bypass Parity:** Mirrors `thermal_info_config.json` to `thermal_info_config_charge.json` so plugged-in and battery-idle bypass sessions don't fall back to stock throttling.</li>\n<li>**KernelSU Next WebUI:** Manage per-app toggles, GPU boost, battery safety limit, and live `CPU BIG` / `GPU G3D` / `BATTERY` temperatures straight from your root manager—no reboots needed.</li>\n\n<p>---</p>\n\n<h2>📊 Performance Comparison (CPU Throttling Test)</h2>\n\n<p>| Configuration | Sustained Performance | Behavior |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <b>Stock Pixel 6a</b> | Drops to <b>~50,000 GIPS</b> | Heavy thermal throttling within 1–2 minutes |</p>\n<p>| <b>v1.0 (HAL JSON only)</b> | <b>~210,000 GIPS</b> avg (217k max) | Removes HAL wall; kernel TMU still steps down clocks at 90°C |</p>\n<p>| <b>v2.0 (HAL + Kernel TMU + GPU)</b> | <b>~220,000+ GIPS</b> avg (240k+ max) | Little (1.80 GHz) & Mid (2.25 GHz) hold flat; tighter Big core curve |</p>\n\n<p>---</p>\n\n<h2>⚠️ Important Warnings</h2>\n\n<li>**Heat:** Your phone will get noticeably warmer during boosted apps or benchmarks. This is expected when sustaining higher CPU/GPU clocks.</li>\n<li>**Safety:** Use at your own risk. Hardware emergency shutdown trips (`115°C`) are never modified, and the daemon includes an automatic battery cutoff—keep the cutoff at **42°C** or **43°C** when playing bare-handed.</li>\n<li>**External Cooling:** Only use the **45°C (Cooler)** preset with an active external semiconductor/Peltier phone cooler during long gaming sessions or benchmarks.</li>\n\n<p>---</p>\n\n<h2>📋 Compatibility</h2>\n\n<li>**Device:** Google Pixel 6a (`bluejay` — Tensor G1 / GS101)</li>\n<li>**Root Required:** **KernelSU Next** (recommended for native WebUI & OTA updates), KernelSU, or Magisk *(Magisk users can manage settings via KsuWebUI Standalone or by editing `/data/adb/thermal_remover/apps.list` and `config.conf`)*.</li>\n\n<p>---</p>\n\n<h2>📥 Installation</h2>\n\n<li>Download the latest `thermal.remover.v2.zip` from the [Releases](https://github.com/Mimo135/thermal-remover/releases) page.</li>\n<li>Open **KernelSU Next** (or Magisk) and go to the **Modules** tab.</li>\n<li>Tap **Install**, select `thermal.remover.v2.zip`, and **Reboot**.</li>\n<li>Wait ~20 seconds after unlocking, reopen **Modules**, and tap **Open** on the module card to launch the **Thermal Control WebUI** and select your apps.</li>\n\n<p>---</p>\n\n<h2>✅ Verification</h2>\n\n<p>Run this in a root terminal (Termux / ADB) to verify the daemon, active mode, Mali GPU link, and both mounted vendor thermal configs:</p>\n\n<pre>su -c 'cat /data/adb/thermal_remover/status.txt &amp;&amp; echo \"---\" &amp;&amp; ls -l /vendor/etc/thermal_info_config*.json'</pre>\n\n<p>You should see:</p>\n<li>`MODE=COOL` on the home screen (switching automatically to `MODE=PERF` while a toggled app is open)</li>\n<li>A linked `GPU_NODE` (e.g. `/sys/devices/platform/1c500000.mali/scaling_min_freq`)</li>\n<li>Both `thermal_info_config.json` and `thermal_info_config_charge.json` mounted with matching sizes</li>\n\n<p>---</p>\n\n<h2>🛠️ Credits</h2>\n\n<li>**Built by:** [@Mimo135](https://github.com/Mimo135)</li>\n<li>**Based on:** Custom Tensor G1 (`thermal_info_config.json` + `thermal_info_config_charge.json`) tuning, dynamic TMU/Mali sysfs control, and KernelSU WebUI.</li>",
+  "homepageUrl": "https://github.com/Mimo135/thermal-remover",
+  "sourceUrl": "https://github.com/Mimo135/thermal-remover",
+  "url": "https://github.com/Mimo135/thermal-remover",
+  "latestRelease": {
+    "name": "2.1",
+    "version": "2.1",
+    "time": "2026-12-25T00:27:49Z",
+    "downloadUrl": "https://github.com/Mimo135/thermal-remover/releases/download/2.1/thermal_remover_v2.zip"
+  },
+  "releases": [
+    {
+      "name": "2.1",
+      "tagName": "2.1",
+      "publishedAt": "2026-12-25T00:27:49Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "thermal_remover_v2.zip",
+          "downloadUrl": "https://github.com/Mimo135/thermal-remover/releases/download/2.1/thermal_remover_v2.zip",
+          "size": 274160,
+          "downloadCount": 0
+        }
+      ]
+    },
+    {
+      "name": "2.0",
+      "tagName": "2.0",
+      "publishedAt": "2026-12-24T00:42:04Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "thermal_remover_v2.zip",
+          "downloadUrl": "https://github.com/Mimo135/thermal-remover/releases/download/2.0/thermal_remover_v2.zip",
+          "size": 274160,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "1.0",
+      "tagName": "1.0",
+      "publishedAt": "2026-06-27T16:29:06Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "thermal.remover.zip",
+          "downloadUrl": "https://github.com/Mimo135/thermal-remover/releases/download/1.0/thermal.remover.zip",
+          "size": 266698,
+          "downloadCount": 9
+        }
+      ]
+    }
+  ]
+}

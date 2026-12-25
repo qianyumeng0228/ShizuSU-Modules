@@ -1,97 +1,39 @@
 {
-  "readme": "# Boot Animation Studio - Companion Module\n\nThis Magisk/KernelSU module acts as a seamless bridge between your Android device and the Web Studio, allowing you to inject, manage, and test custom boot animations directly.\n\n## Features\n\n- Automatically injects boot animations created from the website.\n- It automatically detects the boot animation path of your phone.\n- Allows you to pull the original boot animation and edit it.\n- It automatically pulls the native screen resolution of your phone.\n- Creates a history of up to 5 applied animations, allowing you to reapply them whenever you want. \n- You can remove the custom animation at any time with a single click on the website.\n- And much more!\n  \n\n## Requirements\n1. **Root Access**\n\n2. **Your system must support standard `.zip` boot animations.**\n   > **Note:** Stock Samsung devices use a proprietary `.qmg` format and are **NOT** supported by this module.\n\n## Installation & Usage\n1. Download the latest `BootCreator-vX.X.zip` from the **[Releases](../../releases)** tab.\n2. Flash the module.\n3. Reboot your device.\n4. Open the [Boot Animation Studio Website](https://lumii55.github.io/boot_animation_studio/) on your phone or PC\n6. Click **\"Connect to Phone\"**, allow the prompt on your device's screen, and start creating!\n\n## Uninstallation\nTo remove the module and restore your original boot animation, simply delete the module from Magisk/KernelSU and reboot.\n",
-  "readmeHTML": "<h1>Boot Animation Studio - Companion Module</h1>\n\n<p>This Magisk/KernelSU module acts as a seamless bridge between your Android device and the Web Studio, allowing you to inject, manage, and test custom boot animations directly.</p>\n\n<h2>Features</h2>\n\n<li>Automatically injects boot animations created from the website.</li>\n<li>It automatically detects the boot animation path of your phone.</li>\n<li>Allows you to pull the original boot animation and edit it.</li>\n<li>It automatically pulls the native screen resolution of your phone.</li>\n<li>Creates a history of up to 5 applied animations, allowing you to reapply them whenever you want.</li>\n<li>You can remove the custom animation at any time with a single click on the website.</li>\n<li>And much more!</li>\n\n\n<h2>Requirements</h2>\n<li>**Root Access**</li>\n\n<li>**Your system must support standard `.zip` boot animations.**</li>\n<p>   > <b>Note:</b> Stock Samsung devices use a proprietary <code>.qmg</code> format and are <b>NOT</b> supported by this module.</p>\n\n<h2>Installation & Usage</h2>\n<li>Download the latest `BootCreator-vX.X.zip` from the **[Releases](../../releases)** tab.</li>\n<li>Flash the module.</li>\n<li>Reboot your device.</li>\n<li>Open the [Boot Animation Studio Website](https://lumii55.github.io/boot_animation_studio/) on your phone or PC</li>\n<li>Click **\"Connect to Phone\"**, allow the prompt on your device's screen, and start creating!</li>\n\n<h2>Uninstallation</h2>\n<p>To remove the module and restore your original boot animation, simply delete the module from Magisk/KernelSU and reboot.</p>",
+  "readme": "# Boot Animation Studio\n\nCreate, edit, test, and manage custom Android boot animations directly on your phone — 100% offline.\n\nStarting with v2.0, Boot Animation Studio is a full Android app with the companion Magisk/KernelSU/APatch module built right inside it. You can use the Studio even without root to export boot animations, or enable root to install and manage them directly on your device.\n\n## Features\n\n- Create boot animations offline from videos, GIFs, images, or existing `bootanimation.zip` files.\n- Combine multiple clips, trim Intro / Loop / Outro markers, or switch to Advanced Parts with custom repeat counts, pauses, and background colors.\n- Add text and image overlay layers with custom fonts, colors, keyframes, and easing curves.\n- Add custom boot sound (`audio.wav`) with fade-in, fade-out, fade curves, and volume gain.\n- Adjust framing/crop, simulate how your boot animation will play, and optimize file size automatically.\n- Automatically detects your phone's boot animation path and native screen resolution.\n- Pull your original or current boot animation straight from your phone to edit it.\n- Preview animations live on your screen without rebooting (Test Lab).\n- Keep a history of applied animations, organize playlists, schedule your next boot, or rotate animations automatically on every reboot.\n- Restore your stock boot animation at any time with a single tap.\n- Supports Material You dynamic colors, Light / Dark / System themes, and 8 languages.\n- And much more!\n\n## Requirements\n\n1. **Android 9 (Pie) or higher**\n\n2. **Root Access (Optional)**\n   - Root (Magisk, KernelSU, or APatch) is only needed to apply, preview, pull, or rotate boot animations directly on your device.\n   - Without root, you can still use the full Studio and export `bootanimation.zip`, standalone flashable modules, or `.mp4` videos.\n\n3. **Your system must support standard `.zip` boot animations.**\n   > **Note:** Stock Samsung devices use a proprietary `.qmg` format and are **NOT** supported unless you are running a Custom ROM or GSI.\n\n## Installation & Usage\n\n1. Download the latest `BootAnimationStudio-vX.X.X.apk` from the **[Releases](../../releases)** tab.\n2. Install and open the app on your phone.\n3. On the welcome screen, choose whether you want to use Root or continue without Root (you can change this anytime later).\n4. If you have Root, tap to install the built-in companion module and reboot your device once.\n5. Start creating in the **Studio** tab, or pull your phone's current animation to edit it!\n\n## Upgrading from v1.5\n\nIf you used the older v1.5 Companion Module with the [Boot Animation Studio Website](https://lumii55.github.io/boot_animation_studio/), v2.0 replaces the background web server with this native app and a lightweight root module that uses zero RAM in the background.\n\n- Your existing history, playlists, backups, and saved paths are kept when upgrading.\n- The older v1.5 source code is still available on the `legacy-v1.5` branch.\n\n## Uninstallation\n\nTo restore your original boot animation and remove the module, simply tap **Restore Stock** inside the app (or delete the module from Magisk/KernelSU/APatch and reboot), then uninstall the app normally.\n\n## Building from Source\n\n```bash\n./gradlew packageModule\n./gradlew testDebugUnitTest\n./gradlew :app:assembleDebug\n```\n",
+  "readmeHTML": "<h1>Boot Animation Studio</h1>\n\n<p>Create, edit, test, and manage custom Android boot animations directly on your phone — 100% offline.</p>\n\n<p>Starting with v2.0, Boot Animation Studio is a full Android app with the companion Magisk/KernelSU/APatch module built right inside it. You can use the Studio even without root to export boot animations, or enable root to install and manage them directly on your device.</p>\n\n<h2>Features</h2>\n\n<li>Create boot animations offline from videos, GIFs, images, or existing `bootanimation.zip` files.</li>\n<li>Combine multiple clips, trim Intro / Loop / Outro markers, or switch to Advanced Parts with custom repeat counts, pauses, and background colors.</li>\n<li>Add text and image overlay layers with custom fonts, colors, keyframes, and easing curves.</li>\n<li>Add custom boot sound (`audio.wav`) with fade-in, fade-out, fade curves, and volume gain.</li>\n<li>Adjust framing/crop, simulate how your boot animation will play, and optimize file size automatically.</li>\n<li>Automatically detects your phone's boot animation path and native screen resolution.</li>\n<li>Pull your original or current boot animation straight from your phone to edit it.</li>\n<li>Preview animations live on your screen without rebooting (Test Lab).</li>\n<li>Keep a history of applied animations, organize playlists, schedule your next boot, or rotate animations automatically on every reboot.</li>\n<li>Restore your stock boot animation at any time with a single tap.</li>\n<li>Supports Material You dynamic colors, Light / Dark / System themes, and 8 languages.</li>\n<li>And much more!</li>\n\n<h2>Requirements</h2>\n\n<li>**Android 9 (Pie) or higher**</li>\n\n<li>**Root Access (Optional)**</li>\n<p>   - Root (Magisk, KernelSU, or APatch) is only needed to apply, preview, pull, or rotate boot animations directly on your device.</p>\n<p>   - Without root, you can still use the full Studio and export <code>bootanimation.zip</code>, standalone flashable modules, or <code>.mp4</code> videos.</p>\n\n<li>**Your system must support standard `.zip` boot animations.**</li>\n<p>   > <b>Note:</b> Stock Samsung devices use a proprietary <code>.qmg</code> format and are <b>NOT</b> supported unless you are running a Custom ROM or GSI.</p>\n\n<h2>Installation & Usage</h2>\n\n<li>Download the latest `BootAnimationStudio-vX.X.X.apk` from the **[Releases](../../releases)** tab.</li>\n<li>Install and open the app on your phone.</li>\n<li>On the welcome screen, choose whether you want to use Root or continue without Root (you can change this anytime later).</li>\n<li>If you have Root, tap to install the built-in companion module and reboot your device once.</li>\n<li>Start creating in the **Studio** tab, or pull your phone's current animation to edit it!</li>\n\n<h2>Upgrading from v1.5</h2>\n\n<p>If you used the older v1.5 Companion Module with the <a href=\"https://lumii55.github.io/boot_animation_studio/\">Boot Animation Studio Website</a>, v2.0 replaces the background web server with this native app and a lightweight root module that uses zero RAM in the background.</p>\n\n<li>Your existing history, playlists, backups, and saved paths are kept when upgrading.</li>\n<li>The older v1.5 source code is still available on the `legacy-v1.5` branch.</li>\n\n<h2>Uninstallation</h2>\n\n<p>To restore your original boot animation and remove the module, simply tap <b>Restore Stock</b> inside the app (or delete the module from Magisk/KernelSU/APatch and reboot), then uninstall the app normally.</p>\n\n<h2>Building from Source</h2>\n\n<pre>./gradlew packageModule\n./gradlew testDebugUnitTest\n./gradlew :app:assembleDebug</pre>",
   "homepageUrl": "https://lumii55.github.io/boot_animation_studio/",
   "sourceUrl": "https://github.com/lumii55/boot_studio_module",
   "url": "https://github.com/lumii55/boot_studio_module",
   "latestRelease": {
-    "name": "V1.5",
-    "version": "V1.5",
-    "time": "2026-11-11T18:11:33Z",
-    "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/V1.5/BootStudioModule-v1.5.zip"
+    "name": "v2.0.0",
+    "version": "v2.0.0",
+    "time": "2026-12-25T04:36:28Z",
+    "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/v2.0.0/bas_module.zip"
   },
   "releases": [
     {
-      "name": "V1.5",
-      "tagName": "V1.5",
-      "publishedAt": "2026-11-11T18:11:33Z",
+      "name": "v2.0.0",
+      "tagName": "v2.0.0",
+      "publishedAt": "2026-12-25T04:36:28Z",
       "descriptionHTML": "",
       "releaseAssets": [
         {
-          "name": "BootStudioModule-v1.5.zip",
-          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/V1.5/BootStudioModule-v1.5.zip",
-          "size": 3531808,
-          "downloadCount": 131
-        }
-      ]
-    },
-    {
-      "name": "v1.4",
-      "tagName": "v1.4",
-      "publishedAt": "2026-09-29T03:17:00Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
+          "name": "release_update.json",
+          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/v2.0.0/release_update.json",
+          "size": 681,
+          "downloadCount": 1
+        },
         {
-          "name": "BootStudioModule-v1.4.zip",
-          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/v1.4/BootStudioModule-v1.4.zip",
-          "size": 3273434,
-          "downloadCount": 90
-        }
-      ]
-    },
-    {
-      "name": "V1.3",
-      "tagName": "V1.3",
-      "publishedAt": "2026-09-11T10:02:25Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
+          "name": "bas_module.zip",
+          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/v2.0.0/bas_module.zip",
+          "size": 12854,
+          "downloadCount": 0
+        },
         {
-          "name": "BootStudioModule-v1.3.zip",
-          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/V1.3/BootStudioModule-v1.3.zip",
-          "size": 10684861,
-          "downloadCount": 14
-        }
-      ]
-    },
-    {
-      "name": "V1.2",
-      "tagName": "V1.2",
-      "publishedAt": "2026-09-11T03:12:55Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
-        {
-          "name": "BootStudioModule-v1.2.zip",
-          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/V1.2/BootStudioModule-v1.2.zip",
-          "size": 10655479,
-          "downloadCount": 2
-        }
-      ]
-    },
-    {
-      "name": "v1.1",
-      "tagName": "v1.1",
-      "publishedAt": "2026-09-08T08:59:34Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
-        {
-          "name": "BootStudioModule-v1.1.zip",
-          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/v1.1/BootStudioModule-v1.1.zip",
-          "size": 9961232,
-          "downloadCount": 5
-        }
-      ]
-    },
-    {
-      "name": "v1.0",
-      "tagName": "v1.0",
-      "publishedAt": "2026-09-07T07:48:20Z",
-      "descriptionHTML": "",
-      "releaseAssets": [
-        {
-          "name": "BootStudioModule-v1.0.zip",
-          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/v1.0/BootStudioModule-v1.0.zip",
-          "size": 9961043,
-          "downloadCount": 2
+          "name": "BootAnimationStudio-v2.0.0.apk",
+          "downloadUrl": "https://github.com/lumii55/boot_studio_module/releases/download/v2.0.0/BootAnimationStudio-v2.0.0.apk",
+          "size": 4692167,
+          "downloadCount": 3
         }
       ]
     }

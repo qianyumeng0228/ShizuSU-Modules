@@ -1,0 +1,173 @@
+{
+  "readme": "# YAAP OP12 SUSFS\n\nKernelSU Next module that keeps apps from seeing root mounts: patched APKs mounted by\nMorphe or ReVanced modules, module overlays and anything else that comes from\n`/data/adb`. It is made to keep working after a system update.\n\n**Only for the OnePlus 12 (`waffle`) running [YAAP](https://github.com/yaap).** It does\nnot install on anything else: the kernel modules here fit YAAP's kernels and no others.\n\n## How it hides\n\n[SUSFS](https://gitlab.com/simonpunk/susfs4ksu) leaves root mounts out of the lists apps\ncan read (`/proc/self/mountinfo`, `mounts` and `mountstats`). YAAP's kernel does not have\nSUSFS, and the one KernelSU Next brings does not load on it, so this repository builds it\nas a kernel module for each YAAP kernel. The phone downloads the file it needs from the\n[`kernels`](https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/tag/kernels) release.\n\nThe mounts stay in place and only disappear from those lists, so apps that need them keep\nworking. KernelSU's own \"Umount modules\" settings are left as they are.\n\nRoot still sees everything, and patched apps stay patched.\n\n## Install\n\n1. Install the ZIP and reboot.\n2. Tap **Action** to see the status, including what a process without root can read.\n\n## System updates\n\nA kernel module only fits the exact kernel it was built for. A workflow checks YAAP's\nkernel every six hours and publishes a module for each new one.\n\n1. Install the update and patch KernelSU Next into the other slot as usual, for instance\n   with [KSUPatcher](https://github.com/RealJohnGalt/ksupatcher).\n2. Optional: tap **Action** before the reboot. It reads which kernel the update brings\n   and downloads its module. The phone also does this by itself within ten minutes.\n3. Reboot. If the module was not ready, it downloads once there is a network and loads\n   without another reboot.\n\nUntil then apps can see the mounts, so step 2 is worth it. If a big kernel\nchange breaks the build, SUSFS stays off until it is fixed here.\n\n## Safety\n\n- A module is loaded only if its checksum matches and it was built for the running\n  kernel release. The kernel then checks a fingerprint of its own structures.\n- It loads after the boot has finished. After two crashes in a row it stays off\n  until you tap Action.\n- It is still code running in the kernel: a bug can crash the phone.\n\nIt hides mounts, not every trace of root. It cannot promise that an app will not detect\nroot or ban an account.\n\n[How it works](docs/how-it-works.md) covers the details and how to build it.\n\n## License\n\nGPL-3.0-or-later, except `kernel/trim.py` and the kernel modules, which derive from\n[KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next)'s `kernel/susfs` and are\nGPL-2.0-only. SUSFS is by [simonpunk](https://gitlab.com/simonpunk/susfs4ksu).\n",
+  "readmeHTML": "<h1>YAAP OP12 SUSFS</h1>\n\n<p>KernelSU Next module that keeps apps from seeing root mounts: patched APKs mounted by</p>\n<p>Morphe or ReVanced modules, module overlays and anything else that comes from</p>\n<p><code>/data/adb</code>. It is made to keep working after a system update.</p>\n\n<p><b>Only for the OnePlus 12 (<code>waffle</code>) running <a href=\"https://github.com/yaap\">YAAP</a>.</b> It does</p>\n<p>not install on anything else: the kernel modules here fit YAAP's kernels and no others.</p>\n\n<h2>How it hides</h2>\n\n<p><a href=\"https://gitlab.com/simonpunk/susfs4ksu\">SUSFS</a> leaves root mounts out of the lists apps</p>\n<p>can read (<code>/proc/self/mountinfo</code>, <code>mounts</code> and <code>mountstats</code>). YAAP's kernel does not have</p>\n<p>SUSFS, and the one KernelSU Next brings does not load on it, so this repository builds it</p>\n<p>as a kernel module for each YAAP kernel. The phone downloads the file it needs from the</p>\n<p><a href=\"https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/tag/kernels\"><code>kernels</code></a> release.</p>\n\n<p>The mounts stay in place and only disappear from those lists, so apps that need them keep</p>\n<p>working. KernelSU's own \"Umount modules\" settings are left as they are.</p>\n\n<p>Root still sees everything, and patched apps stay patched.</p>\n\n<h2>Install</h2>\n\n<li>Install the ZIP and reboot.</li>\n<li>Tap **Action** to see the status, including what a process without root can read.</li>\n\n<h2>System updates</h2>\n\n<p>A kernel module only fits the exact kernel it was built for. A workflow checks YAAP's</p>\n<p>kernel every six hours and publishes a module for each new one.</p>\n\n<li>Install the update and patch KernelSU Next into the other slot as usual, for instance</li>\n<p>   with <a href=\"https://github.com/RealJohnGalt/ksupatcher\">KSUPatcher</a>.</p>\n<li>Optional: tap **Action** before the reboot. It reads which kernel the update brings</li>\n<p>   and downloads its module. The phone also does this by itself within ten minutes.</p>\n<li>Reboot. If the module was not ready, it downloads once there is a network and loads</li>\n<p>   without another reboot.</p>\n\n<p>Until then apps can see the mounts, so step 2 is worth it. If a big kernel</p>\n<p>change breaks the build, SUSFS stays off until it is fixed here.</p>\n\n<h2>Safety</h2>\n\n<li>A module is loaded only if its checksum matches and it was built for the running</li>\n<p>  kernel release. The kernel then checks a fingerprint of its own structures.</p>\n<li>It loads after the boot has finished. After two crashes in a row it stays off</li>\n<p>  until you tap Action.</p>\n<li>It is still code running in the kernel: a bug can crash the phone.</li>\n\n<p>It hides mounts, not every trace of root. It cannot promise that an app will not detect</p>\n<p>root or ban an account.</p>\n\n<p><a href=\"docs/how-it-works.md\">How it works</a> covers the details and how to build it.</p>\n\n<h2>License</h2>\n\n<p>GPL-3.0-or-later, except <code>kernel/trim.py</code> and the kernel modules, which derive from</p>\n<p><a href=\"https://github.com/KernelSU-Next/KernelSU-Next\">KernelSU Next</a>'s <code>kernel/susfs</code> and are</p>\n<p>GPL-2.0-only. SUSFS is by <a href=\"https://gitlab.com/simonpunk/susfs4ksu\">simonpunk</a>.</p>",
+  "homepageUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS",
+  "sourceUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS",
+  "url": "https://github.com/juanmacasado/YAAP-OP12-SUSFS",
+  "latestRelease": {
+    "name": "v0.3.3",
+    "version": "v0.3.3",
+    "time": "2026-12-24T20:02:30Z",
+    "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/v0.3.3/YAAP-OP12-SUSFS-v0.3.3.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.3.3",
+      "tagName": "v0.3.3",
+      "publishedAt": "2026-12-24T20:02:30Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "YAAP-OP12-SUSFS-v0.3.3.zip",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/v0.3.3/YAAP-OP12-SUSFS-v0.3.3.zip",
+          "size": 18170,
+          "downloadCount": 2
+        },
+        {
+          "name": "YAAP-OP12-SUSFS-v0.3.3.zip.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/v0.3.3/YAAP-OP12-SUSFS-v0.3.3.zip.sha256",
+          "size": 93,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.3.2",
+      "tagName": "v0.3.2",
+      "publishedAt": "2026-12-24T06:38:08Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "YAAP-OP12-SUSFS-v0.3.2.zip.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/v0.3.2/YAAP-OP12-SUSFS-v0.3.2.zip.sha256",
+          "size": 93,
+          "downloadCount": 2
+        },
+        {
+          "name": "YAAP-OP12-SUSFS-v0.3.2.zip",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/v0.3.2/YAAP-OP12-SUSFS-v0.3.2.zip",
+          "size": 18814,
+          "downloadCount": 4
+        }
+      ]
+    },
+    {
+      "name": "v0.3.0",
+      "tagName": "v0.3.0",
+      "publishedAt": "2026-12-24T06:27:11Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "YAAP-OP12-SUSFS-v0.3.0.zip",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/v0.3.0/YAAP-OP12-SUSFS-v0.3.0.zip",
+          "size": 18450,
+          "downloadCount": 2
+        },
+        {
+          "name": "YAAP-OP12-SUSFS-v0.3.0.zip.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/v0.3.0/YAAP-OP12-SUSFS-v0.3.0.zip.sha256",
+          "size": 93,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "kernels",
+      "tagName": "kernels",
+      "publishedAt": "2026-12-24T06:12:26Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "waffle-01f387a4.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-01f387a4.ko",
+          "size": 538288,
+          "downloadCount": 3
+        },
+        {
+          "name": "waffle-01f387a4.ko.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-01f387a4.ko.sha256",
+          "size": 85,
+          "downloadCount": 3
+        },
+        {
+          "name": "waffle-1b9cccc6.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-1b9cccc6.ko",
+          "size": 538280,
+          "downloadCount": 3
+        },
+        {
+          "name": "waffle-1b9cccc6.ko.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-1b9cccc6.ko.sha256",
+          "size": 85,
+          "downloadCount": 2
+        },
+        {
+          "name": "waffle-347fe1bc.ko.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-347fe1bc.ko.sha256",
+          "size": 85,
+          "downloadCount": 7
+        },
+        {
+          "name": "waffle-347fe1bc.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-347fe1bc.ko",
+          "size": 538272,
+          "downloadCount": 7
+        },
+        {
+          "name": "waffle-efa6e623.ko.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-efa6e623.ko.sha256",
+          "size": 85,
+          "downloadCount": 2
+        },
+        {
+          "name": "waffle-efa6e623.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-efa6e623.ko",
+          "size": 538288,
+          "downloadCount": 2
+        },
+        {
+          "name": "waffle-01f387a4-r2.ko.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-01f387a4-r2.ko.sha256",
+          "size": 88,
+          "downloadCount": 1
+        },
+        {
+          "name": "waffle-01f387a4-r2.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-01f387a4-r2.ko",
+          "size": 537848,
+          "downloadCount": 1
+        },
+        {
+          "name": "waffle-1b9cccc6-r2.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-1b9cccc6-r2.ko",
+          "size": 537872,
+          "downloadCount": 1
+        },
+        {
+          "name": "waffle-1b9cccc6-r2.ko.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-1b9cccc6-r2.ko.sha256",
+          "size": 88,
+          "downloadCount": 1
+        },
+        {
+          "name": "waffle-347fe1bc-r2.ko.sha256",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-347fe1bc-r2.ko.sha256",
+          "size": 88,
+          "downloadCount": 3
+        },
+        {
+          "name": "waffle-347fe1bc-r2.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-347fe1bc-r2.ko",
+          "size": 537872,
+          "downloadCount": 3
+        },
+        {
+          "name": "waffle-efa6e623-r2.ko",
+          "downloadUrl": "https://github.com/juanmacasado/YAAP-OP12-SUSFS/releases/download/kernels/waffle-efa6e623-r2.ko",
+          "size": 537848,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}
