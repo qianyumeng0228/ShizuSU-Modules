@@ -1,0 +1,29 @@
+{
+  "readme": "# 柚子工具 (`pomelo_tools`)\n\n[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)\n\n面向小米 / HyperOS 高通机型的轻量 KernelSU 工具箱模块，带原生 WebUI 与 `pomelo` Root CLI，实测平台为 REDMI K100 Pro Max。\n\n## 主要功能\n\n### 性能与温控中心\n- **温控与频率控制**：温控曲线覆写、多档内置预设、CPU 硬件温度墙（Dynamic Tj，`95–105°C`）、CPU/GPU 频率上限控制、过热保护与「仅插电生效」联动。\n- **Apex 散热器辅助模式**：配合半导体制冷背夹使用，提供稳帧托底与狂暴满血两档，内置息屏休眠、电池温控保护与随温度墙联动的核温软刹防撞墙（默认墙 `95°C` 时 `91.5°C` 触发，联动 FEAS 上限同步）。\n- **系统性能微调**：MGLRU、ZRAM 压缩算法切换、VM 参数、UClamp、WALT Touch Boost、GPU/DDR/LLCC 总线与 UFS `kyber` 调度，附带按需 ART 编译入口。\n- **分应用自动调度**：识别前台应用并自动切换对应温控预设、总线与 FEAS 策略，息屏可回落省电。\n- **Joyose 无损调优**：直接修改本地 `SmartP.db` 策略并支持高版本号锁定，尽量减少破坏游戏工具箱联动。\n- **去温控降亮度**：通过 Zygisk 免重启替换内存中的温控亮度曲线。\n- **屏幕浮窗监控**：显示帧率、Low 帧、功耗、温度、频率及可选连带温区（GPU / DDR / 供电 / 电池 / 充电 IC / 屏幕 / 射频）的触摸穿透浮窗（默认关闭）。\n- **生效目录与一键还原官方**：集中查看当前生效的非官方性能/温控项（区分运行中与拔电待机），支持一键恢复为官方状态。\n\n### 实用工具\n- **无线网络 ADB**：支持自定义端口、开机自启、VPN 绕行，以及仅在信任 Wi-Fi/网段下自动开启（事件监听零轮询）。\n- **USB 调试与 USB 安装**：首页直达开关，直接读写 `adb_enabled`，并同步改写 `persist.security.adbinstall` 与安全中心配置（仅重启远程缓存进程生效）。\n- **OTA 更新解压加速**：通过 `inotifyd` 监听系统更新日志变化，更新期间临时解放全核与 I/O，日常零轮询后台待命。\n\n## 资源占用（实机参考）\n\n- 模块总占用约 `1.2 MB`；\n- 常驻 C++ 守护（`pomelo_thermal`）与事件监听进程（`ip monitor` / `inotifyd`）合计约 `7 MB` 内存，待机 CPU 占用接近 `0%`（浮窗开启时按需拉起绘制进程）。\n\n## 安装与使用\n\n1. 将仓库中的 `module/` 目录打包为 ZIP 刷入 KernelSU（刷入时确保保留 LF 行尾与可执行权限，或直接运行部署脚本）。\n2. 在 KernelSU 模块页点击打开 WebUI 进行可视化配置，或在 Root 终端下执行 `pomelo status` / `pomelo agent-help` 查看 CLI 命令。\n\n## 从源码构建与推送\n\n依赖：Android NDK、Android SDK（Platform + Build-Tools `d8`）、JDK 11+、ADB。\n\n```powershell\n# 自动查找 SDK / NDK，并推送到默认已连接的 ADB 设备\npwsh -File .\\build_and_deploy.ps1\n\n# 指定设备序列号或无线 ADB 地址\npwsh -File .\\build_and_deploy.ps1 -Device 192.168.x.x:5555\n```\n\n## 目录说明\n\n- `src/pomelo_thermal.cpp`：核心 C++ 守护、系统调优、Joyose 改库与遥测实现\n- `src/com/pomelo/overlay/PomeloOverlay.java`：性能监控浮窗源码\n- `module/pomelo.sh`：模块总控脚本与 CLI 入口\n- `module/webroot/index.html`：KernelSU WebUI 单页前端\n- `module/zygisk/arm64-v8a.so`：去温控降亮度所需的 Zygisk 组件\n\n## 注意事项\n\n温控曲线放宽、锁频与高亮度解锁会直接增加设备功耗与发热，请根据散热条件按需开启；如需回退，可直接在 WebUI「性能与温控中心 -> 生效目录」点击「一键还原官方」。\n\n## 许可协议\n\n本项目采用 [MIT + No Capture License (MITNC-1.1)](LICENSE)（Source-Available，非 OSI 开源）。\n",
+  "readmeHTML": "<h1>柚子工具 (`pomelo_tools`)</h1>\n\n<p><a href=\"https://img.shields.io/badge/License-MITNC--1.1-red.svg\">![License: MITNC-1.1</a>](LICENSE)</p>\n\n<p>面向小米 / HyperOS 高通机型的轻量 KernelSU 工具箱模块，带原生 WebUI 与 <code>pomelo</code> Root CLI，实测平台为 REDMI K100 Pro Max。</p>\n\n<h2>主要功能</h2>\n\n<h3>性能与温控中心</h3>\n<li>**温控与频率控制**：温控曲线覆写、多档内置预设、CPU 硬件温度墙（Dynamic Tj，`95–105°C`）、CPU/GPU 频率上限控制、过热保护与「仅插电生效」联动。</li>\n<li>**Apex 散热器辅助模式**：配合半导体制冷背夹使用，提供稳帧托底与狂暴满血两档，内置息屏休眠、电池温控保护与随温度墙联动的核温软刹防撞墙（默认墙 `95°C` 时 `91.5°C` 触发，联动 FEAS 上限同步）。</li>\n<li>**系统性能微调**：MGLRU、ZRAM 压缩算法切换、VM 参数、UClamp、WALT Touch Boost、GPU/DDR/LLCC 总线与 UFS `kyber` 调度，附带按需 ART 编译入口。</li>\n<li>**分应用自动调度**：识别前台应用并自动切换对应温控预设、总线与 FEAS 策略，息屏可回落省电。</li>\n<li>**Joyose 无损调优**：直接修改本地 `SmartP.db` 策略并支持高版本号锁定，尽量减少破坏游戏工具箱联动。</li>\n<li>**去温控降亮度**：通过 Zygisk 免重启替换内存中的温控亮度曲线。</li>\n<li>**屏幕浮窗监控**：显示帧率、Low 帧、功耗、温度、频率及可选连带温区（GPU / DDR / 供电 / 电池 / 充电 IC / 屏幕 / 射频）的触摸穿透浮窗（默认关闭）。</li>\n<li>**生效目录与一键还原官方**：集中查看当前生效的非官方性能/温控项（区分运行中与拔电待机），支持一键恢复为官方状态。</li>\n\n<h3>实用工具</h3>\n<li>**无线网络 ADB**：支持自定义端口、开机自启、VPN 绕行，以及仅在信任 Wi-Fi/网段下自动开启（事件监听零轮询）。</li>\n<li>**USB 调试与 USB 安装**：首页直达开关，直接读写 `adb_enabled`，并同步改写 `persist.security.adbinstall` 与安全中心配置（仅重启远程缓存进程生效）。</li>\n<li>**OTA 更新解压加速**：通过 `inotifyd` 监听系统更新日志变化，更新期间临时解放全核与 I/O，日常零轮询后台待命。</li>\n\n<h2>资源占用（实机参考）</h2>\n\n<li>模块总占用约 `1.2 MB`；</li>\n<li>常驻 C++ 守护（`pomelo_thermal`）与事件监听进程（`ip monitor` / `inotifyd`）合计约 `7 MB` 内存，待机 CPU 占用接近 `0%`（浮窗开启时按需拉起绘制进程）。</li>\n\n<h2>安装与使用</h2>\n\n<li>将仓库中的 `module/` 目录打包为 ZIP 刷入 KernelSU（刷入时确保保留 LF 行尾与可执行权限，或直接运行部署脚本）。</li>\n<li>在 KernelSU 模块页点击打开 WebUI 进行可视化配置，或在 Root 终端下执行 `pomelo status` / `pomelo agent-help` 查看 CLI 命令。</li>\n\n<h2>从源码构建与推送</h2>\n\n<p>依赖：Android NDK、Android SDK（Platform + Build-Tools <code>d8</code>）、JDK 11+、ADB。</p>\n\n<pre># 自动查找 SDK / NDK，并推送到默认已连接的 ADB 设备\npwsh -File .\\build_and_deploy.ps1\n\n# 指定设备序列号或无线 ADB 地址\npwsh -File .\\build_and_deploy.ps1 -Device 192.168.x.x:5555</pre>\n\n<h2>目录说明</h2>\n\n<li>`src/pomelo_thermal.cpp`：核心 C++ 守护、系统调优、Joyose 改库与遥测实现</li>\n<li>`src/com/pomelo/overlay/PomeloOverlay.java`：性能监控浮窗源码</li>\n<li>`module/pomelo.sh`：模块总控脚本与 CLI 入口</li>\n<li>`module/webroot/index.html`：KernelSU WebUI 单页前端</li>\n<li>`module/zygisk/arm64-v8a.so`：去温控降亮度所需的 Zygisk 组件</li>\n\n<h2>注意事项</h2>\n\n<p>温控曲线放宽、锁频与高亮度解锁会直接增加设备功耗与发热，请根据散热条件按需开启；如需回退，可直接在 WebUI「性能与温控中心 -> 生效目录」点击「一键还原官方」。</p>\n\n<h2>许可协议</h2>\n\n<p>本项目采用 <a href=\"LICENSE\">MIT + No Capture License (MITNC-1.1)</a>（Source-Available，非 OSI 开源）。</p>",
+  "homepageUrl": "https://github.com/Rainpomelo/pomelo-tools",
+  "sourceUrl": "https://github.com/Rainpomelo/pomelo-tools",
+  "url": "https://github.com/Rainpomelo/pomelo-tools",
+  "latestRelease": {
+    "name": "v1.3.2",
+    "version": "v1.3.2",
+    "time": "2026-12-05T08:16:48Z",
+    "downloadUrl": "https://github.com/Rainpomelo/pomelo-tools/releases/download/v1.3.2/pomelo-tools-v1.3.2.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.3.2",
+      "tagName": "v1.3.2",
+      "publishedAt": "2026-12-05T08:16:48Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "pomelo-tools-v1.3.2.zip",
+          "downloadUrl": "https://github.com/Rainpomelo/pomelo-tools/releases/download/v1.3.2/pomelo-tools-v1.3.2.zip",
+          "size": 318657,
+          "downloadCount": 4
+        }
+      ]
+    }
+  ]
+}

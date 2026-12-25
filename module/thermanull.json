@@ -1,0 +1,49 @@
+{
+  "readme": "# Thermanull: thermal control for the CMF Phone 2 Pro\n\n[![CI](https://github.com/yadavnikhil03/Thermanull/actions/workflows/ci.yml/badge.svg)](https://github.com/yadavnikhil03/Thermanull/actions/workflows/ci.yml)\n[![Release](https://img.shields.io/github/v/release/yadavnikhil03/Thermanull)](https://github.com/yadavnikhil03/Thermanull/releases/latest)\n[![License](https://img.shields.io/github/license/yadavnikhil03/Thermanull)](LICENSE)\n\nRoot module that relaxes early thermal throttling on the **Nothing CMF Phone 2 Pro** (`Galaga`, Dimensity 7300 Pro\n`mt6878`, Android 15 and 16 / SDK 35 and 36 only), within fixed limits.\n\nFactory policies start cutting CPU clocks at 37–45 °C shell temperature. Thermanull moves that to about 50 °C and\nraises the SoC and board targets, while keeping the factory 63 °C shell shutdown and charging thresholds.\n\n> [!WARNING]\n> Your phone will run hotter than factory, and heat ages the battery faster. Avoid Max while charging. You use this\n> at your own risk; see [Limits and safety](docs/SAFETY.md) for exact values.\n\n## Screenshots\n\n<p>\n  <img src=\"docs/screenshots/main-dark.png\" width=\"24%\" alt=\"Main screen, dark theme\">\n  <img src=\"docs/screenshots/main-light.png\" width=\"24%\" alt=\"Main screen, light theme\">\n  <img src=\"docs/screenshots/more.png\" width=\"24%\" alt=\"Core offload and scheduler options\">\n  <img src=\"docs/screenshots/logs.png\" width=\"24%\" alt=\"Log viewer\">\n</p>\n\n<sub>v1.1.0 WebUI rendered in a desktop browser with sample readings.</sub>\n\n## Profiles\n\n| Profile | SoC / board target | Use |\n|---|---|---|\n| Cooler | 88 / 57 °C | Daily use |\n| **Balanced** (default) | 95 / 60 °C | Recommended |\n| Max | 100 / 64 °C | Short gaming sessions |\n| Stock | 85 / 53 °C | The phone's own policies, untouched |\n\nCustom targets are limited to 85–102 °C (SoC) and 53–65 °C (board).\n\n## Install\n\n1. Download the ZIP from [Releases](../../releases/latest).\n2. Flash it in KernelSU, KernelSU Next, APatch or Magisk 20.4+, then reboot.\n3. Open the WebUI from the module card. On Magisk, use KsuWebUI or WebUI X.\n\nNo metamodule is needed. Installation stops on any other device or Android version.\n\n## Updates\n\nNew versions come straight from this repository. Your root manager checks\n[`update.json`](update.json) and shows an **Update** button on the module card. Your settings are kept.\n\n## If something goes wrong\n\n- **Too hot:** select **Stock**. It applies immediately.\n- **Boot loop:** the module disables itself after two unfinished boots. You can also use your root manager's safe mode.\n- **Remove it:** uninstall in the root manager and reboot.\n\nFrom a root shell:\n\n```bash\nsu -c 'sh /data/adb/modules/thermanull/bin/thermanull_ctl.sh preset stock'\n```\n\n## FAQ\n\n**My CMF Phone 2 Pro overheats. Will this cool it down?** No. It trades heat for speed. For less heat, remove the\ncase, lower game graphics and avoid playing while charging.\n\n**When does the phone throttle from the factory?** Its default policy starts lowering CPU clocks at about 39–41 °C\nshell temperature. See [Limits and safety](docs/SAFETY.md) for how that compares.\n\n**How do I root the phone first?** Follow the\n[CMF Phone 2 Pro guide](https://github.com/yadavnikhil03/CMF-Phone-2-Pro-Guide).\n\n**Does it work on the CMF Phone 1 or other phones?** No, installation stops on any other device.\n\n## Development\n\nSee [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, tests and release steps.\n\n## License\n\n[GPL-3.0](LICENSE), Copyright (C) 2026 [yadavnikhil03](https://github.com/yadavnikhil03)\n",
+  "readmeHTML": "<h1>Thermanull: thermal control for the CMF Phone 2 Pro</h1>\n\n<p><a href=\"https://github.com/yadavnikhil03/Thermanull/actions/workflows/ci.yml/badge.svg\">![CI</a>](https://github.com/yadavnikhil03/Thermanull/actions/workflows/ci.yml)</p>\n<p><a href=\"https://img.shields.io/github/v/release/yadavnikhil03/Thermanull\">![Release</a>](https://github.com/yadavnikhil03/Thermanull/releases/latest)</p>\n<p><a href=\"https://img.shields.io/github/license/yadavnikhil03/Thermanull\">![License</a>](LICENSE)</p>\n\n<p>Root module that relaxes early thermal throttling on the <b>Nothing CMF Phone 2 Pro</b> (<code>Galaga</code>, Dimensity 7300 Pro</p>\n<p><code>mt6878</code>, Android 15 and 16 / SDK 35 and 36 only), within fixed limits.</p>\n\n<p>Factory policies start cutting CPU clocks at 37–45 °C shell temperature. Thermanull moves that to about 50 °C and</p>\n<p>raises the SoC and board targets, while keeping the factory 63 °C shell shutdown and charging thresholds.</p>\n\n<p>> [!WARNING]</p>\n<p>> Your phone will run hotter than factory, and heat ages the battery faster. Avoid Max while charging. You use this</p>\n<p>> at your own risk; see <a href=\"docs/SAFETY.md\">Limits and safety</a> for exact values.</p>\n\n<h2>Screenshots</h2>\n\n<p><p></p>\n<p>  <img src=\"docs/screenshots/main-dark.png\" width=\"24%\" alt=\"Main screen, dark theme\"></p>\n<p>  <img src=\"docs/screenshots/main-light.png\" width=\"24%\" alt=\"Main screen, light theme\"></p>\n<p>  <img src=\"docs/screenshots/more.png\" width=\"24%\" alt=\"Core offload and scheduler options\"></p>\n<p>  <img src=\"docs/screenshots/logs.png\" width=\"24%\" alt=\"Log viewer\"></p>\n<p></p></p>\n\n<p><sub>v1.1.0 WebUI rendered in a desktop browser with sample readings.</sub></p>\n\n<h2>Profiles</h2>\n\n<p>| Profile | SoC / board target | Use |</p>\n<p>|---|---|---|</p>\n<p>| Cooler | 88 / 57 °C | Daily use |</p>\n<p>| <b>Balanced</b> (default) | 95 / 60 °C | Recommended |</p>\n<p>| Max | 100 / 64 °C | Short gaming sessions |</p>\n<p>| Stock | 85 / 53 °C | The phone's own policies, untouched |</p>\n\n<p>Custom targets are limited to 85–102 °C (SoC) and 53–65 °C (board).</p>\n\n<h2>Install</h2>\n\n<li>Download the ZIP from [Releases](../../releases/latest).</li>\n<li>Flash it in KernelSU, KernelSU Next, APatch or Magisk 20.4+, then reboot.</li>\n<li>Open the WebUI from the module card. On Magisk, use KsuWebUI or WebUI X.</li>\n\n<p>No metamodule is needed. Installation stops on any other device or Android version.</p>\n\n<h2>Updates</h2>\n\n<p>New versions come straight from this repository. Your root manager checks</p>\n<p><a href=\"update.json\"><code>update.json</code></a> and shows an <b>Update</b> button on the module card. Your settings are kept.</p>\n\n<h2>If something goes wrong</h2>\n\n<li>**Too hot:** select **Stock**. It applies immediately.</li>\n<li>**Boot loop:** the module disables itself after two unfinished boots. You can also use your root manager's safe mode.</li>\n<li>**Remove it:** uninstall in the root manager and reboot.</li>\n\n<p>From a root shell:</p>\n\n<pre>su -c 'sh /data/adb/modules/thermanull/bin/thermanull_ctl.sh preset stock'</pre>\n\n<h2>FAQ</h2>\n\n<p><b>My CMF Phone 2 Pro overheats. Will this cool it down?</b> No. It trades heat for speed. For less heat, remove the</p>\n<p>case, lower game graphics and avoid playing while charging.</p>\n\n<p><b>When does the phone throttle from the factory?</b> Its default policy starts lowering CPU clocks at about 39–41 °C</p>\n<p>shell temperature. See <a href=\"docs/SAFETY.md\">Limits and safety</a> for how that compares.</p>\n\n<p><b>How do I root the phone first?</b> Follow the</p>\n<p><a href=\"https://github.com/yadavnikhil03/CMF-Phone-2-Pro-Guide\">CMF Phone 2 Pro guide</a>.</p>\n\n<p><b>Does it work on the CMF Phone 1 or other phones?</b> No, installation stops on any other device.</p>\n\n<h2>Development</h2>\n\n<p>See <a href=\"CONTRIBUTING.md\">CONTRIBUTING.md</a> for the layout, tests and release steps.</p>\n\n<h2>License</h2>\n\n<p><a href=\"LICENSE\">GPL-3.0</a>, Copyright (C) 2026 <a href=\"https://github.com/yadavnikhil03\">yadavnikhil03</a></p>",
+  "homepageUrl": "https://yadavnikhil03.github.io/Thermanull/",
+  "sourceUrl": "https://github.com/yadavnikhil03/Thermanull",
+  "url": "https://github.com/yadavnikhil03/Thermanull",
+  "latestRelease": {
+    "name": "v1.1.0",
+    "version": "v1.1.0",
+    "time": "2026-12-24T15:29:14Z",
+    "downloadUrl": "https://github.com/yadavnikhil03/Thermanull/releases/download/v1.1.0/thermanull-v1.1.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.1.0",
+      "tagName": "v1.1.0",
+      "publishedAt": "2026-12-24T15:29:14Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "thermanull-v1.1.0.zip",
+          "downloadUrl": "https://github.com/yadavnikhil03/Thermanull/releases/download/v1.1.0/thermanull-v1.1.0.zip",
+          "size": 38482,
+          "downloadCount": 4
+        },
+        {
+          "name": "thermanull-v1.1.0.zip.sha256",
+          "downloadUrl": "https://github.com/yadavnikhil03/Thermanull/releases/download/v1.1.0/thermanull-v1.1.0.zip.sha256",
+          "size": 88,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v1.0.0",
+      "tagName": "v1.0.0",
+      "publishedAt": "2026-12-12T23:09:22Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "thermanull-v1.0.0.zip",
+          "downloadUrl": "https://github.com/yadavnikhil03/Thermanull/releases/download/v1.0.0/thermanull-v1.0.0.zip",
+          "size": 69677,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}

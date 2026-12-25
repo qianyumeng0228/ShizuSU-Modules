@@ -1,0 +1,63 @@
+{
+  "readme": "# SwapBoost Pro\n\n[![CI](https://github.com/yadavnikhil03/SwapBoost-Pro/actions/workflows/ci.yml/badge.svg)](https://github.com/yadavnikhil03/SwapBoost-Pro/actions/workflows/ci.yml)\n[![Release](https://img.shields.io/github/v/release/yadavnikhil03/SwapBoost-Pro)](https://github.com/yadavnikhil03/SwapBoost-Pro/releases/latest)\n\nRoot module that gives Android more room for open apps: it resizes zRAM (compressed swap inside RAM), tunes how\neagerly Android uses it, and can add a swapfile on storage. Everything is controlled from a WebUI and applies\nwithout a reboot.\n\nIt contains only shell scripts, so it does not depend on a CPU type, a brand or a ROM.\n\n<p>\n  <img src=\"docs/screenshots/main-dark.png\" width=\"32%\" alt=\"Main screen, dark theme\">\n  <img src=\"docs/screenshots/main-light.png\" width=\"32%\" alt=\"Main screen, light theme\">\n  <img src=\"docs/screenshots/apply.png\" width=\"32%\" alt=\"A changed profile, ready to apply\">\n</p>\n\n<sub>Rendered in a desktop browser with sample readings.</sub>\n\n## Requirements\n\n- Android 8.0 to 17, stock or custom ROM\n- Magisk 20.4 or newer, KernelSU or APatch\n- A kernel with zRAM. Without it, only swappiness and the swapfile work.\n\n## Install\n\n1. Download the ZIP from [Releases](../../releases/latest).\n2. Install it in your root manager and reboot.\n3. Open the WebUI from the module card. On Magisk, install\n   [KSU WebUI Standalone](https://github.com/5ec1cff/KsuWebUIStandalone/releases) and press **Action** on the module.\n\n## Profiles\n\n| Profile | zRAM | Compression | Swappiness | For |\n|---|---|---|---|---|\n| Light | 33% of RAM | ROM's choice | 60 | Fast phones with plenty of RAM |\n| **Balanced** | 50% of RAM | ROM's choice | 100 | Everyday use |\n| Multitask | 75% of RAM | zstd | 160 | Keeping many apps open |\n| Stock | ROM default | ROM default | ROM default | Turning SwapBoost off without uninstalling |\n\nBalanced and Multitask never go below the zRAM size your ROM already uses. Kernels older than 5.8 stop at\nswappiness 100.\n\n## Good to know\n\n- **zRAM is not free RAM.** It trades some CPU time for space. On a phone with 12 GB or more you may notice nothing.\n- **The swapfile is off by default.** It is much slower than zRAM and adds wear to your storage.\n- **Phones that move zRAM to storage** (several Samsung, Xiaomi and OnePlus models) keep their own zRAM setup unless\n  you turn on *Replace the ROM's zRAM*.\n- **Full memory:** zRAM can only be resized when its contents fit back in RAM. If they do not, the change waits for\n  the next reboot.\n\n## If something goes wrong\n\n- Select **Stock**, or disable the module and reboot.\n- After two restarts right after applying settings, SwapBoost pauses itself and says so in the WebUI.\n- The WebUI shows a log. Please attach it to bug reports.\n- Uninstalling removes the swapfile and all settings on the next reboot.\n\nFrom a root shell:\n\n```sh\nsu -c 'sh /data/adb/modules/swapboost/bin/swapboost.sh preset stock'\nsu -c 'sh /data/adb/modules/swapboost/bin/swapboost.sh set ZRAM_PCT=60 COMP=lz4 SWAPPINESS=120'\n```\n\n## Development\n\n| Path | What it is |\n|---|---|\n| `bin/swapboost.sh` | Everything the module does |\n| `webroot/` | WebUI, no build step |\n| `tests/` | Runs the script against a fake phone: `python3 -m unittest discover -s tests` (Linux, needs BusyBox) |\n| `tools/preview.mjs` | WebUI with a simulated phone: `node tools/preview.mjs` |\n| `tools/build.py` | Builds the ZIP into `dist/` |\n\nTo release, raise `version` and `versionCode` in `module.prop`, add a section to `CHANGELOG.md`, push to `main` and\nrun the **Release** workflow. It publishes the ZIP first and updates `update.json` last.\n",
+  "readmeHTML": "<h1>SwapBoost Pro</h1>\n\n<p><a href=\"https://github.com/yadavnikhil03/SwapBoost-Pro/actions/workflows/ci.yml/badge.svg\">![CI</a>](https://github.com/yadavnikhil03/SwapBoost-Pro/actions/workflows/ci.yml)</p>\n<p><a href=\"https://img.shields.io/github/v/release/yadavnikhil03/SwapBoost-Pro\">![Release</a>](https://github.com/yadavnikhil03/SwapBoost-Pro/releases/latest)</p>\n\n<p>Root module that gives Android more room for open apps: it resizes zRAM (compressed swap inside RAM), tunes how</p>\n<p>eagerly Android uses it, and can add a swapfile on storage. Everything is controlled from a WebUI and applies</p>\n<p>without a reboot.</p>\n\n<p>It contains only shell scripts, so it does not depend on a CPU type, a brand or a ROM.</p>\n\n<p><p></p>\n<p>  <img src=\"docs/screenshots/main-dark.png\" width=\"32%\" alt=\"Main screen, dark theme\"></p>\n<p>  <img src=\"docs/screenshots/main-light.png\" width=\"32%\" alt=\"Main screen, light theme\"></p>\n<p>  <img src=\"docs/screenshots/apply.png\" width=\"32%\" alt=\"A changed profile, ready to apply\"></p>\n<p></p></p>\n\n<p><sub>Rendered in a desktop browser with sample readings.</sub></p>\n\n<h2>Requirements</h2>\n\n<li>Android 8.0 to 17, stock or custom ROM</li>\n<li>Magisk 20.4 or newer, KernelSU or APatch</li>\n<li>A kernel with zRAM. Without it, only swappiness and the swapfile work.</li>\n\n<h2>Install</h2>\n\n<li>Download the ZIP from [Releases](../../releases/latest).</li>\n<li>Install it in your root manager and reboot.</li>\n<li>Open the WebUI from the module card. On Magisk, install</li>\n<p>   <a href=\"https://github.com/5ec1cff/KsuWebUIStandalone/releases\">KSU WebUI Standalone</a> and press <b>Action</b> on the module.</p>\n\n<h2>Profiles</h2>\n\n<p>| Profile | zRAM | Compression | Swappiness | For |</p>\n<p>|---|---|---|---|---|</p>\n<p>| Light | 33% of RAM | ROM's choice | 60 | Fast phones with plenty of RAM |</p>\n<p>| <b>Balanced</b> | 50% of RAM | ROM's choice | 100 | Everyday use |</p>\n<p>| Multitask | 75% of RAM | zstd | 160 | Keeping many apps open |</p>\n<p>| Stock | ROM default | ROM default | ROM default | Turning SwapBoost off without uninstalling |</p>\n\n<p>Balanced and Multitask never go below the zRAM size your ROM already uses. Kernels older than 5.8 stop at</p>\n<p>swappiness 100.</p>\n\n<h2>Good to know</h2>\n\n<li>**zRAM is not free RAM.** It trades some CPU time for space. On a phone with 12 GB or more you may notice nothing.</li>\n<li>**The swapfile is off by default.** It is much slower than zRAM and adds wear to your storage.</li>\n<li>**Phones that move zRAM to storage** (several Samsung, Xiaomi and OnePlus models) keep their own zRAM setup unless</li>\n<p>  you turn on *Replace the ROM's zRAM*.</p>\n<li>**Full memory:** zRAM can only be resized when its contents fit back in RAM. If they do not, the change waits for</li>\n<p>  the next reboot.</p>\n\n<h2>If something goes wrong</h2>\n\n<li>Select **Stock**, or disable the module and reboot.</li>\n<li>After two restarts right after applying settings, SwapBoost pauses itself and says so in the WebUI.</li>\n<li>The WebUI shows a log. Please attach it to bug reports.</li>\n<li>Uninstalling removes the swapfile and all settings on the next reboot.</li>\n\n<p>From a root shell:</p>\n\n<pre>su -c 'sh /data/adb/modules/swapboost/bin/swapboost.sh preset stock'\nsu -c 'sh /data/adb/modules/swapboost/bin/swapboost.sh set ZRAM_PCT=60 COMP=lz4 SWAPPINESS=120'</pre>\n\n<h2>Development</h2>\n\n<p>| Path | What it is |</p>\n<p>|---|---|</p>\n<p>| <code>bin/swapboost.sh</code> | Everything the module does |</p>\n<p>| <code>webroot/</code> | WebUI, no build step |</p>\n<p>| <code>tests/</code> | Runs the script against a fake phone: <code>python3 -m unittest discover -s tests</code> (Linux, needs BusyBox) |</p>\n<p>| <code>tools/preview.mjs</code> | WebUI with a simulated phone: <code>node tools/preview.mjs</code> |</p>\n<p>| <code>tools/build.py</code> | Builds the ZIP into <code>dist/</code> |</p>\n\n<p>To release, raise <code>version</code> and <code>versionCode</code> in <code>module.prop</code>, add a section to <code>CHANGELOG.md</code>, push to <code>main</code> and</p>\n<p>run the <b>Release</b> workflow. It publishes the ZIP first and updates <code>update.json</code> last.</p>",
+  "homepageUrl": "https://github.com/yadavnikhil03/SwapBoost-Pro",
+  "sourceUrl": "https://github.com/yadavnikhil03/SwapBoost-Pro",
+  "url": "https://github.com/yadavnikhil03/SwapBoost-Pro",
+  "latestRelease": {
+    "name": "v2.0.0",
+    "version": "v2.0.0",
+    "time": "2026-12-24T20:44:15Z",
+    "downloadUrl": "https://github.com/yadavnikhil03/SwapBoost-Pro/releases/download/v2.0.0/SwapBoost-Pro-v2.0.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v2.0.0",
+      "tagName": "v2.0.0",
+      "publishedAt": "2026-12-24T20:44:15Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "SwapBoost-Pro-v2.0.0.zip",
+          "downloadUrl": "https://github.com/yadavnikhil03/SwapBoost-Pro/releases/download/v2.0.0/SwapBoost-Pro-v2.0.0.zip",
+          "size": 22653,
+          "downloadCount": 44
+        },
+        {
+          "name": "SwapBoost-Pro-v2.0.0.zip.sha256",
+          "downloadUrl": "https://github.com/yadavnikhil03/SwapBoost-Pro/releases/download/v2.0.0/SwapBoost-Pro-v2.0.0.zip.sha256",
+          "size": 91,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.1",
+      "tagName": "v1.1",
+      "publishedAt": "2026-06-16T11:29:24Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "SwapBoost-Pro-1.1.zip",
+          "downloadUrl": "https://github.com/yadavnikhil03/SwapBoost-Pro/releases/download/v1.1/SwapBoost-Pro-1.1.zip",
+          "size": 3264,
+          "downloadCount": 2634
+        }
+      ]
+    },
+    {
+      "name": "v1.0",
+      "tagName": "v1.0",
+      "publishedAt": "2025-05-25T22:23:34Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "SwapBoost-v1.0-Pro.zip",
+          "downloadUrl": "https://github.com/yadavnikhil03/SwapBoost-Pro/releases/download/v1.0/SwapBoost-v1.0-Pro.zip",
+          "size": 3440,
+          "downloadCount": 1789
+        }
+      ]
+    }
+  ]
+}
