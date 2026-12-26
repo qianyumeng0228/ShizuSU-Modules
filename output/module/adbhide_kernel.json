@@ -1,0 +1,225 @@
+{
+  "readme": "更推荐安装 [AltDusB](https://github.com/LSPosed/AltDusB) 以在不打开开发者模式的情况下进行各类调试操作\n\n# AdbHide-Kernel\n\n[简体中文](README.md) | [English](README.en.md)\n\n> 如果模块不工作，请附上你的 root 管理器日志反馈。\n\n分为管理器（LSPosed 模块）、内核模块、Zygisk 模块共三个模块。\n\n1. **管理器（LSPosed）层**：把应用读到的开发者模式、USB 调试、无线调试的设置值改写成未启用，全局生效（支持选择启用/关闭）。管理器未安装或开机注入失败时，内核模块和 Zygisk 模块随之失效。\n2. **内核层**：对名单内的应用隐藏 adbd 的 socket、监听端口、`/proc/net` 记录与属性。\n3. **Zygisk 层**：在目标进程内替换属性内存映射，覆盖绕过 Java 层直接读属性文件的应用。\n\n## 完整安装\n\n1. 执行 `uname -r`，按下表选择内核模块，在 Root 管理器里安装。\n2. 安装 `AdbHide-native-v*.zip`。\n3. 安装 `AdbHide-*.apk`，在 Root 管理器里授予 root，在 LSPosed 里启用 AdbHide，作用域勾选「系统框架」（推荐作用域已包含它，默认勾选）。\n4. 重启。\n5. 打开 AdbHide，点「管理应用」，勾选要隐藏的应用，保存即生效。\n\n> 1、2、3 步顺序没有要求。\n> 如果你害怕变砖而只安装管理器来实现仅伪造系统设置，这是不推荐的行为，因为有别的模块在纯 LSPosed 层面上做了更多的功能，例如 DuckUSB、「我不是开发者」。但是经我测试，他们无法通过 Duck 检测。\n\n| 内核版本（`uname -r`） | 要安装的内核模块名称                      |\n| ---------------------- | ----------------------------------------- |\n| `5.10.x-android12-*`   | `AdbHide-kmod-v1.3.16-android12-5.10.zip` |\n| `5.10.x-android13-*`   | `AdbHide-kmod-v1.3.16-android13-5.10.zip` |\n| `5.15.x-android13-*`   | `AdbHide-kmod-v1.3.16-android13-5.15.zip` |\n| `5.15.x-android14-*`   | `AdbHide-kmod-v1.3.16-android14-5.15.zip` |\n| `6.1.x-android14-*`    | `AdbHide-kmod-v1.3.16-android14-6.1.zip`  |\n| `6.6.x-android15-*`    | `AdbHide-kmod-v1.3.16-android15-6.6.zip`  |\n| `6.12.x-android16-*`   | `AdbHide-kmod-v1.3.16-android16-6.12.zip` |\n\n按照内核版本选择刷入的模块，而不是按照安卓版本选择。首次打开应用写入默认黑名单（Duck Detector、AdbHide Detector）。\n\n## 风险\n\n存在内核崩溃或内核不匹配导致变砖的风险。安装前请确保你有救砖能力并备份原厂 `boot.img`。\n\n可参考的救砖顺序：\n\n1. 开机时按住音量下键，（如果你的 Root 实现是 KernelSU 就会）进入安全模式，全部模块自动禁用。\n\n2. 能进系统时禁用模块后重启：\n\n   ```bash\n   su -c 'touch /data/adb/modules/adbhide_kmod/disable'\n   su -c 'touch /data/adb/modules/adbhide_native/disable'\n   ```\n\n3. Recovery 或 Fastboot：删除模块目录或刷回原厂 `boot` 镜像。\n\n4. 如果都不行那就 9008 或者售后。\n\n## 使用\n\n- 系统设置伪造：总开关和开发者选项、USB 调试、无线调试四项即时生效。\n- 增删应用：「管理应用」面板里勾选或取消，保存后立即生效。面板默认不列出系统应用，顶部可切换。\n\n> 应用可能需要重启以适配隐藏更改。\n\n- 确认生效：顶部三条（可能出现的）横幅分别提示 root、内核模块、Zygisk 模块的状态；「系统设置」卡片显示 LSPosed 层是否生效。底部也有一些提示。\n- 卸载：删除管理器（LSPosed 模块），卸载两个模块，重启。\n\n## 检测工具\n\n`AdbHide Detector`（`com.blazkness.adbhidedetector`）用于验证无线调试隐藏是否生效。实测 1.4.0 及更早的版本无法通过检测，1.4.15 可以通过。\n\n## 已知限制\n\n- 一些无线调试功能受到影响：Shizuku 无法使用无线调试启动（不过都 ROOT 了，Shizuku 还用什么无线调试），无法使用扫码配对，AS 等 IDE 无法通过无线调试自动发现设备。手动执行 `adb pair` 和 `adb connect` 不受影响。\n- 系统中会留下 ADB 曾被启用的记录（不是 ADB 正在运行的标志）。\n- 只在 Redmi K90（Android 16，内核 `6.6.77-android15-8-g4a507830d890-ab13636293-4k`，KernelSU 3.3.x）上实测过且正常工作。\n\n## 命令行检查\n\n```bash\nsu -c 'cat /proc/adbhide_kmod'                    # 模块状态、计数、目标 UID\nsu -c 'cat /proc/adbhide_uids'                     # 内核当前的名单\nsu <目标UID> -c 'getprop persist.sys.usb.config'   # -> mtp\nsu -c 'iptables -S ADBHIDE_PORTS'                  # 每个 UID 的 adbd 端口规则\nsu -c 'cat /sys/module/adbhide_kmod/parameters/adb_port'  # 当前跟随的端口\n```\n\n## 构建\n\n三个模块各自独立构建。\n\n**内核模块**：需要目标 KMI 的内核源码，或使用 DDK 镜像：\n\n```bash\nmake -C kmod strip KERNEL_SRC=/opt/ddk/kdir/android15-6.6\n```\n\n产物为 `kmod/adbhide_kmod.ko`。CI 使用 `ghcr.io/ylarod/ddk-min:android<版本>-<KMI>` 覆盖 7 个 KMI，见 `.github/workflows/build.yml`。\n\n完整的 7 个 KMI + native 封装/打包步骤见 [BUILDING.md](BUILDING.md)。\n\n**Zygisk 模块**：NDK r27c 或更新，打包需要 python3：\n\n```bash\nexport ANDROID_NDK_HOME=/path/to/android-ndk\ntools/build-native.sh\n```\n\n**管理器 APK**：JDK 17 或更新：\n\n```bash\n./gradlew :app:assembleRelease\n```\n\n产物在 `app/build/outputs/apk/release/`。签名配置从 `~/.android/adbhide-release.properties` 读取；未配置时产出未签名包。自行编译请使用自己的签名密钥。\n\n## License\n\nMIT\n",
+  "readmeHTML": "<p>更推荐安装 <a href=\"https://github.com/LSPosed/AltDusB\">AltDusB</a> 以在不打开开发者模式的情况下进行各类调试操作</p>\n\n<h1>AdbHide-Kernel</h1>\n\n<p><a href=\"README.md\">简体中文</a> | <a href=\"README.en.md\">English</a></p>\n\n<p>> 如果模块不工作，请附上你的 root 管理器日志反馈。</p>\n\n<p>分为管理器（LSPosed 模块）、内核模块、Zygisk 模块共三个模块。</p>\n\n<li>**管理器（LSPosed）层**：把应用读到的开发者模式、USB 调试、无线调试的设置值改写成未启用，全局生效（支持选择启用/关闭）。管理器未安装或开机注入失败时，内核模块和 Zygisk 模块随之失效。</li>\n<li>**内核层**：对名单内的应用隐藏 adbd 的 socket、监听端口、`/proc/net` 记录与属性。</li>\n<li>**Zygisk 层**：在目标进程内替换属性内存映射，覆盖绕过 Java 层直接读属性文件的应用。</li>\n\n<h2>完整安装</h2>\n\n<li>执行 `uname -r`，按下表选择内核模块，在 Root 管理器里安装。</li>\n<li>安装 `AdbHide-native-v*.zip`。</li>\n<li>安装 `AdbHide-*.apk`，在 Root 管理器里授予 root，在 LSPosed 里启用 AdbHide，作用域勾选「系统框架」（推荐作用域已包含它，默认勾选）。</li>\n<li>重启。</li>\n<li>打开 AdbHide，点「管理应用」，勾选要隐藏的应用，保存即生效。</li>\n\n<p>> 1、2、3 步顺序没有要求。</p>\n<p>> 如果你害怕变砖而只安装管理器来实现仅伪造系统设置，这是不推荐的行为，因为有别的模块在纯 LSPosed 层面上做了更多的功能，例如 DuckUSB、「我不是开发者」。但是经我测试，他们无法通过 Duck 检测。</p>\n\n<p>| 内核版本（<code>uname -r</code>） | 要安装的内核模块名称                      |</p>\n<p>| ---------------------- | ----------------------------------------- |</p>\n<p>| <code>5.10.x-android12-*</code>   | <code>AdbHide-kmod-v1.3.16-android12-5.10.zip</code> |</p>\n<p>| <code>5.10.x-android13-*</code>   | <code>AdbHide-kmod-v1.3.16-android13-5.10.zip</code> |</p>\n<p>| <code>5.15.x-android13-*</code>   | <code>AdbHide-kmod-v1.3.16-android13-5.15.zip</code> |</p>\n<p>| <code>5.15.x-android14-*</code>   | <code>AdbHide-kmod-v1.3.16-android14-5.15.zip</code> |</p>\n<p>| <code>6.1.x-android14-*</code>    | <code>AdbHide-kmod-v1.3.16-android14-6.1.zip</code>  |</p>\n<p>| <code>6.6.x-android15-*</code>    | <code>AdbHide-kmod-v1.3.16-android15-6.6.zip</code>  |</p>\n<p>| <code>6.12.x-android16-*</code>   | <code>AdbHide-kmod-v1.3.16-android16-6.12.zip</code> |</p>\n\n<p>按照内核版本选择刷入的模块，而不是按照安卓版本选择。首次打开应用写入默认黑名单（Duck Detector、AdbHide Detector）。</p>\n\n<h2>风险</h2>\n\n<p>存在内核崩溃或内核不匹配导致变砖的风险。安装前请确保你有救砖能力并备份原厂 <code>boot.img</code>。</p>\n\n<p>可参考的救砖顺序：</p>\n\n<li>开机时按住音量下键，（如果你的 Root 实现是 KernelSU 就会）进入安全模式，全部模块自动禁用。</li>\n\n<li>能进系统时禁用模块后重启：</li>\n\n<p>   ```bash</p>\n<p>   su -c 'touch /data/adb/modules/adbhide_kmod/disable'</p>\n<p>   su -c 'touch /data/adb/modules/adbhide_native/disable'</p>\n<p>   ```</p>\n\n<li>Recovery 或 Fastboot：删除模块目录或刷回原厂 `boot` 镜像。</li>\n\n<li>如果都不行那就 9008 或者售后。</li>\n\n<h2>使用</h2>\n\n<li>系统设置伪造：总开关和开发者选项、USB 调试、无线调试四项即时生效。</li>\n<li>增删应用：「管理应用」面板里勾选或取消，保存后立即生效。面板默认不列出系统应用，顶部可切换。</li>\n\n<p>> 应用可能需要重启以适配隐藏更改。</p>\n\n<li>确认生效：顶部三条（可能出现的）横幅分别提示 root、内核模块、Zygisk 模块的状态；「系统设置」卡片显示 LSPosed 层是否生效。底部也有一些提示。</li>\n<li>卸载：删除管理器（LSPosed 模块），卸载两个模块，重启。</li>\n\n<h2>检测工具</h2>\n\n<p><code>AdbHide Detector</code>（<code>com.blazkness.adbhidedetector</code>）用于验证无线调试隐藏是否生效。实测 1.4.0 及更早的版本无法通过检测，1.4.15 可以通过。</p>\n\n<h2>已知限制</h2>\n\n<li>一些无线调试功能受到影响：Shizuku 无法使用无线调试启动（不过都 ROOT 了，Shizuku 还用什么无线调试），无法使用扫码配对，AS 等 IDE 无法通过无线调试自动发现设备。手动执行 `adb pair` 和 `adb connect` 不受影响。</li>\n<li>系统中会留下 ADB 曾被启用的记录（不是 ADB 正在运行的标志）。</li>\n<li>只在 Redmi K90（Android 16，内核 `6.6.77-android15-8-g4a507830d890-ab13636293-4k`，KernelSU 3.3.x）上实测过且正常工作。</li>\n\n<h2>命令行检查</h2>\n\n<pre>su -c 'cat /proc/adbhide_kmod'                    # 模块状态、计数、目标 UID\nsu -c 'cat /proc/adbhide_uids'                     # 内核当前的名单\nsu &lt;目标UID&gt; -c 'getprop persist.sys.usb.config'   # -&gt; mtp\nsu -c 'iptables -S ADBHIDE_PORTS'                  # 每个 UID 的 adbd 端口规则\nsu -c 'cat /sys/module/adbhide_kmod/parameters/adb_port'  # 当前跟随的端口</pre>\n\n<h2>构建</h2>\n\n<p>三个模块各自独立构建。</p>\n\n<p><b>内核模块</b>：需要目标 KMI 的内核源码，或使用 DDK 镜像：</p>\n\n<pre>make -C kmod strip KERNEL_SRC=/opt/ddk/kdir/android15-6.6</pre>\n\n<p>产物为 <code>kmod/adbhide_kmod.ko</code>。CI 使用 <code>ghcr.io/ylarod/ddk-min:android<版本>-<KMI></code> 覆盖 7 个 KMI，见 <code>.github/workflows/build.yml</code>。</p>\n\n<p>完整的 7 个 KMI + native 封装/打包步骤见 <a href=\"BUILDING.md\">BUILDING.md</a>。</p>\n\n<p><b>Zygisk 模块</b>：NDK r27c 或更新，打包需要 python3：</p>\n\n<pre>export ANDROID_NDK_HOME=/path/to/android-ndk\ntools/build-native.sh</pre>\n\n<p><b>管理器 APK</b>：JDK 17 或更新：</p>\n\n<pre>./gradlew :app:assembleRelease</pre>\n\n<p>产物在 <code>app/build/outputs/apk/release/</code>。签名配置从 <code>~/.android/adbhide-release.properties</code> 读取；未配置时产出未签名包。自行编译请使用自己的签名密钥。</p>\n\n<h2>License</h2>\n\n<p>MIT</p>",
+  "homepageUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel",
+  "sourceUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel",
+  "url": "https://github.com/SampleBlazkness/AdbHide-Kernel",
+  "latestRelease": {
+    "name": "v1.4.17",
+    "version": "v1.4.17",
+    "time": "2026-11-14T10:58:16Z",
+    "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-native-v1.0.2.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.4.17",
+      "tagName": "v1.4.17",
+      "publishedAt": "2026-11-14T10:58:16Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "AdbHide-1.4.17.apk",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-1.4.17.apk",
+          "size": 676143,
+          "downloadCount": 168
+        },
+        {
+          "name": "AdbHide-Detector-1.0.1.apk",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-Detector-1.0.1.apk",
+          "size": 2563051,
+          "downloadCount": 31
+        },
+        {
+          "name": "AdbHide-native-v1.0.2.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-native-v1.0.2.zip",
+          "size": 89545,
+          "downloadCount": 52
+        },
+        {
+          "name": "AdbHide-kmod-v1.3.16-android12-5.10.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-kmod-v1.3.16-android12-5.10.zip",
+          "size": 29705,
+          "downloadCount": 7
+        },
+        {
+          "name": "AdbHide-kmod-v1.3.16-android13-5.10.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-kmod-v1.3.16-android13-5.10.zip",
+          "size": 30098,
+          "downloadCount": 3
+        },
+        {
+          "name": "AdbHide-kmod-v1.3.16-android13-5.15.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-kmod-v1.3.16-android13-5.15.zip",
+          "size": 31342,
+          "downloadCount": 6
+        },
+        {
+          "name": "AdbHide-kmod-v1.3.16-android14-5.15.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-kmod-v1.3.16-android14-5.15.zip",
+          "size": 32345,
+          "downloadCount": 1
+        },
+        {
+          "name": "AdbHide-kmod-v1.3.16-android14-6.1.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-kmod-v1.3.16-android14-6.1.zip",
+          "size": 29167,
+          "downloadCount": 6
+        },
+        {
+          "name": "AdbHide-kmod-v1.3.16-android15-6.6.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-kmod-v1.3.16-android15-6.6.zip",
+          "size": 28336,
+          "downloadCount": 13
+        },
+        {
+          "name": "AdbHide-kmod-v1.3.16-android16-6.12.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/AdbHide-kmod-v1.3.16-android16-6.12.zip",
+          "size": 30778,
+          "downloadCount": 7
+        },
+        {
+          "name": "SHA256SUMS",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.17/SHA256SUMS",
+          "size": 1010,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.4.0",
+      "tagName": "v1.4.0",
+      "publishedAt": "2026-11-07T13:01:17Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "AdbHide-native-v1.0.2.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-native-v1.0.2.zip",
+          "size": 89545,
+          "downloadCount": 10
+        },
+        {
+          "name": "AdbHide-kmod-v1.2.6-android12-5.10.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-kmod-v1.2.6-android12-5.10.zip",
+          "size": 26920,
+          "downloadCount": 1
+        },
+        {
+          "name": "AdbHide-kmod-v1.2.6-android13-5.10.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-kmod-v1.2.6-android13-5.10.zip",
+          "size": 27254,
+          "downloadCount": 1
+        },
+        {
+          "name": "AdbHide-kmod-v1.2.6-android13-5.15.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-kmod-v1.2.6-android13-5.15.zip",
+          "size": 28646,
+          "downloadCount": 2
+        },
+        {
+          "name": "AdbHide-kmod-v1.2.6-android14-5.15.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-kmod-v1.2.6-android14-5.15.zip",
+          "size": 29651,
+          "downloadCount": 2
+        },
+        {
+          "name": "AdbHide-kmod-v1.2.6-android14-6.1.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-kmod-v1.2.6-android14-6.1.zip",
+          "size": 26619,
+          "downloadCount": 6
+        },
+        {
+          "name": "AdbHide-kmod-v1.2.6-android15-6.6.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-kmod-v1.2.6-android15-6.6.zip",
+          "size": 26282,
+          "downloadCount": 6
+        },
+        {
+          "name": "AdbHide-kmod-v1.2.6-android16-6.12.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-kmod-v1.2.6-android16-6.12.zip",
+          "size": 28294,
+          "downloadCount": 1
+        },
+        {
+          "name": "SHA256SUMS",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/SHA256SUMS",
+          "size": 909,
+          "downloadCount": 2
+        },
+        {
+          "name": "AdbHide-1.4.0.apk",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.4.0/AdbHide-1.4.0.apk",
+          "size": 45783,
+          "downloadCount": 13
+        }
+      ]
+    },
+    {
+      "name": "v1.3.1",
+      "tagName": "v1.3.1",
+      "publishedAt": "2026-10-25T13:31:45Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "AdbHide-1.3.1.apk",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/AdbHide-1.3.1.apk",
+          "size": 25041,
+          "downloadCount": 6
+        },
+        {
+          "name": "AdbHide-native-v1.0.2.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/AdbHide-native-v1.0.2.zip",
+          "size": 132459,
+          "downloadCount": 7
+        },
+        {
+          "name": "SHA256SUMS",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/SHA256SUMS",
+          "size": 860,
+          "downloadCount": 3
+        },
+        {
+          "name": "adbhide-kmod-android12-5.10.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/adbhide-kmod-android12-5.10.zip",
+          "size": 26721,
+          "downloadCount": 2
+        },
+        {
+          "name": "adbhide-kmod-android13-5.10.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/adbhide-kmod-android13-5.10.zip",
+          "size": 27055,
+          "downloadCount": 2
+        },
+        {
+          "name": "adbhide-kmod-android13-5.15.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/adbhide-kmod-android13-5.15.zip",
+          "size": 28447,
+          "downloadCount": 2
+        },
+        {
+          "name": "adbhide-kmod-android14-5.15.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/adbhide-kmod-android14-5.15.zip",
+          "size": 29452,
+          "downloadCount": 2
+        },
+        {
+          "name": "adbhide-kmod-android14-6.1.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/adbhide-kmod-android14-6.1.zip",
+          "size": 26420,
+          "downloadCount": 3
+        },
+        {
+          "name": "adbhide-kmod-android15-6.6.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/adbhide-kmod-android15-6.6.zip",
+          "size": 26083,
+          "downloadCount": 5
+        },
+        {
+          "name": "adbhide-kmod-android16-6.12.zip",
+          "downloadUrl": "https://github.com/SampleBlazkness/AdbHide-Kernel/releases/download/v1.3.1/adbhide-kmod-android16-6.12.zip",
+          "size": 28095,
+          "downloadCount": 4
+        }
+      ]
+    }
+  ]
+}
