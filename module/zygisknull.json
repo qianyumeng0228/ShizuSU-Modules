@@ -1,16 +1,36 @@
 {
-  "readme": "# ZygiskNull\nZygiskNull is minor module of a Closed Source PJ Azusa Software Developed by Myself, and I decided to Open Source it,  for users that might need it, Keep in mind this has only ever been tested on handful of devices I own so bugs are bound to appear always Back up your Data before anything\n",
-  "readmeHTML": "<h1>ZygiskNull</h1>\n<p>ZygiskNull is minor module of a Closed Source PJ Azusa Software Developed by Myself, and I decided to Open Source it,  for users that might need it, Keep in mind this has only ever been tested on handful of devices I own so bugs are bound to appear always Back up your Data before anything</p>",
+  "readme": "# Zygisk Null\n\nBy Selena.\n\nPer app hardware hiding. Works with Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk.\n\nConfig: `/data/local/tmp/zygisknull.xml` (1=hide, 0=real value, all 0 by default).\nScope: `<broad>1</broad>` = all apps. `<broad>0</broad>` + `<package>...</package>` = only those apps.\n\n| Tag | Effect when 1 |\n|---|---|\n| `sensors` | empty sensor list |\n| `features` | `hasSystemFeature=false` |\n| `codecs` | 0 media codecs |\n| `usb` | empty USB device/accessory lists |\n| `camera` | no Camera2/Camera1 API |\n| `drm` | empty MediaDrm properties |\n| `gps` | no location providers |\n| `cpu_rev` | generic CPU/SoC identity |\n| `manufacturer` | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |\n| `gl_ext` | empty GL_EXTENSIONS/GL_VENDOR/EGL strings |\n| `inputs` | no InputDevice IDs |\n| `audio` | audio codec/amplifier as `unknown` |\n| `charger` | charger/PMIC identity as `unknown` |\n\nOff: `setprop zygisknull.enable 0` or `setprop persist.zygisknull.enable 0`.\nLog: `logcat -s ZygiskNull`.\n\nBuild: `ZN_TOOLS=/path/to/toolchain PATH=/usr/lib/jvm/jdk-11/bin:$PATH bash build.sh`\n",
+  "readmeHTML": "<h1>Zygisk Null</h1>\n\n<p>By Selena.</p>\n\n<p>Per app hardware hiding. Works with Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk.</p>\n\n<p>Config: <code>/data/local/tmp/zygisknull.xml</code> (1=hide, 0=real value, all 0 by default).</p>\n<p>Scope: <code><broad>1</broad></code> = all apps. <code><broad>0</broad></code> + <code><package>...</package></code> = only those apps.</p>\n\n<p>| Tag | Effect when 1 |</p>\n<p>|---|---|</p>\n<p>| <code>sensors</code> | empty sensor list |</p>\n<p>| <code>features</code> | <code>hasSystemFeature=false</code> |</p>\n<p>| <code>codecs</code> | 0 media codecs |</p>\n<p>| <code>usb</code> | empty USB device/accessory lists |</p>\n<p>| <code>camera</code> | no Camera2/Camera1 API |</p>\n<p>| <code>drm</code> | empty MediaDrm properties |</p>\n<p>| <code>gps</code> | no location providers |</p>\n<p>| <code>cpu_rev</code> | generic CPU/SoC identity |</p>\n<p>| <code>manufacturer</code> | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |</p>\n<p>| <code>gl_ext</code> | empty GL_EXTENSIONS/GL_VENDOR/EGL strings |</p>\n<p>| <code>inputs</code> | no InputDevice IDs |</p>\n<p>| <code>audio</code> | audio codec/amplifier as <code>unknown</code> |</p>\n<p>| <code>charger</code> | charger/PMIC identity as <code>unknown</code> |</p>\n\n<p>Off: <code>setprop zygisknull.enable 0</code> or <code>setprop persist.zygisknull.enable 0</code>.</p>\n<p>Log: <code>logcat -s ZygiskNull</code>.</p>\n\n<p>Build: <code>ZN_TOOLS=/path/to/toolchain PATH=/usr/lib/jvm/jdk-11/bin:$PATH bash build.sh</code></p>",
   "homepageUrl": "https://github.com/SefoneQuinn/ZygiskNull",
   "sourceUrl": "https://github.com/SefoneQuinn/ZygiskNull",
   "url": "https://github.com/SefoneQuinn/ZygiskNull",
   "latestRelease": {
-    "name": "Android",
-    "version": "Android",
-    "time": "2026-12-24T18:52:44Z",
-    "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/Android/Zygisk-Null-v1.0-source.zip"
+    "name": "v1.1",
+    "version": "v1.1",
+    "time": "2026-12-25T07:55:38Z",
+    "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.1/ZygiskNull-v1.1-arm64-flashable.zip"
   },
   "releases": [
+    {
+      "name": "v1.1",
+      "tagName": "v1.1",
+      "publishedAt": "2026-12-25T07:55:38Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ZygiskNull-v1.1-arm64-flashable.zip",
+          "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.1/ZygiskNull-v1.1-arm64-flashable.zip",
+          "size": 112013,
+          "downloadCount": 0
+        },
+        {
+          "name": "ZygiskNull-v1.1-source.zip",
+          "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.1/ZygiskNull-v1.1-source.zip",
+          "size": 173539,
+          "downloadCount": 0
+        }
+      ]
+    },
     {
       "name": "Android",
       "tagName": "Android",
