@@ -1,0 +1,29 @@
+{
+  "readme": "# BattZen-M5s\n\nPauses charging at your limit, resumes a few % below, so the battery never sits full.\n\n> Made for **POCO M5s / Redmi Note 10s** on **MIUI 14 (Android 13)**.\n> Not tested on other phones. Checks at boot and stays idle if the kernel doesn't support it.\n\n## What it does\n\n- daemon checks battery every 60s\n- toggles `charging_enabled`: 0 at limit, 1 at resume (limit - 5)\n- systemless, scripts only, nothing touched in /system or /vendor\n\n## Use\n\nMagisk -> Modules -> BattZen-M5s -> Action\n\n- presets: 90 / 85 / 80 (default), custom 60-100, 100 = off\n- pause / resume now\n- enable / disable module\n- config: `/data/adb/battzen.conf`\n\n## Install\n\nMagisk app -> Modules -> Install from storage -> pick the zip -> reboot.\n\n## Notes\n\n- no bypass charging on this kernel, runs from battery while paused (~200-300 mA idle), meant for overnight\n- uninstall re-enables charging and removes config\n\nuse at your own risk.",
+  "readmeHTML": "<h1>BattZen-M5s</h1>\n\n<p>Pauses charging at your limit, resumes a few % below, so the battery never sits full.</p>\n\n<p>> Made for <b>POCO M5s / Redmi Note 10s</b> on <b>MIUI 14 (Android 13)</b>.</p>\n<p>> Not tested on other phones. Checks at boot and stays idle if the kernel doesn't support it.</p>\n\n<h2>What it does</h2>\n\n<li>daemon checks battery every 60s</li>\n<li>toggles `charging_enabled`: 0 at limit, 1 at resume (limit - 5)</li>\n<li>systemless, scripts only, nothing touched in /system or /vendor</li>\n\n<h2>Use</h2>\n\n<p>Magisk -> Modules -> BattZen-M5s -> Action</p>\n\n<li>presets: 90 / 85 / 80 (default), custom 60-100, 100 = off</li>\n<li>pause / resume now</li>\n<li>enable / disable module</li>\n<li>config: `/data/adb/battzen.conf`</li>\n\n<h2>Install</h2>\n\n<p>Magisk app -> Modules -> Install from storage -> pick the zip -> reboot.</p>\n\n<h2>Notes</h2>\n\n<li>no bypass charging on this kernel, runs from battery while paused (~200-300 mA idle), meant for overnight</li>\n<li>uninstall re-enables charging and removes config</li>\n\n<p>use at your own risk.</p>",
+  "homepageUrl": "https://github.com/Rythlan/BattZen-M5s",
+  "sourceUrl": "https://github.com/Rythlan/BattZen-M5s",
+  "url": "https://github.com/Rythlan/BattZen-M5s",
+  "latestRelease": {
+    "name": "v1.0",
+    "version": "v1.0",
+    "time": "2026-12-27T03:31:58Z",
+    "downloadUrl": "https://github.com/Rythlan/BattZen-M5s/releases/download/v1.0/battzen-m5s-v1.0.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.0",
+      "tagName": "v1.0",
+      "publishedAt": "2026-12-27T03:31:58Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "battzen-m5s-v1.0.zip",
+          "downloadUrl": "https://github.com/Rythlan/BattZen-M5s/releases/download/v1.0/battzen-m5s-v1.0.zip",
+          "size": 5323,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}
