@@ -1,0 +1,43 @@
+{
+  "readme": "# Overtone\n\nA sound enhancement module for the Xiaomi 11T Pro (vili) on Android 17 with APatch:\na native effect engine that runs inside the phone's audio effect HAL, plus a\nfrontend for profiles (bass, immersive, vocal and so on).\n\nStatus: Phase 1 in progress. The engine and the module are built and tested; the\nfirst install on the device is next. See `docs/`.\n\n## Layout\n\n| Path | What |\n|---|---|\n| `engine/` | The effect library (C, armeabi-v7a), its build script and host tests |\n| `module/` | The root module: install and boot scripts, the `overtone` CLI, the effects-config patcher, built-in profiles |\n| `module/webroot/` | The module's WebUI (KernelSU / APatch), local files only |\n| `tests/module/` | Patcher, CLI and profile tests (dash and the phone's `/system/bin/sh` + awk) |\n| `tests/webui/` | WebUI tests (node) and a browser preview backed by a fake CLI |\n| `tools/build-module.sh` | Builds the engine, runs all tests, packs `dist/Overtone-<version>.zip` |\n| `tools/install-dryrun.sh` | Runs the installer against the live device into a scratch dir |\n| `tools/fetch-ndk-sysroot.py` | Fetches the ARM32 sysroot + builtins from the official NDK zip |\n| `tools/spike.sh` | Phase 0 test harness: live bind mounts, no module |\n| `docs/config-format.md` | Settings, profile and status formats; the CLI contract |\n| `docs/options.md` | Options analysis that led to this design |\n| `docs/phase0-results.md` | What was verified on the device |\n\n## Build and test (on the phone, in Termux)\n\n    python3 tools/fetch-ndk-sysroot.py tools/ndk   # once\n    engine/tests/run.sh                            # engine, DSP and config tests (aarch64 + arm32)\n    engine/build.sh                                # engine/build/libovertone.so\n    tests/module/run.sh                            # patcher, CLI, profiles\n    node tests/webui/run.js                        # WebUI tests\n    tools/build-module.sh                          # all of the above, then dist/Overtone-<version>.zip\n    tests/webui/preview.sh                         # WebUI preview with a fake CLI\n\n## Releasing\n\n1. Bump `version` and `versionCode` in `module/module.prop`, and add a `CHANGELOG.md` entry.\n2. Run `tools/build-module.sh`: it tests, builds `dist/Overtone-<version>.zip` and rewrites\n   `update.json` to point at that version's release asset.\n3. Merge through a pull request, then publish a GitHub release tagged `<version>` with the zip\n   attached. Root managers find it through `update.json` (`updateJson` in `module.prop`).\n\n## License\n\nMIT. `engine/include/effect_abi.h` transcribes Apache-2.0 AOSP headers (noted in the file).\n",
+  "readmeHTML": "<h1>Overtone</h1>\n\n<p>A sound enhancement module for the Xiaomi 11T Pro (vili) on Android 17 with APatch:</p>\n<p>a native effect engine that runs inside the phone's audio effect HAL, plus a</p>\n<p>frontend for profiles (bass, immersive, vocal and so on).</p>\n\n<p>Status: Phase 1 in progress. The engine and the module are built and tested; the</p>\n<p>first install on the device is next. See <code>docs/</code>.</p>\n\n<h2>Layout</h2>\n\n<p>| Path | What |</p>\n<p>|---|---|</p>\n<p>| <code>engine/</code> | The effect library (C, armeabi-v7a), its build script and host tests |</p>\n<p>| <code>module/</code> | The root module: install and boot scripts, the <code>overtone</code> CLI, the effects-config patcher, built-in profiles |</p>\n<p>| <code>module/webroot/</code> | The module's WebUI (KernelSU / APatch), local files only |</p>\n<p>| <code>tests/module/</code> | Patcher, CLI and profile tests (dash and the phone's <code>/system/bin/sh</code> + awk) |</p>\n<p>| <code>tests/webui/</code> | WebUI tests (node) and a browser preview backed by a fake CLI |</p>\n<p>| <code>tools/build-module.sh</code> | Builds the engine, runs all tests, packs <code>dist/Overtone-<version>.zip</code> |</p>\n<p>| <code>tools/install-dryrun.sh</code> | Runs the installer against the live device into a scratch dir |</p>\n<p>| <code>tools/fetch-ndk-sysroot.py</code> | Fetches the ARM32 sysroot + builtins from the official NDK zip |</p>\n<p>| <code>tools/spike.sh</code> | Phase 0 test harness: live bind mounts, no module |</p>\n<p>| <code>docs/config-format.md</code> | Settings, profile and status formats; the CLI contract |</p>\n<p>| <code>docs/options.md</code> | Options analysis that led to this design |</p>\n<p>| <code>docs/phase0-results.md</code> | What was verified on the device |</p>\n\n<h2>Build and test (on the phone, in Termux)</h2>\n\n<p>    python3 tools/fetch-ndk-sysroot.py tools/ndk   # once</p>\n<p>    engine/tests/run.sh                            # engine, DSP and config tests (aarch64 + arm32)</p>\n<p>    engine/build.sh                                # engine/build/libovertone.so</p>\n<p>    tests/module/run.sh                            # patcher, CLI, profiles</p>\n<p>    node tests/webui/run.js                        # WebUI tests</p>\n<p>    tools/build-module.sh                          # all of the above, then dist/Overtone-<version>.zip</p>\n<p>    tests/webui/preview.sh                         # WebUI preview with a fake CLI</p>\n\n<h2>Releasing</h2>\n\n<li>Bump `version` and `versionCode` in `module/module.prop`, and add a `CHANGELOG.md` entry.</li>\n<li>Run `tools/build-module.sh`: it tests, builds `dist/Overtone-<version>.zip` and rewrites</li>\n<p>   <code>update.json</code> to point at that version's release asset.</p>\n<li>Merge through a pull request, then publish a GitHub release tagged `<version>` with the zip</li>\n<p>   attached. Root managers find it through <code>update.json</code> (<code>updateJson</code> in <code>module.prop</code>).</p>\n\n<h2>License</h2>\n\n<p>MIT. <code>engine/include/effect_abi.h</code> transcribes Apache-2.0 AOSP headers (noted in the file).</p>",
+  "homepageUrl": "https://github.com/mcjosh-sys/overtone",
+  "sourceUrl": "https://github.com/mcjosh-sys/overtone",
+  "url": "https://github.com/mcjosh-sys/overtone",
+  "latestRelease": {
+    "name": "v0.1.1",
+    "version": "v0.1.1",
+    "time": "2026-12-28T06:25:16Z",
+    "downloadUrl": "https://github.com/mcjosh-sys/overtone/releases/download/v0.1.1/Overtone-v0.1.1.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.1.1",
+      "tagName": "v0.1.1",
+      "publishedAt": "2026-12-28T06:25:16Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "Overtone-v0.1.1.zip",
+          "downloadUrl": "https://github.com/mcjosh-sys/overtone/releases/download/v0.1.1/Overtone-v0.1.1.zip",
+          "size": 66101,
+          "downloadCount": 4
+        }
+      ]
+    },
+    {
+      "name": "v0.1.0",
+      "tagName": "v0.1.0",
+      "publishedAt": "2026-12-28T05:48:58Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "Overtone-v0.1.0.zip",
+          "downloadUrl": "https://github.com/mcjosh-sys/overtone/releases/download/v0.1.0/Overtone-v0.1.0.zip",
+          "size": 65545,
+          "downloadCount": 4
+        }
+      ]
+    }
+  ]
+}
