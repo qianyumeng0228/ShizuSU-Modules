@@ -1,16 +1,36 @@
 {
-  "readme": "# Zygisk Null\n\nBy Selena.\n\nPer app hardware hiding. Works with Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk.\n\nConfig: `/data/local/tmp/zygisknull.xml` (1=hide, 0=real value, all 0 by default).\nScope: `<broad>1</broad>` = all apps. `<broad>0</broad>` + `<package>...</package>` = only those apps.\n\n| Tag | Effect when 1 |\n|---|---|\n| `sensors` | returns empty list |\n| `features` | sets `hasSystemFeature=false` |\n| `codecs` | returns empty media codecs |\n| `usb` | returns USB not supported/empty list |\n| `camera` | returns empty Camera1/2 API |\n| `drm` | returns empty MediaDrm properties including HDCP, Security Level, Vendor, Algorithm, Version |\n| `gps` | sets/returns empty gps provider |\n| `cpu_rev` | returns some generic data instead of real value |\n| `manufacturer` | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |\n| `gl_ext` | returns empty GL_EXTENSIONS/GL_VENDOR/EGL strings |\n| `inputs` | returns empty InputDevice IDs |\n| `audio` | audio codec/amplifier as `unknown` |\n| `charger` | charger/PMIC identity as `unknown` |\n\nOff: `setprop zygisknull.enable 0` or \n`setprop persist.zygisknull.enable 0`.\n\nBuild: `ZN_TOOLS=/path/to/toolchain PATH=/usr/lib/jvm/jdk-11/bin:$PATH bash build.sh`\n",
-  "readmeHTML": "<h1>Zygisk Null</h1>\n\n<p>By Selena.</p>\n\n<p>Per app hardware hiding. Works with Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk.</p>\n\n<p>Config: <code>/data/local/tmp/zygisknull.xml</code> (1=hide, 0=real value, all 0 by default).</p>\n<p>Scope: <code><broad>1</broad></code> = all apps. <code><broad>0</broad></code> + <code><package>...</package></code> = only those apps.</p>\n\n<p>| Tag | Effect when 1 |</p>\n<p>|---|---|</p>\n<p>| <code>sensors</code> | returns empty list |</p>\n<p>| <code>features</code> | sets <code>hasSystemFeature=false</code> |</p>\n<p>| <code>codecs</code> | returns empty media codecs |</p>\n<p>| <code>usb</code> | returns USB not supported/empty list |</p>\n<p>| <code>camera</code> | returns empty Camera1/2 API |</p>\n<p>| <code>drm</code> | returns empty MediaDrm properties including HDCP, Security Level, Vendor, Algorithm, Version |</p>\n<p>| <code>gps</code> | sets/returns empty gps provider |</p>\n<p>| <code>cpu_rev</code> | returns some generic data instead of real value |</p>\n<p>| <code>manufacturer</code> | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |</p>\n<p>| <code>gl_ext</code> | returns empty GL_EXTENSIONS/GL_VENDOR/EGL strings |</p>\n<p>| <code>inputs</code> | returns empty InputDevice IDs |</p>\n<p>| <code>audio</code> | audio codec/amplifier as <code>unknown</code> |</p>\n<p>| <code>charger</code> | charger/PMIC identity as <code>unknown</code> |</p>\n\n<p>Off: <code>setprop zygisknull.enable 0</code> or</p>\n<p><code>setprop persist.zygisknull.enable 0</code>.</p>\n\n<p>Build: <code>ZN_TOOLS=/path/to/toolchain PATH=/usr/lib/jvm/jdk-11/bin:$PATH bash build.sh</code></p>",
+  "readme": "# Zygisk Null\n\nBy Selena.\n\n## Steps to Install this Module \n- Install Magisk [Magisk](https://github.com/topjohnwu/magisk/releases)\n- Install Zygisk Companion <br> from listed but not Limited to [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext),[ReZygisk](https://github.com/PerformanC/ReZygisk), [YukiZygisk](https://github.com/Rouyashiki/YukiZygisk), [NeoZygisk](https://github.com/JingMatrix/NeoZygisk)\n- Launch Magisk and Move to Modules Tab\n- Click on the '+' on the page and Select the Zygisk Companion, and once flashing is complete, Reboot the Device\n- Once the device has Rebooted, Reopen the Magisk Manager and select [This](https://github.com/SefoneQuinn/ZygiskNull) module and let it flash, Upon Competition, Reboot the Device\n- Once Device has Rebooted, Use CLI with [Termux](https://play.google.com/store/apps/details?id=com.termux) with root or Adb Interface like [platform-tool](https://developer.android.com/tools/releases/platform-tools) for regular shell access with CLI or [AYA](https://aya.liriliri.io/) for root shell access with CLI or even something Simple like Zarchiver File Manager with root access. \n- Browse the File from <PATH> defined in the config below\n- Open the Config file from the disk and Edit the values from 0 to 1,for the ones you wanna hide\n\n## About\nPer app hardware hiding. Works with Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk.\n\nConfig: `/data/local/tmp/zygisknull.xml` (1=hide, 0=real value, all 0 by default).\nScope: `<broad>1</broad>` = all apps. `<broad>0</broad>` + `<package>...</package>` = only those apps.\n\n| Tag | Effect when 1 |\n|---|---|\n| `sensors` | returns empty list |\n| `features` | sets `hasSystemFeature=false` |\n| `codecs` | returns empty media codecs |\n| `usb` | returns USB not supported/empty list |\n| `camera` | returns empty Camera1/2 API |\n| `drm` | returns empty MediaDrm properties including HDCP, Security Level, Vendor, Algorithm, Version |\n| `gps` | sets/returns empty gps provider |\n| `cpu_rev` | returns some generic data instead of real value |\n| `manufacturer` | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |\n| `gl_ext` | returns empty GL_EXTENSIONS/GL_VENDOR/EGL strings |\n| `inputs` | returns empty InputDevice IDs |\n| `audio` | audio codec/amplifier as `unknown` [Parked] |\n| `charger` | charger/PMIC identity as `unknown` |\n| `android` | android version as `<version>`|\n\nOff: `setprop zygisknull.enable 0` or \n`setprop persist.zygisknull.enable 0`.\n\nBuild: `ZN_TOOLS=/path/to/toolchain PATH=/usr/lib/jvm/jdk-11/bin:$PATH bash build.sh`\n",
+  "readmeHTML": "<h1>Zygisk Null</h1>\n\n<p>By Selena.</p>\n\n<h2>Steps to Install this Module</h2>\n<li>Install Magisk [Magisk](https://github.com/topjohnwu/magisk/releases)</li>\n<li>Install Zygisk Companion <br> from listed but not Limited to [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext),[ReZygisk](https://github.com/PerformanC/ReZygisk), [YukiZygisk](https://github.com/Rouyashiki/YukiZygisk), [NeoZygisk](https://github.com/JingMatrix/NeoZygisk)</li>\n<li>Launch Magisk and Move to Modules Tab</li>\n<li>Click on the '+' on the page and Select the Zygisk Companion, and once flashing is complete, Reboot the Device</li>\n<li>Once the device has Rebooted, Reopen the Magisk Manager and select [This](https://github.com/SefoneQuinn/ZygiskNull) module and let it flash, Upon Competition, Reboot the Device</li>\n<li>Once Device has Rebooted, Use CLI with [Termux](https://play.google.com/store/apps/details?id=com.termux) with root or Adb Interface like [platform-tool](https://developer.android.com/tools/releases/platform-tools) for regular shell access with CLI or [AYA](https://aya.liriliri.io/) for root shell access with CLI or even something Simple like Zarchiver File Manager with root access.</li>\n<li>Browse the File from <PATH> defined in the config below</li>\n<li>Open the Config file from the disk and Edit the values from 0 to 1,for the ones you wanna hide</li>\n\n<h2>About</h2>\n<p>Per app hardware hiding. Works with Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk.</p>\n\n<p>Config: <code>/data/local/tmp/zygisknull.xml</code> (1=hide, 0=real value, all 0 by default).</p>\n<p>Scope: <code><broad>1</broad></code> = all apps. <code><broad>0</broad></code> + <code><package>...</package></code> = only those apps.</p>\n\n<p>| Tag | Effect when 1 |</p>\n<p>|---|---|</p>\n<p>| <code>sensors</code> | returns empty list |</p>\n<p>| <code>features</code> | sets <code>hasSystemFeature=false</code> |</p>\n<p>| <code>codecs</code> | returns empty media codecs |</p>\n<p>| <code>usb</code> | returns USB not supported/empty list |</p>\n<p>| <code>camera</code> | returns empty Camera1/2 API |</p>\n<p>| <code>drm</code> | returns empty MediaDrm properties including HDCP, Security Level, Vendor, Algorithm, Version |</p>\n<p>| <code>gps</code> | sets/returns empty gps provider |</p>\n<p>| <code>cpu_rev</code> | returns some generic data instead of real value |</p>\n<p>| <code>manufacturer</code> | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |</p>\n<p>| <code>gl_ext</code> | returns empty GL_EXTENSIONS/GL_VENDOR/EGL strings |</p>\n<p>| <code>inputs</code> | returns empty InputDevice IDs |</p>\n<p>| <code>audio</code> | audio codec/amplifier as <code>unknown</code> [Parked] |</p>\n<p>| <code>charger</code> | charger/PMIC identity as <code>unknown</code> |</p>\n<p>| <code>android</code> | android version as <code><version></code>|</p>\n\n<p>Off: <code>setprop zygisknull.enable 0</code> or</p>\n<p><code>setprop persist.zygisknull.enable 0</code>.</p>\n\n<p>Build: <code>ZN_TOOLS=/path/to/toolchain PATH=/usr/lib/jvm/jdk-11/bin:$PATH bash build.sh</code></p>",
   "homepageUrl": "https://github.com/SefoneQuinn/ZygiskNull",
   "sourceUrl": "https://github.com/SefoneQuinn/ZygiskNull",
   "url": "https://github.com/SefoneQuinn/ZygiskNull",
   "latestRelease": {
-    "name": "v1.1",
-    "version": "v1.1",
-    "time": "2026-12-25T07:55:38Z",
-    "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.1/ZygiskNull-v1.1-arm64-flashable.zip"
+    "name": "v1.2",
+    "version": "v1.2",
+    "time": "2026-12-27T11:41:20Z",
+    "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.2/ZygiskNull-v1.2-source.zip"
   },
   "releases": [
+    {
+      "name": "v1.2",
+      "tagName": "v1.2",
+      "publishedAt": "2026-12-27T11:41:20Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ZygiskNull-v1.2-source.zip",
+          "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.2/ZygiskNull-v1.2-source.zip",
+          "size": 224172,
+          "downloadCount": 1
+        },
+        {
+          "name": "ZygiskNull-v1.2-arm64-flashable.zip",
+          "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.2/ZygiskNull-v1.2-arm64-flashable.zip",
+          "size": 336493,
+          "downloadCount": 1
+        }
+      ]
+    },
     {
       "name": "v1.1",
       "tagName": "v1.1",
@@ -21,13 +41,13 @@
           "name": "ZygiskNull-v1.1-arm64-flashable.zip",
           "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.1/ZygiskNull-v1.1-arm64-flashable.zip",
           "size": 112013,
-          "downloadCount": 4
+          "downloadCount": 7
         },
         {
           "name": "ZygiskNull-v1.1-source.zip",
           "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/v1.1/ZygiskNull-v1.1-source.zip",
           "size": 173539,
-          "downloadCount": 0
+          "downloadCount": 1
         }
       ]
     },
@@ -41,13 +61,13 @@
           "name": "Zygisk-Null-v1.0-source.zip",
           "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/Android/Zygisk-Null-v1.0-source.zip",
           "size": 154308,
-          "downloadCount": 0
+          "downloadCount": 1
         },
         {
           "name": "ZygiskNull-v1.0-arm64-flashable.zip",
           "downloadUrl": "https://github.com/SefoneQuinn/ZygiskNull/releases/download/Android/ZygiskNull-v1.0-arm64-flashable.zip",
           "size": 107702,
-          "downloadCount": 1
+          "downloadCount": 2
         }
       ]
     }
