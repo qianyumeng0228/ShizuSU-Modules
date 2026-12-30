@@ -1,0 +1,72 @@
+{
+  "readme": "![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/DjomlaR/RearDisplayFix/total)\r\n\r\n# RearDisplayFix\r\n\r\nA LSPosed module that automatically checks and re-enables the rear display when the main screen turns off.  \r\nThis is a workaround for instances like when Game Turbo optimized apps disable the rear display and never restore it.\r\n\r\nMade as a personal side project with help of AI and lots of trial-and-error.\r\n\r\n## Notes\r\n- Made for **Mi 11 Ultra**.\r\n- Tested on [Xiaomi.eu ROM – HyperOS 2.0.7.0](https://xiaomi.eu/community/threads/hyperos-2-0-stable-release.74372/) using **LSPosed 1.9.2** and **Vector 2.2**.\r\n\r\n## Requirements\r\n- Root\r\n- **LSPosed** (to reliably detect when phone goes to sleep, and prevent MIUI/HyperOS from killing the app when its needed)\r\n\r\n## Installation\r\n1. [Download APK](https://github.com/DjomlaR/RearDisplayFix/releases/latest)\r\n2. Install it and enable in LSPosed (make sure System Framework hook is selected)\r\n3. Reboot\r\n4. Grant root access when script first fires and enjoy!\r\n\r\n## How it Works\r\n\r\nThe APK hooks into the Android System Framework, from where it monitors when phone screen turns off using `startedGoingToSleep` event. Once that event happens, it launches the app which then executes commands to check if rear display (subscreen) is disabled, and if it is:\r\n\r\n- Re-enables the rear display  \r\n- Re-enables rear display gesture wake-up\r\n\r\nOn MIUI/HyperOS, background services from user apps are often killed instantly due to aggressive battery optimization.  \r\nMy previous attempts of placing the APK in `priv-app` by making Magisk module were also unreliable, because HyperOS still kills it almost always, which is why its **LSPosed dependent** to wake it when needed.\r\n\r\nI could have made it stand-alone by making a persistent notification for the apk, or even as Magisk module without apk, but that would require frequent polling to check for the screen state. I made it this way so that it has as small of impact on battery and resources as possible and to be as invisible as possible. Maybe it wouldn't have made much of difference but idk, since I'm not an android/java dev, this is just a side project with help of ai and lots of trial and error.\r\n\r\n## Changelog\r\n### **v1.1.6**\r\n- Made sure to execute the command only when main display is turned off\r\n### **v1.1.4**\r\n- Complete apk rewrite into lsposed module\r\n### **v1.0.1**\r\n- Added missing subscreen state check, no more spammy superuser access messages\r\n### **v1.0.0**\r\n- Initial release as magisk module\r\n\r\n---\r\n\r\n## License\r\n\r\nLicensed under the **GNU GPL** (v3).\r\n",
+  "readmeHTML": "<p>!<a href=\"https://img.shields.io/github/downloads/DjomlaR/RearDisplayFix/total\">GitHub Downloads (all assets, all releases)</a></p>\n\n<h1>RearDisplayFix</h1>\n\n<p>A LSPosed module that automatically checks and re-enables the rear display when the main screen turns off.</p>\n<p>This is a workaround for instances like when Game Turbo optimized apps disable the rear display and never restore it.</p>\n\n<p>Made as a personal side project with help of AI and lots of trial-and-error.</p>\n\n<h2>Notes</h2>\n<li>Made for **Mi 11 Ultra**.</li>\n<li>Tested on [Xiaomi.eu ROM – HyperOS 2.0.7.0](https://xiaomi.eu/community/threads/hyperos-2-0-stable-release.74372/) using **LSPosed 1.9.2** and **Vector 2.2**.</li>\n\n<h2>Requirements</h2>\n<li>Root</li>\n<li>**LSPosed** (to reliably detect when phone goes to sleep, and prevent MIUI/HyperOS from killing the app when its needed)</li>\n\n<h2>Installation</h2>\n<li>[Download APK](https://github.com/DjomlaR/RearDisplayFix/releases/latest)</li>\n<li>Install it and enable in LSPosed (make sure System Framework hook is selected)</li>\n<li>Reboot</li>\n<li>Grant root access when script first fires and enjoy!</li>\n\n<h2>How it Works</h2>\n\n<p>The APK hooks into the Android System Framework, from where it monitors when phone screen turns off using <code>startedGoingToSleep</code> event. Once that event happens, it launches the app which then executes commands to check if rear display (subscreen) is disabled, and if it is:</p>\n\n<li>Re-enables the rear display</li>\n<li>Re-enables rear display gesture wake-up</li>\n\n<p>On MIUI/HyperOS, background services from user apps are often killed instantly due to aggressive battery optimization.</p>\n<p>My previous attempts of placing the APK in <code>priv-app</code> by making Magisk module were also unreliable, because HyperOS still kills it almost always, which is why its <b>LSPosed dependent</b> to wake it when needed.</p>\n\n<p>I could have made it stand-alone by making a persistent notification for the apk, or even as Magisk module without apk, but that would require frequent polling to check for the screen state. I made it this way so that it has as small of impact on battery and resources as possible and to be as invisible as possible. Maybe it wouldn't have made much of difference but idk, since I'm not an android/java dev, this is just a side project with help of ai and lots of trial and error.</p>\n\n<h2>Changelog</h2>\n<h3>**v1.1.6**</h3>\n<li>Made sure to execute the command only when main display is turned off</li>\n<h3>**v1.1.4**</h3>\n<li>Complete apk rewrite into lsposed module</li>\n<h3>**v1.0.1**</h3>\n<li>Added missing subscreen state check, no more spammy superuser access messages</li>\n<h3>**v1.0.0**</h3>\n<li>Initial release as magisk module</li>\n\n<p>---</p>\n\n<h2>License</h2>\n\n<p>Licensed under the <b>GNU GPL</b> (v3).</p>",
+  "homepageUrl": "https://github.com/DjomlaR/RearDisplayFix",
+  "sourceUrl": "https://github.com/DjomlaR/RearDisplayFix",
+  "url": "https://github.com/DjomlaR/RearDisplayFix",
+  "latestRelease": {
+    "name": "v1.1.6",
+    "version": "v1.1.6",
+    "time": "2026-04-08T20:58:30Z",
+    "downloadUrl": "https://github.com/DjomlaR/RearDisplayFix/releases/download/v1.0.1/RearDisplayFix-v1.0.1.zip",
+    "note": "最新版 v1.1.6 未打包 zip，回退至 v1.0.1 下载"
+  },
+  "releases": [
+    {
+      "name": "v1.1.6",
+      "tagName": "v1.1.6",
+      "publishedAt": "2026-04-08T20:58:30Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RearDisplayFix-v1.1.6.apk",
+          "downloadUrl": "https://github.com/DjomlaR/RearDisplayFix/releases/download/v1.1.6/RearDisplayFix-v1.1.6.apk",
+          "size": 2470665,
+          "downloadCount": 182
+        }
+      ]
+    },
+    {
+      "name": "v1.1.4",
+      "tagName": "v1.1.4",
+      "publishedAt": "2025-12-15T02:54:53Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RearDisplayFix-v1.1.4.apk",
+          "downloadUrl": "https://github.com/DjomlaR/RearDisplayFix/releases/download/v1.1.4/RearDisplayFix-v1.1.4.apk",
+          "size": 27200,
+          "downloadCount": 19
+        }
+      ]
+    },
+    {
+      "name": "v1.0.1",
+      "tagName": "v1.0.1",
+      "publishedAt": "2025-12-13T00:48:10Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RearDisplayFix-v1.0.1.zip",
+          "downloadUrl": "https://github.com/DjomlaR/RearDisplayFix/releases/download/v1.0.1/RearDisplayFix-v1.0.1.zip",
+          "size": 7464,
+          "downloadCount": 9
+        }
+      ]
+    },
+    {
+      "name": "v1.0.0",
+      "tagName": "v1.0.0",
+      "publishedAt": "2025-12-12T19:23:26Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "RearDisplayFix-v1.0.0.zip",
+          "downloadUrl": "https://github.com/DjomlaR/RearDisplayFix/releases/download/v1.0.0/RearDisplayFix-v1.0.0.zip",
+          "size": 6871,
+          "downloadCount": 1
+        }
+      ]
+    }
+  ]
+}

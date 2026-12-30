@@ -1,0 +1,77 @@
+{
+  "readme": "![DuckAds](docs/banner.png)\n\nSystemless ad blocking for Android. Builds a hosts file from blocklists and serves it with\nwhatever your root setup supports: NoMount injection, a SUSFS open redirect, a kernel umount,\na helper module, or a plain bind.\n\nShell engine plus a WebUI. No app to install.\n\nIf DuckAds works well on your phone, a ⭐ star on this repo helps other people find it. Telling a friend helps too. Thank you!\n\n## Install\n\nFlash the zip from KernelSU, KernelSU Next, SukiSU, APatch, Magisk or MMRL. Reboot, open the\nWebUI, hit **Update**.\n\nAny other module shipping `system/etc/hosts` is disabled on install. Two writers means neither\nwins.\n\n## What it does\n\n- 46 curated lists (StevenBlack, HaGeZi tiers, OISD, AdAway, 1Hosts, OEM telemetry, regional)\n  plus any URL you add\n- Parses hosts, AdBlock `||domain^`, dnsmasq, RPZ and plain domain lists\n- Probes the injection mode at every boot and registers with SUSFS when it is there\n- Optional iptables chain that closes the DoH/DoT endpoints apps use to walk around the hosts file\n- Per-app exemptions through NoMount's uid hide list, KernelSU app profiles or the Magisk denylist\n- Scheduled updates, Wi-Fi only, at an hour you pick\n\n## Modes\n\nProbed best-first. `duckads --status` says which is live and why.\n\n| mode | needs | hidden |\n|---|---|---|\n| `nomount` | NoMount metamodule | yes, nothing is mounted |\n| `susfs_redirect` | SUSFS `OPEN_REDIRECT` | yes, no mount |\n| `zn_redirect` | zn-hostsredirect + Zygisk Next | yes |\n| `ap_redirect` | APatch `hosts_file_redirect` | yes |\n| `ksud_umount` | ksud `kernel umount` | yes |\n| `susfs_bind` | SUSFS `try_umount` | yes, kstat spoofed |\n| `overlay` | overlayfs | no |\n| `bind` | any root | no |\n| `mount` | magic mount | no |\n\nForce one with `duckads --mode <name>`. `auto` re-probes every boot.\n\nSUSFS registration is automatic, including a `sus_kstat` refresh after every rebuild, not just\nat boot. A rebuild changes size and mtime, so a kstat taken at boot stops matching.\n\n## Rules\n\nUnder `/data/adb/duckads`, editable from the WebUI:\n\n| file | meaning |\n|---|---|\n| `blacklist.txt` | extra domains to block |\n| `whitelist.txt` | domains to spare, subdomains too. `=exact.com`, `re:regex` |\n| `custom.txt` | raw hosts lines, copied in untouched |\n| `doh.local` | extra DNS endpoint IPs for the bypass blocker |\n\nNo subdomain suppression: a hosts file matches exact names, so dropping `ads.example.com`\nbecause `example.com` is blocked would silently unblock it.\n\n## Command line\n\n```\nduckads --status                 what is running\nduckads --update                 fetch and rebuild\nduckads --reset                  drop the blocklist, keep your rules\nduckads --mode auto|<mode>       force an injection mode\nduckads --source on|off|rm <id>  toggle a list\nduckads --source add <url>       subscribe to your own\nduckads --block|--allow <domain>\nduckads --exempt add|rm <pkg>\nduckads --dns on|off             DoH / DoT blocking\nduckads --schedule off|daily|weekly|monthly|custom [expr]\nduckads --bench                  what the hosts file costs a lookup\nduckads --log\n```\n\n## Speed\n\nThe resolver reads the hosts file on the way to every lookup, so length is the only cost.\n`duckads --bench` measures it against its own noise floor and refuses to report a figure below\nit. On an OP15 with 6 000 and with 76 000 entries the difference came out below the floor.\n\nThe DNS chains are entered only for new connections on the DNS ports, so a download never walks\nthem. Blocked endpoints get a TCP reset, not a drop, so an app fails over instantly instead of\nhanging on a timeout.\n\n## Credits\n\n**[bindhosts](https://github.com/bindhosts/bindhosts)** by xx and KOWX712 came first, and the\nidea at the centre of DuckAds is theirs: probe the setup and pick the injection that fits it.\nBuilding a hosts file is the easy half. Knowing which manager unmounts for denylisted apps, when\nsusfs can redirect an open instead of mounting, which helper modules exist and what each one\nneeds, bindhosts worked that out in the open, and this module starts from that map.\n\nDuckAds is a separate implementation rather than a fork. If you want the original, use it, it is\nexcellent.\n\nBlocklists belong to their maintainers: StevenBlack, HaGeZi, OISD, AdAway, AdGuard, 1Hosts,\nPeter Lowe, Dan Pollock, notracking, Frogeye, abuse.ch, EasyList, anti-AD. Support them.\n\nGPL-3.0.\n",
+  "readmeHTML": "<p>!<a href=\"docs/banner.png\">DuckAds</a></p>\n\n<p>Systemless ad blocking for Android. Builds a hosts file from blocklists and serves it with</p>\n<p>whatever your root setup supports: NoMount injection, a SUSFS open redirect, a kernel umount,</p>\n<p>a helper module, or a plain bind.</p>\n\n<p>Shell engine plus a WebUI. No app to install.</p>\n\n<p>If DuckAds works well on your phone, a ⭐ star on this repo helps other people find it. Telling a friend helps too. Thank you!</p>\n\n<h2>Install</h2>\n\n<p>Flash the zip from KernelSU, KernelSU Next, SukiSU, APatch, Magisk or MMRL. Reboot, open the</p>\n<p>WebUI, hit <b>Update</b>.</p>\n\n<p>Any other module shipping <code>system/etc/hosts</code> is disabled on install. Two writers means neither</p>\n<p>wins.</p>\n\n<h2>What it does</h2>\n\n<li>46 curated lists (StevenBlack, HaGeZi tiers, OISD, AdAway, 1Hosts, OEM telemetry, regional)</li>\n<p>  plus any URL you add</p>\n<li>Parses hosts, AdBlock `||domain^`, dnsmasq, RPZ and plain domain lists</li>\n<li>Probes the injection mode at every boot and registers with SUSFS when it is there</li>\n<li>Optional iptables chain that closes the DoH/DoT endpoints apps use to walk around the hosts file</li>\n<li>Per-app exemptions through NoMount's uid hide list, KernelSU app profiles or the Magisk denylist</li>\n<li>Scheduled updates, Wi-Fi only, at an hour you pick</li>\n\n<h2>Modes</h2>\n\n<p>Probed best-first. <code>duckads --status</code> says which is live and why.</p>\n\n<p>| mode | needs | hidden |</p>\n<p>|---|---|---|</p>\n<p>| <code>nomount</code> | NoMount metamodule | yes, nothing is mounted |</p>\n<p>| <code>susfs_redirect</code> | SUSFS <code>OPEN_REDIRECT</code> | yes, no mount |</p>\n<p>| <code>zn_redirect</code> | zn-hostsredirect + Zygisk Next | yes |</p>\n<p>| <code>ap_redirect</code> | APatch <code>hosts_file_redirect</code> | yes |</p>\n<p>| <code>ksud_umount</code> | ksud <code>kernel umount</code> | yes |</p>\n<p>| <code>susfs_bind</code> | SUSFS <code>try_umount</code> | yes, kstat spoofed |</p>\n<p>| <code>overlay</code> | overlayfs | no |</p>\n<p>| <code>bind</code> | any root | no |</p>\n<p>| <code>mount</code> | magic mount | no |</p>\n\n<p>Force one with <code>duckads --mode <name></code>. <code>auto</code> re-probes every boot.</p>\n\n<p>SUSFS registration is automatic, including a <code>sus_kstat</code> refresh after every rebuild, not just</p>\n<p>at boot. A rebuild changes size and mtime, so a kstat taken at boot stops matching.</p>\n\n<h2>Rules</h2>\n\n<p>Under <code>/data/adb/duckads</code>, editable from the WebUI:</p>\n\n<p>| file | meaning |</p>\n<p>|---|---|</p>\n<p>| <code>blacklist.txt</code> | extra domains to block |</p>\n<p>| <code>whitelist.txt</code> | domains to spare, subdomains too. <code>=exact.com</code>, <code>re:regex</code> |</p>\n<p>| <code>custom.txt</code> | raw hosts lines, copied in untouched |</p>\n<p>| <code>doh.local</code> | extra DNS endpoint IPs for the bypass blocker |</p>\n\n<p>No subdomain suppression: a hosts file matches exact names, so dropping <code>ads.example.com</code></p>\n<p>because <code>example.com</code> is blocked would silently unblock it.</p>\n\n<h2>Command line</h2>\n\n<pre>duckads --status                 what is running\nduckads --update                 fetch and rebuild\nduckads --reset                  drop the blocklist, keep your rules\nduckads --mode auto|&lt;mode&gt;       force an injection mode\nduckads --source on|off|rm &lt;id&gt;  toggle a list\nduckads --source add &lt;url&gt;       subscribe to your own\nduckads --block|--allow &lt;domain&gt;\nduckads --exempt add|rm &lt;pkg&gt;\nduckads --dns on|off             DoH / DoT blocking\nduckads --schedule off|daily|weekly|monthly|custom [expr]\nduckads --bench                  what the hosts file costs a lookup\nduckads --log</pre>\n\n<h2>Speed</h2>\n\n<p>The resolver reads the hosts file on the way to every lookup, so length is the only cost.</p>\n<p><code>duckads --bench</code> measures it against its own noise floor and refuses to report a figure below</p>\n<p>it. On an OP15 with 6 000 and with 76 000 entries the difference came out below the floor.</p>\n\n<p>The DNS chains are entered only for new connections on the DNS ports, so a download never walks</p>\n<p>them. Blocked endpoints get a TCP reset, not a drop, so an app fails over instantly instead of</p>\n<p>hanging on a timeout.</p>\n\n<h2>Credits</h2>\n\n<p><b><a href=\"https://github.com/bindhosts/bindhosts\">bindhosts</a></b> by xx and KOWX712 came first, and the</p>\n<p>idea at the centre of DuckAds is theirs: probe the setup and pick the injection that fits it.</p>\n<p>Building a hosts file is the easy half. Knowing which manager unmounts for denylisted apps, when</p>\n<p>susfs can redirect an open instead of mounting, which helper modules exist and what each one</p>\n<p>needs, bindhosts worked that out in the open, and this module starts from that map.</p>\n\n<p>DuckAds is a separate implementation rather than a fork. If you want the original, use it, it is</p>\n<p>excellent.</p>\n\n<p>Blocklists belong to their maintainers: StevenBlack, HaGeZi, OISD, AdAway, AdGuard, 1Hosts,</p>\n<p>Peter Lowe, Dan Pollock, notracking, Frogeye, abuse.ch, EasyList, anti-AD. Support them.</p>\n\n<p>GPL-3.0.</p>",
+  "homepageUrl": "https://github.com/Bouteillepleine/DuckAds",
+  "sourceUrl": "https://github.com/Bouteillepleine/DuckAds",
+  "url": "https://github.com/Bouteillepleine/DuckAds",
+  "latestRelease": {
+    "name": "v1.0.14",
+    "version": "v1.0.14",
+    "time": "2026-09-27T10:02:13Z",
+    "downloadUrl": "https://github.com/Bouteillepleine/DuckAds/releases/download/v1.0.14/DuckAds-v1.0.14.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.0.14",
+      "tagName": "v1.0.14",
+      "publishedAt": "2026-09-27T10:02:13Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "DuckAds-v1.0.14.zip",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckAds/releases/download/v1.0.14/DuckAds-v1.0.14.zip",
+          "size": 188017,
+          "downloadCount": 315
+        }
+      ]
+    },
+    {
+      "name": "v1.0.13",
+      "tagName": "v1.0.13",
+      "publishedAt": "2026-09-27T09:55:21Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "DuckAds-v1.0.13.zip",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckAds/releases/download/v1.0.13/DuckAds-v1.0.13.zip",
+          "size": 143074,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v1.0.12",
+      "tagName": "v1.0.12",
+      "publishedAt": "2026-09-24T08:55:03Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "DuckAds-v1.0.12.zip",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckAds/releases/download/v1.0.12/DuckAds-v1.0.12.zip",
+          "size": 129770,
+          "downloadCount": 116
+        },
+        {
+          "name": "banner.png",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckAds/releases/download/v1.0.12/banner.png",
+          "size": 112175,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.0.11",
+      "tagName": "v1.0.11",
+      "publishedAt": "2026-09-24T08:40:29Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "DuckAds-v1.0.11.zip",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckAds/releases/download/v1.0.11/DuckAds-v1.0.11.zip",
+          "size": 47529,
+          "downloadCount": 36
+        }
+      ]
+    }
+  ]
+}

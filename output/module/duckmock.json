@@ -1,0 +1,67 @@
+{
+  "readme": "# DuckMock\n\nA Zygisk module that hides mock location from every app on the device, with hooks that live\n**only inside system_server**. The manager app can also be used as a spoofer, with a fixed\nposition, a joystick or a route. Any other GPS app can be declared the spoofer instead, and\nit alone keeps being told the truth.\n\nIf DuckMock works well on your phone, a ⭐ star on this repo helps other people find it. Telling a friend helps too. Thank you!\n\n## Why system_server only\n\nThe `isMock` bit an app reads is stamped by system_server, in `MockLocationProvider`, before\nthe `Location` is parcelled out. Clearing it there covers every app at once.\n\n| Vector | Handled in |\n|---|---|\n| `Location.isMock()` / `isFromMockProvider()` | `Location.setMock` / `setIsFromMockProvider` forced false, so the field mask never carries `HAS_MOCK_PROVIDER_MASK` |\n| Odd mock provider names | renamed to `gps` at the same point |\n| `android:mock_location` app-op | `AppOpsService.checkOperationImpl`, gated on `Binder.getCallingUid()` |\n| `Settings.Secure.mock_location` | `SettingsProvider.call` and the `query` cursor path |\n\nThe app-op gate cannot be done from inside an app: a client-side hook cannot tell who is\nasking, so it lies to the spoofer too and breaks it. From system_server the caller is known.\nAnd with nothing running in the target app, there is nothing for a memory or\nlinker-namespace scan to find.\n\nMeasured on a OnePlus 15 (Android 16, kernel 6.12.58, KernelSU + ReZygisk): `gps`, `fused`\nand `passive` all go from `isMock=true` to `isMock=false` with the module active.\n\nTwo honest notes: `Settings.Secure.mock_location` has read `0` since Android 6 whatever you\ndo, and an app may only ask app-ops about itself. The location marker is the vector that\nmatters.\n\n**Residuals:** GNSS-level detection, where an app watching `GnssStatus` can notice a fix\nwith no satellites behind it (the synthetic sky switch covers the counts, not ephemeris).\nAnd the `mockLocation` bundle extra, a GMS convention, is only cleared transitively.\n\n## Moving the position\n\nThe **Joystick** tab holds a thumbstick that floats over whatever app is in front. Pushing it\nwalks the position at the chosen pace (Stroll 0.8 to Drive 13.9 m/s), and the fix carries a\nreal `bearing` and `speed` instead of zeroes. Drag the handle to move it, tap the pace to\nchange it, `⤡` to resize, `–` to fold, `✕` to close, latch to keep walking after your thumb\nleaves. It is off until you turn it on, and steps aside while DuckMock itself is open.\n\nRoutes live on the same tab. Record the path you drive with the stick, or import a GPX file\n(`<trkpt>`, else `<rtept>`, else `<wpt>`); position, bearing and altitude are interpolated\nalong each leg. `Stop`, `Loop` or `Bounce` at the last point. Export writes GPX 1.1 back\nout. Routes are JSON under the manager's `files/routes/` and go when it is uninstalled.\n\nThe overlay needs `SYSTEM_ALERT_WINDOW`, and a window over another app reads as an obscured\ntouch (`MotionEvent.FLAG_WINDOW_IS_OBSCURED`) where it covers your tap, which a few apps\nrefuse. Wander jitter is off while moving, since motion already varies the fix.\n\n## Layout\n\n```\ncommon/   config, AIDL, shared constants\nzygote/   the Zygisk module: system_server hooks, native LSPlant glue, flashable zip\napp/      the manager (Material 3, root, talks to the module over a binder bridge)\nprobe/    a plain unprivileged app that reports what a detector would see\ntools/    verify.sh, plus the release-key and CI-secret scripts\nexternal/ LSPlant, Dobby, xz-embedded (submodules, pinned)\n```\n\n## Safety\n\nHooking system_server can cost a boot, so `post-fs-data.sh` writes `disable_hooks` after\nthree failed boots, `service.sh` does the same if `sys.boot_completed` never arrives within\n150 s, and hooks arm only five seconds after boot completes. Last resort is KernelSU safe\nmode: hold volume down while booting.\n\n## Licence\n\nGPL-3.0, in `LICENSE`. It links LSPlant (LGPL-3.0) and Dobby (Apache-2.0).\n",
+  "readmeHTML": "<h1>DuckMock</h1>\n\n<p>A Zygisk module that hides mock location from every app on the device, with hooks that live</p>\n<p><b>only inside system_server</b>. The manager app can also be used as a spoofer, with a fixed</p>\n<p>position, a joystick or a route. Any other GPS app can be declared the spoofer instead, and</p>\n<p>it alone keeps being told the truth.</p>\n\n<p>If DuckMock works well on your phone, a ⭐ star on this repo helps other people find it. Telling a friend helps too. Thank you!</p>\n\n<h2>Why system_server only</h2>\n\n<p>The <code>isMock</code> bit an app reads is stamped by system_server, in <code>MockLocationProvider</code>, before</p>\n<p>the <code>Location</code> is parcelled out. Clearing it there covers every app at once.</p>\n\n<p>| Vector | Handled in |</p>\n<p>|---|---|</p>\n<p>| <code>Location.isMock()</code> / <code>isFromMockProvider()</code> | <code>Location.setMock</code> / <code>setIsFromMockProvider</code> forced false, so the field mask never carries <code>HAS_MOCK_PROVIDER_MASK</code> |</p>\n<p>| Odd mock provider names | renamed to <code>gps</code> at the same point |</p>\n<p>| <code>android:mock_location</code> app-op | <code>AppOpsService.checkOperationImpl</code>, gated on <code>Binder.getCallingUid()</code> |</p>\n<p>| <code>Settings.Secure.mock_location</code> | <code>SettingsProvider.call</code> and the <code>query</code> cursor path |</p>\n\n<p>The app-op gate cannot be done from inside an app: a client-side hook cannot tell who is</p>\n<p>asking, so it lies to the spoofer too and breaks it. From system_server the caller is known.</p>\n<p>And with nothing running in the target app, there is nothing for a memory or</p>\n<p>linker-namespace scan to find.</p>\n\n<p>Measured on a OnePlus 15 (Android 16, kernel 6.12.58, KernelSU + ReZygisk): <code>gps</code>, <code>fused</code></p>\n<p>and <code>passive</code> all go from <code>isMock=true</code> to <code>isMock=false</code> with the module active.</p>\n\n<p>Two honest notes: <code>Settings.Secure.mock_location</code> has read <code>0</code> since Android 6 whatever you</p>\n<p>do, and an app may only ask app-ops about itself. The location marker is the vector that</p>\n<p>matters.</p>\n\n<p><b>Residuals:</b> GNSS-level detection, where an app watching <code>GnssStatus</code> can notice a fix</p>\n<p>with no satellites behind it (the synthetic sky switch covers the counts, not ephemeris).</p>\n<p>And the <code>mockLocation</code> bundle extra, a GMS convention, is only cleared transitively.</p>\n\n<h2>Moving the position</h2>\n\n<p>The <b>Joystick</b> tab holds a thumbstick that floats over whatever app is in front. Pushing it</p>\n<p>walks the position at the chosen pace (Stroll 0.8 to Drive 13.9 m/s), and the fix carries a</p>\n<p>real <code>bearing</code> and <code>speed</code> instead of zeroes. Drag the handle to move it, tap the pace to</p>\n<p>change it, <code>⤡</code> to resize, <code>–</code> to fold, <code>✕</code> to close, latch to keep walking after your thumb</p>\n<p>leaves. It is off until you turn it on, and steps aside while DuckMock itself is open.</p>\n\n<p>Routes live on the same tab. Record the path you drive with the stick, or import a GPX file</p>\n<p>(<code><trkpt></code>, else <code><rtept></code>, else <code><wpt></code>); position, bearing and altitude are interpolated</p>\n<p>along each leg. <code>Stop</code>, <code>Loop</code> or <code>Bounce</code> at the last point. Export writes GPX 1.1 back</p>\n<p>out. Routes are JSON under the manager's <code>files/routes/</code> and go when it is uninstalled.</p>\n\n<p>The overlay needs <code>SYSTEM_ALERT_WINDOW</code>, and a window over another app reads as an obscured</p>\n<p>touch (<code>MotionEvent.FLAG_WINDOW_IS_OBSCURED</code>) where it covers your tap, which a few apps</p>\n<p>refuse. Wander jitter is off while moving, since motion already varies the fix.</p>\n\n<h2>Layout</h2>\n\n<pre>common/   config, AIDL, shared constants\nzygote/   the Zygisk module: system_server hooks, native LSPlant glue, flashable zip\napp/      the manager (Material 3, root, talks to the module over a binder bridge)\nprobe/    a plain unprivileged app that reports what a detector would see\ntools/    verify.sh, plus the release-key and CI-secret scripts\nexternal/ LSPlant, Dobby, xz-embedded (submodules, pinned)</pre>\n\n<h2>Safety</h2>\n\n<p>Hooking system_server can cost a boot, so <code>post-fs-data.sh</code> writes <code>disable_hooks</code> after</p>\n<p>three failed boots, <code>service.sh</code> does the same if <code>sys.boot_completed</code> never arrives within</p>\n<p>150 s, and hooks arm only five seconds after boot completes. Last resort is KernelSU safe</p>\n<p>mode: hold volume down while booting.</p>\n\n<h2>Licence</h2>\n\n<p>GPL-3.0, in <code>LICENSE</code>. It links LSPlant (LGPL-3.0) and Dobby (Apache-2.0).</p>",
+  "homepageUrl": "https://github.com/Bouteillepleine/DuckMock",
+  "sourceUrl": "https://github.com/Bouteillepleine/DuckMock",
+  "url": "https://github.com/Bouteillepleine/DuckMock",
+  "latestRelease": {
+    "name": "v1.4.3",
+    "version": "v1.4.3",
+    "time": "2026-09-27T10:12:51Z",
+    "downloadUrl": "https://github.com/Bouteillepleine/DuckMock/releases/download/v1.4.3/DuckMock-1.4.3-release.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.4.3",
+      "tagName": "v1.4.3",
+      "publishedAt": "2026-09-27T10:12:51Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "DuckMock-1.4.3-release.zip",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckMock/releases/download/v1.4.3/DuckMock-1.4.3-release.zip",
+          "size": 1089136,
+          "downloadCount": 416
+        },
+        {
+          "name": "DuckMock-probe-1.4.3.apk",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckMock/releases/download/v1.4.3/DuckMock-probe-1.4.3.apk",
+          "size": 6358136,
+          "downloadCount": 123
+        },
+        {
+          "name": "DuckMock-manager-1.4.3.apk",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckMock/releases/download/v1.4.3/DuckMock-manager-1.4.3.apk",
+          "size": 10262722,
+          "downloadCount": 398
+        }
+      ]
+    },
+    {
+      "name": "v1.4.2",
+      "tagName": "v1.4.2",
+      "publishedAt": "2026-09-27T07:38:27Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "DuckMock-1.4.2-release.zip",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckMock/releases/download/v1.4.2/DuckMock-1.4.2-release.zip",
+          "size": 1089139,
+          "downloadCount": 49
+        },
+        {
+          "name": "DuckMock-manager-1.4.2.apk",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckMock/releases/download/v1.4.2/DuckMock-manager-1.4.2.apk",
+          "size": 10238754,
+          "downloadCount": 52
+        },
+        {
+          "name": "DuckMock-probe-1.4.2.apk",
+          "downloadUrl": "https://github.com/Bouteillepleine/DuckMock/releases/download/v1.4.2/DuckMock-probe-1.4.2.apk",
+          "size": 6358136,
+          "downloadCount": 19
+        }
+      ]
+    }
+  ]
+}
