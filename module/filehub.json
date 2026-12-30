@@ -1,0 +1,43 @@
+{
+  "readme": "# FileHub\n\n面向 KernelSU（Android Root）设备的**纯本地、无感、事件驱动**多应用聊天文件自动归档守护进程。\n\n用 Rust 编写单二进制核心（`wx_hubd`），搭配零外部依赖原生 WebUI，自动归集微信、QQ、Telegram（含应用分身）及自定义目录中的文档、安装包、压缩包与媒体文件，解决聊天文件分散深埋、乱码难以查找的问题。\n\n---\n\n## 核心特性\n\n- **多应用与分身自动归档**：支持微信（含分身 `999`）、QQ（含分身）、Telegram / Telegram X（含多账号）以及自定义监听目录，按 `by_app`（按应用）、`flat`（扁平）、`by_month`（按年月）、`by_source`（按来源）四种布局自动整理至 `/storage/emulated/0/FileHub/`。\n- **硬锁只读安全红线**：\n  - **微信、QQ 与自定义目录强制只读复制，绝不删除、移动或修改任何原始文件**，确保聊天记录文件引用永不失效；\n  - 仅 Telegram / Telegram X 支持可选安全直移，内置五重护栏（路径白名单、第三方目录隔离、移动宽限期、`/proc/*/fd` 打开态占用检测、完整落盘 SHA-256 校验）。\n- **低耗事件驱动流水线**：基于 Linux `inotify` 底层 `/data/media/` 监听（带冷热子目录预算控制）与 SQLite WAL 持久化状态机，流式边复制边算 SHA-256 自动去重，同目录 `.tmp` 原子发布并自动刷新 Android MediaStore。\n- **三级智能重命名与安全撤销**：\n  - **L1 格式探测与清洗**：Magic Number 识别真实格式，自动剥离 `.1` 误缀与乱码前缀；\n  - **L2 本地元数据提取**：纯本地解析 APK（AXML）、Office（`docx`/`pptx`/`xlsx`）、PDF 与音频标签；\n  - **L3 可选 AI 重命名**：默认关闭，完全断网可用；开启后支持自定义 OpenAI 兼容端点、仅改乱码文件名、默认跳过纯图视频、每日额度限制、分类熔断退避以及基于 SHA-256 校验的一键安全撤销。\n- **真·免重启热重载（V0.3.6 / V0.3.7）**：纯用户态模块（不挂载 `system/`），开机解锁态在 KernelSU Manager 中刷入或覆盖更新后自动原子同步模块与 WebUI、从正式路径以安全工作目录（`/`）热重启守护进程并自动解除待重启 `update` 标记，刷新模块列表即可直接打开新版 WebUI。\n- **极简离线 WebUI**：纯本地 HTML/CSS/ES Module，零 CDN 外链，内置概览、整理记录与极简配置页，底部集成 Liquid Glass 悬浮导航栏。\n\n---\n\n## 安装与使用\n\n### 1. 直接安装（推荐）\n1. 前往 [Releases](https://github.com/Hugo-nineteen/FileHub/releases) 下载最新的 `FileHub-vX.Y.Z-ksu.zip`；\n2. 在 **KernelSU Manager**（或其他兼容 WebUI 的 Root 管理器）中刷入该 ZIP；\n3. 开机解锁态下模块会自动完成热重载，返回模块列表下拉刷新，直接点击 **打开** 进入 WebUI 即可开始使用（Recovery 或未解锁环境下刷入则重启解锁后自动生效）。\n\n### 2. 数据与卸载说明\n- 持久化配置与账本存放于 `/data/adb/wechatfilehub/`（`config.json` 权限 `0600`，API Key 全链路脱敏）；\n- 覆盖升级或默认卸载均会完整保留用户归档目录与持久化配置，不会删除已整理文件。\n\n---\n\n## 从源码交叉编译\n\n### 环境要求\n- Rust 工具链（见 `rust-toolchain.toml`，需支持 Rust Edition 2024 及 `aarch64-linux-android` target）\n- `cargo-ndk` 与 Android NDK（推荐 r27d LTS）\n- Node.js（可选，用于前端 `node --check` 静态检查）\n\n### 构建步骤\n\n```bash\n# 1. 运行单元测试与 Clippy 检查\ncd daemon\ncargo test\ncargo clippy --all-targets -- -D warnings\n\n# 2. 交叉编译 arm64-v8a Release 二进制（带路径重映射以消除宿主机路径信息）\nRUSTFLAGS=\"--remap-path-prefix=$HOME=/home --remap-path-prefix=$(pwd)=/src\" \\\n  cargo ndk -t arm64-v8a build --release\n\n# 3. 拷贝至模块目录并打包（确保 module/ 下文本均为 Unix LF）\ncp target/aarch64-linux-android/release/wx_hubd ../module/bin/wx_hubd\ncd ../module\nzip -r ../FileHub-ksu.zip .\n```\n\n更多底层架构、CLI 契约与真机探路结论请参阅：\n- [技术规格书（PROJECT_SPEC.md）](./PROJECT_SPEC.md)\n- [Android FUSE / inotify / MediaStore 实机探路报告（docs/probe_report.md）](./docs/probe_report.md)\n\n---\n\n## 开源致谢\n\n- WebUI 底部 Liquid Glass 悬浮导航栏（`module/webroot/liquid-glass/`）基于 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT License）移植，并参考了 `unzoid/liquid-glass`、`Glass-HQ/liquid-glass` 与 `iyinchao/liquid-glass-studio` 的光学与物理参数设计。\n- 感谢 Rust 开源生态与 [KernelSU](https://github.com/tiann/KernelSU) 社区。\n\n---\n\n## 开源协议\n\n本项目基于 [MIT License](./LICENSE) 开源。\n",
+  "readmeHTML": "<h1>FileHub</h1>\n\n<p>面向 KernelSU（Android Root）设备的<b>纯本地、无感、事件驱动</b>多应用聊天文件自动归档守护进程。</p>\n\n<p>用 Rust 编写单二进制核心（<code>wx_hubd</code>），搭配零外部依赖原生 WebUI，自动归集微信、QQ、Telegram（含应用分身）及自定义目录中的文档、安装包、压缩包与媒体文件，解决聊天文件分散深埋、乱码难以查找的问题。</p>\n\n<p>---</p>\n\n<h2>核心特性</h2>\n\n<li>**多应用与分身自动归档**：支持微信（含分身 `999`）、QQ（含分身）、Telegram / Telegram X（含多账号）以及自定义监听目录，按 `by_app`（按应用）、`flat`（扁平）、`by_month`（按年月）、`by_source`（按来源）四种布局自动整理至 `/storage/emulated/0/FileHub/`。</li>\n<li>**硬锁只读安全红线**：</li>\n<p>  - <b>微信、QQ 与自定义目录强制只读复制，绝不删除、移动或修改任何原始文件</b>，确保聊天记录文件引用永不失效；</p>\n<p>  - 仅 Telegram / Telegram X 支持可选安全直移，内置五重护栏（路径白名单、第三方目录隔离、移动宽限期、<code>/proc/*/fd</code> 打开态占用检测、完整落盘 SHA-256 校验）。</p>\n<li>**低耗事件驱动流水线**：基于 Linux `inotify` 底层 `/data/media/` 监听（带冷热子目录预算控制）与 SQLite WAL 持久化状态机，流式边复制边算 SHA-256 自动去重，同目录 `.tmp` 原子发布并自动刷新 Android MediaStore。</li>\n<li>**三级智能重命名与安全撤销**：</li>\n<p>  - <b>L1 格式探测与清洗</b>：Magic Number 识别真实格式，自动剥离 <code>.1</code> 误缀与乱码前缀；</p>\n<p>  - <b>L2 本地元数据提取</b>：纯本地解析 APK（AXML）、Office（<code>docx</code>/<code>pptx</code>/<code>xlsx</code>）、PDF 与音频标签；</p>\n<p>  - <b>L3 可选 AI 重命名</b>：默认关闭，完全断网可用；开启后支持自定义 OpenAI 兼容端点、仅改乱码文件名、默认跳过纯图视频、每日额度限制、分类熔断退避以及基于 SHA-256 校验的一键安全撤销。</p>\n<li>**真·免重启热重载（V0.3.6 / V0.3.7）**：纯用户态模块（不挂载 `system/`），开机解锁态在 KernelSU Manager 中刷入或覆盖更新后自动原子同步模块与 WebUI、从正式路径以安全工作目录（`/`）热重启守护进程并自动解除待重启 `update` 标记，刷新模块列表即可直接打开新版 WebUI。</li>\n<li>**极简离线 WebUI**：纯本地 HTML/CSS/ES Module，零 CDN 外链，内置概览、整理记录与极简配置页，底部集成 Liquid Glass 悬浮导航栏。</li>\n\n<p>---</p>\n\n<h2>安装与使用</h2>\n\n<h3>1. 直接安装（推荐）</h3>\n<li>前往 [Releases](https://github.com/Hugo-nineteen/FileHub/releases) 下载最新的 `FileHub-vX.Y.Z-ksu.zip`；</li>\n<li>在 **KernelSU Manager**（或其他兼容 WebUI 的 Root 管理器）中刷入该 ZIP；</li>\n<li>开机解锁态下模块会自动完成热重载，返回模块列表下拉刷新，直接点击 **打开** 进入 WebUI 即可开始使用（Recovery 或未解锁环境下刷入则重启解锁后自动生效）。</li>\n\n<h3>2. 数据与卸载说明</h3>\n<li>持久化配置与账本存放于 `/data/adb/wechatfilehub/`（`config.json` 权限 `0600`，API Key 全链路脱敏）；</li>\n<li>覆盖升级或默认卸载均会完整保留用户归档目录与持久化配置，不会删除已整理文件。</li>\n\n<p>---</p>\n\n<h2>从源码交叉编译</h2>\n\n<h3>环境要求</h3>\n<li>Rust 工具链（见 `rust-toolchain.toml`，需支持 Rust Edition 2024 及 `aarch64-linux-android` target）</li>\n<li>`cargo-ndk` 与 Android NDK（推荐 r27d LTS）</li>\n<li>Node.js（可选，用于前端 `node --check` 静态检查）</li>\n\n<h3>构建步骤</h3>\n\n<pre># 1. 运行单元测试与 Clippy 检查\ncd daemon\ncargo test\ncargo clippy --all-targets -- -D warnings\n\n# 2. 交叉编译 arm64-v8a Release 二进制（带路径重映射以消除宿主机路径信息）\nRUSTFLAGS=\"--remap-path-prefix=$HOME=/home --remap-path-prefix=$(pwd)=/src\" \\\n  cargo ndk -t arm64-v8a build --release\n\n# 3. 拷贝至模块目录并打包（确保 module/ 下文本均为 Unix LF）\ncp target/aarch64-linux-android/release/wx_hubd ../module/bin/wx_hubd\ncd ../module\nzip -r ../FileHub-ksu.zip .</pre>\n\n<p>更多底层架构、CLI 契约与真机探路结论请参阅：</p>\n<li>[技术规格书（PROJECT_SPEC.md）](./PROJECT_SPEC.md)</li>\n<li>[Android FUSE / inotify / MediaStore 实机探路报告（docs/probe_report.md）](./docs/probe_report.md)</li>\n\n<p>---</p>\n\n<h2>开源致谢</h2>\n\n<li>WebUI 底部 Liquid Glass 悬浮导航栏（`module/webroot/liquid-glass/`）基于 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT License）移植，并参考了 `unzoid/liquid-glass`、`Glass-HQ/liquid-glass` 与 `iyinchao/liquid-glass-studio` 的光学与物理参数设计。</li>\n<li>感谢 Rust 开源生态与 [KernelSU](https://github.com/tiann/KernelSU) 社区。</li>\n\n<p>---</p>\n\n<h2>开源协议</h2>\n\n<p>本项目基于 <a href=\"./LICENSE\">MIT License</a> 开源。</p>",
+  "homepageUrl": "https://github.com/Hugo-nineteen/FileHub",
+  "sourceUrl": "https://github.com/Hugo-nineteen/FileHub",
+  "url": "https://github.com/Hugo-nineteen/FileHub",
+  "latestRelease": {
+    "name": "v0.3.7",
+    "version": "v0.3.7",
+    "time": "2026-12-29T00:13:28Z",
+    "downloadUrl": "https://github.com/Hugo-nineteen/FileHub/releases/download/v0.3.7/FileHub-v0.3.7-ksu.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.3.7",
+      "tagName": "v0.3.7",
+      "publishedAt": "2026-12-29T00:13:28Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "FileHub-v0.3.7-ksu.zip",
+          "downloadUrl": "https://github.com/Hugo-nineteen/FileHub/releases/download/v0.3.7/FileHub-v0.3.7-ksu.zip",
+          "size": 3112711,
+          "downloadCount": 41
+        }
+      ]
+    },
+    {
+      "name": "v0.3.6",
+      "tagName": "v0.3.6",
+      "publishedAt": "2026-12-28T23:47:48Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "FileHub-v0.3.6-ksu.zip",
+          "downloadUrl": "https://github.com/Hugo-nineteen/FileHub/releases/download/v0.3.6/FileHub-v0.3.6-ksu.zip",
+          "size": 3110340,
+          "downloadCount": 2
+        }
+      ]
+    }
+  ]
+}
