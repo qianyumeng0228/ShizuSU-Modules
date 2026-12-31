@@ -1,16 +1,108 @@
 {
-  "readme": "<div align=\"center\">\n\n<img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/icon.png\" width=\"128\" />\n\n# ZeroTier for Magisk\n\n[[中文](https://github.com/eventlOwOp/zerotier-magisk/blob/master/README_ZH.md) | English]\n\n</div>\n  \n**Run zerotier in the background after booting!**\n\n**No conflicts with other Android VPN service!**\n\n**Use Android App to control ZeroTier**\n\n**Support for Private Root Servers**\n\n## Requirements\n\n1. a version is built with Android NDK Toolchain, supporting api 28 (Android 9.0) and above.\n\n2. another version is build with GCC toolchain, linking to Linux Syscalls statically\n\nUnofficial planet supported; SSO (zeroidc) supported in the version built with GCC for AArch64\n\nAArch64 suppots ARMv8-A and above; Arm version supports ARMv7-A (compiling with `-march=armv7-a`)\n\n## Installation\n\n1. Download magisk module zip file from github release; install.\n2. Download controller app apk file from github release; install.\n3. Reboot your phone.\n4. Open controller app; enter your 16-character network id; join.\n5. Enjoy 😋\n\n## Usage\n\n### Use Private Root Servers\n\nReplace `/data/adb/zerotier/home/planet` with your own `planet` file.\n\n### Controller App\n\nDoes not need root privilege\n\n| Feature            | Supported? |\n| :----------------- | :--------- |\n| status             | ✅         |\n| start/stop         | ✅         |\n| join/leave network | ✅         |\n| join/leave planet  | ❎         |\n\n<div>\n<img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/app_home.jpg\" width=\"192\" />\n<img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/app_network.jpg\" width=\"192\" />\n</div>\n\n### Command line tools\n\nUse `zerotier.sh` to start/stop or inspect status.\n\n`Usage: zerotier.sh {start|stop|restart|status}`\n\nUse `zerotier-cli / zerotier-idtool` for ZeroTierOne command line operations.\n\n(`zerotier-one` not copied to `/system/bin`)\n\n## Files\n\n```\n/data/adb/zerotier\n├── home                                    # zerotier-one home directory\n│   ├── authtoken.secret                    # zerotier-one http interface authtoken\n│   ├── zerotier-one.pid                    # zerotier-one pid\n│   ├── zerotier-one.port                   # zerotier-one port\n│   └── ...\n├── lib                                     # only in NDK compiled module\n│   └── libc++_shared.so                    # NDK dynamic library\n├── run\n│   ├── daemon.log                          # service.sh log\n│   ├── pipe                                # named pipe to interact with service.sh\n│   ├── zerotier.log                        # zerotier-one log\n│   └── ...\n├── zerotier-cli -> zerotier-one            # zerotier-one command line interface\n├── zerotier-idtool -> zerotier-one         # zerotier-one id tool\n├── zerotier-one                            # zerotier-one executable\n└── zerotier.sh\n```\n\nall the scripts and binaries are placed in `/data/adb/zerotier/`, and all copied to `/system/bin` (in PATH) to be executed directly (except `zerotier-one`)\n\n`zerotier.sh` uses named pipe to communicate with `service.sh`, preventing ZeroTier to start as a subprocess of Shell.\n\nlog files are placed in `run`, `daemon.log` for `service.sh` and `zerotier.log` for ZeroTierOne.\n\n## Build binaries yourself\n\nrefer to `.github/workflow/build-{gcc|ndk}.yml` for detailed information.\n\n## Notes\n\nAfter 1.14.0, ZeroTierOne has introduce `multi-core concurrent packet processing`, which requires `pthread_setaffinity_np`.\n\nHowever, for NDK, `pthread_setaffinity_np` won't be available until API level 36, Android 16. (refer to https://android.googlesource.com/platform/bionic/+/master/libc/include/pthread.h)\n\nSo in the NDK bulid version, it is replaced by the combination of `pthread_gettid_np` from `<pthread.h>` and `sched_getaffinity` from `<sched.h>`.\n\n## Using your phone as router, want LAN to LAN mapping?\n\nSee [ThermalEng/zerotier-magisk](https://github.com/ThermalEng/zerotier-magisk/). Inform me by creating issue. Future function and UI integration if many module users want it.\n",
-  "readmeHTML": "<p><div align=\"center\"></p>\n\n<p><img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/icon.png\" width=\"128\" /></p>\n\n<h1>ZeroTier for Magisk</h1>\n\n<p><a href=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/README_ZH.md\">[中文</a> | English]</p>\n\n<p></div></p>\n\n<p><b>Run zerotier in the background after booting!</b></p>\n\n<p><b>No conflicts with other Android VPN service!</b></p>\n\n<p><b>Use Android App to control ZeroTier</b></p>\n\n<p><b>Support for Private Root Servers</b></p>\n\n<h2>Requirements</h2>\n\n<li>a version is built with Android NDK Toolchain, supporting api 28 (Android 9.0) and above.</li>\n\n<li>another version is build with GCC toolchain, linking to Linux Syscalls statically</li>\n\n<p>Unofficial planet supported; SSO (zeroidc) supported in the version built with GCC for AArch64</p>\n\n<p>AArch64 suppots ARMv8-A and above; Arm version supports ARMv7-A (compiling with <code>-march=armv7-a</code>)</p>\n\n<h2>Installation</h2>\n\n<li>Download magisk module zip file from github release; install.</li>\n<li>Download controller app apk file from github release; install.</li>\n<li>Reboot your phone.</li>\n<li>Open controller app; enter your 16-character network id; join.</li>\n<li>Enjoy 😋</li>\n\n<h2>Usage</h2>\n\n<h3>Use Private Root Servers</h3>\n\n<p>Replace <code>/data/adb/zerotier/home/planet</code> with your own <code>planet</code> file.</p>\n\n<h3>Controller App</h3>\n\n<p>Does not need root privilege</p>\n\n<p>| Feature            | Supported? |</p>\n<p>| :----------------- | :--------- |</p>\n<p>| status             | ✅         |</p>\n<p>| start/stop         | ✅         |</p>\n<p>| join/leave network | ✅         |</p>\n<p>| join/leave planet  | ❎         |</p>\n\n<p><div></p>\n<p><img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/app_home.jpg\" width=\"192\" /></p>\n<p><img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/app_network.jpg\" width=\"192\" /></p>\n<p></div></p>\n\n<h3>Command line tools</h3>\n\n<p>Use <code>zerotier.sh</code> to start/stop or inspect status.</p>\n\n<p><code>Usage: zerotier.sh {start|stop|restart|status}</code></p>\n\n<p>Use <code>zerotier-cli / zerotier-idtool</code> for ZeroTierOne command line operations.</p>\n\n<p>(<code>zerotier-one</code> not copied to <code>/system/bin</code>)</p>\n\n<h2>Files</h2>\n\n<pre>/data/adb/zerotier\n├── home                                    # zerotier-one home directory\n│   ├── authtoken.secret                    # zerotier-one http interface authtoken\n│   ├── zerotier-one.pid                    # zerotier-one pid\n│   ├── zerotier-one.port                   # zerotier-one port\n│   └── ...\n├── lib                                     # only in NDK compiled module\n│   └── libc++_shared.so                    # NDK dynamic library\n├── run\n│   ├── daemon.log                          # service.sh log\n│   ├── pipe                                # named pipe to interact with service.sh\n│   ├── zerotier.log                        # zerotier-one log\n│   └── ...\n├── zerotier-cli -&gt; zerotier-one            # zerotier-one command line interface\n├── zerotier-idtool -&gt; zerotier-one         # zerotier-one id tool\n├── zerotier-one                            # zerotier-one executable\n└── zerotier.sh</pre>\n\n<p>all the scripts and binaries are placed in <code>/data/adb/zerotier/</code>, and all copied to <code>/system/bin</code> (in PATH) to be executed directly (except <code>zerotier-one</code>)</p>\n\n<p><code>zerotier.sh</code> uses named pipe to communicate with <code>service.sh</code>, preventing ZeroTier to start as a subprocess of Shell.</p>\n\n<p>log files are placed in <code>run</code>, <code>daemon.log</code> for <code>service.sh</code> and <code>zerotier.log</code> for ZeroTierOne.</p>\n\n<h2>Build binaries yourself</h2>\n\n<p>refer to <code>.github/workflow/build-{gcc|ndk}.yml</code> for detailed information.</p>\n\n<h2>Notes</h2>\n\n<p>After 1.14.0, ZeroTierOne has introduce <code>multi-core concurrent packet processing</code>, which requires <code>pthread_setaffinity_np</code>.</p>\n\n<p>However, for NDK, <code>pthread_setaffinity_np</code> won't be available until API level 36, Android 16. (refer to https://android.googlesource.com/platform/bionic/+/master/libc/include/pthread.h)</p>\n\n<p>So in the NDK bulid version, it is replaced by the combination of <code>pthread_gettid_np</code> from <code><pthread.h></code> and <code>sched_getaffinity</code> from <code><sched.h></code>.</p>\n\n<h2>Using your phone as router, want LAN to LAN mapping?</h2>\n\n<p>See <a href=\"https://github.com/ThermalEng/zerotier-magisk/\">ThermalEng/zerotier-magisk</a>. Inform me by creating issue. Future function and UI integration if many module users want it.</p>",
+  "readme": "<div align=\"center\">\n\n<img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/icon.png\" width=\"128\" />\n\n# ZeroTier for Magisk\n\n[[中文](https://github.com/eventlOwOp/zerotier-magisk/blob/master/README_ZH.md) | English]\n\n</div>\n\n**Run zerotier in the background after booting!**\n\n**No conflicts with other Android VPN service!**\n\n**Use Android App to control ZeroTier**\n\n**Support for Private Root Servers**\n\n## Requirements\n\n1. a version is built with Android NDK Toolchain, supporting api 28 (Android 9.0) and above.\n\n2. another version is build with GCC toolchain, linking to Linux Syscalls statically\n\nUnofficial planet supported; SSO (zeroidc) supported in the version built with GCC for AArch64\n\nAArch64 suppots ARMv8-A and above; Arm version supports ARMv7-A (compiling with `-march=armv7-a`)\n\n## Installation\n\n1. Download magisk module zip file from github release; install.\n2. Download controller app apk file from github release; install.\n3. Reboot your phone.\n4. Open controller app; enter your 16-character network id; join.\n5. Enjoy 😋\n\n## Usage\n\n### Use Private Root Servers\n\nReplace `/data/adb/zerotier/home/planet` with your own `planet` file.\n\n### Experimental LAN to LAN (default off)\n\nInstall a module with `lan.sh` and the native controller. In the app's **LAN link** tab, choose an existing `zt*` interface and a hotspot interface with an IPv4 address, then explicitly confirm. The feature is off by default and does not guess a hotspot interface from a vendor prefix.\n\nOnly IPv4 NAT and forwarding between the chosen interfaces are added. IPv4 forwarding must already be enabled; global sysctl, VPN policy routing and unrelated firewall rules are not changed. Actual routed client traffic, IPv6, vendor tethering hooks and sleep behavior have not been tested on a physical device. A failed or unknown state must not be treated as off.\n\nTurning it off removes only the owned `ZTLAN_NAT` and `ZTLAN_FWD` chains and their jumps and stops the monitor. If an interface disappears, forwarding rules are removed and the configured choice is retried when it returns. The enabled choice is restored on reboot. A module update disables the experiment, requiring another explicit enable. Uninstall tries to clean up first and preserves the recovery scripts if cleanup cannot be confirmed.\n\n### Controller App\n\nDoes not need root privilege. The controller is a native Kotlin + Jetpack Compose app.\n\n| Feature | Supported? |\n| :--- | :--- |\n| status, node address and version | ✅ |\n| start / stop / restart | ✅ |\n| join / leave network, assigned addresses and authorization state | ✅ |\n| peer details, latency, relay and preferred path | ✅ |\n| search, light / dark / system theme, English / 中文 | ✅ |\n| join / leave planet | ❎ |\n| experimental LAN to LAN (IPv4, manually opt-in) | ✅ |\n\n[![Native controller: four main screens](images/app-overview-en.png)](images/app-overview-en.png)\n\n[LAN to LAN states](images/app-lan-en.png) · [original-size screenshots](images/)\nScreenshots are from an Android 15 emulator with a mock local API and virtual interfaces, not a live ZeroTier network.\n\n> Updating from the old controller? The previous signing key is lost. The new release uses a new key, so Android requires uninstalling the old app before installing the new one. This removes the old app's local preferences; it does not remove your ZeroTier networks or module configuration.\n\n### Command line tools\n\nUse `zerotier.sh` to start/stop or inspect status.\n\n`Usage: zerotier.sh {start|stop|restart|status}`\n\nUse `zerotier-cli / zerotier-idtool` for ZeroTierOne command line operations.\n\n(`zerotier-one` not copied to `/system/bin`)\n\n## Files\n\n```\n/data/adb/zerotier\n├── home                                    # zerotier-one home directory\n│   ├── authtoken.secret                    # zerotier-one http interface authtoken\n│   ├── zerotier-one.pid                    # zerotier-one pid\n│   ├── zerotier-one.port                   # zerotier-one port\n│   └── ...\n├── lib                                     # only in NDK compiled module\n│   └── libc++_shared.so                    # NDK dynamic library\n├── run\n│   ├── daemon.log                          # service.sh log\n│   ├── pipe                                # named pipe to interact with service.sh\n│   ├── zerotier.log                        # zerotier-one log\n│   └── ...\n├── zerotier-cli -> zerotier-one            # zerotier-one command line interface\n├── zerotier-idtool -> zerotier-one         # zerotier-one id tool\n├── zerotier-one                            # zerotier-one executable\n└── zerotier.sh\n```\n\nall the scripts and binaries are placed in `/data/adb/zerotier/`, and all copied to `/system/bin` (in PATH) to be executed directly (except `zerotier-one`)\n\n`zerotier.sh` uses a command pipe to communicate with `service.sh`, preventing ZeroTier to start as a subprocess of Shell.\n\nlog files are placed in `run`, `daemon.log` for `service.sh` and `zerotier.log` for ZeroTierOne.\n\n## Build binaries yourself\n\nrefer to `.github/workflows/build-modules.yml` (module) and `.github/workflows/build-app.yml` (app).\n\n## Notes\n\nAfter 1.14.0, ZeroTierOne has introduce `multi-core concurrent packet processing`, which requires `pthread_setaffinity_np`.\n\nHowever, for NDK, `pthread_setaffinity_np` won't be available until API level 36, Android 16. (refer to https://android.googlesource.com/platform/bionic/+/master/libc/include/pthread.h)\n\nSo in the NDK bulid version, it is replaced by the combination of `pthread_gettid_np` from `<pthread.h>` and `sched_getaffinity` from `<sched.h>`.\n\n## Using your phone as router, want LAN to LAN mapping?\n\nThe experimental **LAN link** tab now has an explicit opt-in flow inspired by\n[ThermalEng's original PR #17](https://github.com/eventlOwOp/zerotier-magisk/pull/17). Thank you for the contribution and the original Samsung hotspot testing! The original patch was not merged directly: the new implementation validates the chosen interfaces, uses owned firewall chains and reports failure/waiting states. See [Experimental LAN to LAN](#experimental-lan-to-lan-default-off) above.\n\n## Source channels and builds\n\nOne **Actions → build modules → Run workflow** run can build `both` channels, or just `stable` / `nightly`:\n\n- **stable** uses the GitHub **latest published, non-prerelease** ZeroTierOne release: the resolver reads its tag and commit, then downloads that commit's source archive. It never checks out the default development branch. Artifacts use names such as `zerotier-magisk-v1.16.2-aarch64-ndk.zip`.\n- **nightly** tracks ZeroTierOne's GitHub default branch (`dev` at the time of writing). Its artifacts and module version include the UTC build date and short upstream commit, e.g. `zerotier-magisk-nightly-20261230-899352e-aarch64-ndk.zip` / `v1.16.2-nightly.20261230.899352e`. This is a manually triggered snapshot, not a schedule.\n\nEach channel builds AArch64 / ARM NDK, AArch64 / ARM GCC and AArch64 GCC SSO modules. The bundle artifact includes `source.txt` in every zip (channel, upstream commit, source link and module commit) and `SHA256SUMS.txt` for the set. An upstream source change or failed module patch fails that job; do not assume a workflow named “build” means every future nightly is compatible.\n\nThe controller app is still built separately by **build app**. Neither workflow creates a Release or tag automatically. The stable workflow builds the latest upstream release at run time; to rebuild a specific older release, check out this repository at the commit that pinned it or dispatch from a branch with that resolver pinned. Source archives, not the latest `dev` source, are used for stable.\n",
+  "readmeHTML": "<p><div align=\"center\"></p>\n\n<p><img alt=\"ZeroTier for Magisk Icon\" src=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/images/icon.png\" width=\"128\" /></p>\n\n<h1>ZeroTier for Magisk</h1>\n\n<p><a href=\"https://github.com/eventlOwOp/zerotier-magisk/blob/master/README_ZH.md\">[中文</a> | English]</p>\n\n<p></div></p>\n\n<p><b>Run zerotier in the background after booting!</b></p>\n\n<p><b>No conflicts with other Android VPN service!</b></p>\n\n<p><b>Use Android App to control ZeroTier</b></p>\n\n<p><b>Support for Private Root Servers</b></p>\n\n<h2>Requirements</h2>\n\n<li>a version is built with Android NDK Toolchain, supporting api 28 (Android 9.0) and above.</li>\n\n<li>another version is build with GCC toolchain, linking to Linux Syscalls statically</li>\n\n<p>Unofficial planet supported; SSO (zeroidc) supported in the version built with GCC for AArch64</p>\n\n<p>AArch64 suppots ARMv8-A and above; Arm version supports ARMv7-A (compiling with <code>-march=armv7-a</code>)</p>\n\n<h2>Installation</h2>\n\n<li>Download magisk module zip file from github release; install.</li>\n<li>Download controller app apk file from github release; install.</li>\n<li>Reboot your phone.</li>\n<li>Open controller app; enter your 16-character network id; join.</li>\n<li>Enjoy 😋</li>\n\n<h2>Usage</h2>\n\n<h3>Use Private Root Servers</h3>\n\n<p>Replace <code>/data/adb/zerotier/home/planet</code> with your own <code>planet</code> file.</p>\n\n<h3>Experimental LAN to LAN (default off)</h3>\n\n<p>Install a module with <code>lan.sh</code> and the native controller. In the app's <b>LAN link</b> tab, choose an existing <code>zt*</code> interface and a hotspot interface with an IPv4 address, then explicitly confirm. The feature is off by default and does not guess a hotspot interface from a vendor prefix.</p>\n\n<p>Only IPv4 NAT and forwarding between the chosen interfaces are added. IPv4 forwarding must already be enabled; global sysctl, VPN policy routing and unrelated firewall rules are not changed. Actual routed client traffic, IPv6, vendor tethering hooks and sleep behavior have not been tested on a physical device. A failed or unknown state must not be treated as off.</p>\n\n<p>Turning it off removes only the owned <code>ZTLAN_NAT</code> and <code>ZTLAN_FWD</code> chains and their jumps and stops the monitor. If an interface disappears, forwarding rules are removed and the configured choice is retried when it returns. The enabled choice is restored on reboot. A module update disables the experiment, requiring another explicit enable. Uninstall tries to clean up first and preserves the recovery scripts if cleanup cannot be confirmed.</p>\n\n<h3>Controller App</h3>\n\n<p>Does not need root privilege. The controller is a native Kotlin + Jetpack Compose app.</p>\n\n<p>| Feature | Supported? |</p>\n<p>| :--- | :--- |</p>\n<p>| status, node address and version | ✅ |</p>\n<p>| start / stop / restart | ✅ |</p>\n<p>| join / leave network, assigned addresses and authorization state | ✅ |</p>\n<p>| peer details, latency, relay and preferred path | ✅ |</p>\n<p>| search, light / dark / system theme, English / 中文 | ✅ |</p>\n<p>| join / leave planet | ❎ |</p>\n<p>| experimental LAN to LAN (IPv4, manually opt-in) | ✅ |</p>\n\n<p><a href=\"images/app-overview-en.png\">![Native controller: four main screens</a>](images/app-overview-en.png)</p>\n\n<p><a href=\"images/app-lan-en.png\">LAN to LAN states</a> · <a href=\"images/\">original-size screenshots</a></p>\n<p>Screenshots are from an Android 15 emulator with a mock local API and virtual interfaces, not a live ZeroTier network.</p>\n\n<p>> Updating from the old controller? The previous signing key is lost. The new release uses a new key, so Android requires uninstalling the old app before installing the new one. This removes the old app's local preferences; it does not remove your ZeroTier networks or module configuration.</p>\n\n<h3>Command line tools</h3>\n\n<p>Use <code>zerotier.sh</code> to start/stop or inspect status.</p>\n\n<p><code>Usage: zerotier.sh {start|stop|restart|status}</code></p>\n\n<p>Use <code>zerotier-cli / zerotier-idtool</code> for ZeroTierOne command line operations.</p>\n\n<p>(<code>zerotier-one</code> not copied to <code>/system/bin</code>)</p>\n\n<h2>Files</h2>\n\n<pre>/data/adb/zerotier\n├── home                                    # zerotier-one home directory\n│   ├── authtoken.secret                    # zerotier-one http interface authtoken\n│   ├── zerotier-one.pid                    # zerotier-one pid\n│   ├── zerotier-one.port                   # zerotier-one port\n│   └── ...\n├── lib                                     # only in NDK compiled module\n│   └── libc++_shared.so                    # NDK dynamic library\n├── run\n│   ├── daemon.log                          # service.sh log\n│   ├── pipe                                # named pipe to interact with service.sh\n│   ├── zerotier.log                        # zerotier-one log\n│   └── ...\n├── zerotier-cli -&gt; zerotier-one            # zerotier-one command line interface\n├── zerotier-idtool -&gt; zerotier-one         # zerotier-one id tool\n├── zerotier-one                            # zerotier-one executable\n└── zerotier.sh</pre>\n\n<p>all the scripts and binaries are placed in <code>/data/adb/zerotier/</code>, and all copied to <code>/system/bin</code> (in PATH) to be executed directly (except <code>zerotier-one</code>)</p>\n\n<p><code>zerotier.sh</code> uses a command pipe to communicate with <code>service.sh</code>, preventing ZeroTier to start as a subprocess of Shell.</p>\n\n<p>log files are placed in <code>run</code>, <code>daemon.log</code> for <code>service.sh</code> and <code>zerotier.log</code> for ZeroTierOne.</p>\n\n<h2>Build binaries yourself</h2>\n\n<p>refer to <code>.github/workflows/build-modules.yml</code> (module) and <code>.github/workflows/build-app.yml</code> (app).</p>\n\n<h2>Notes</h2>\n\n<p>After 1.14.0, ZeroTierOne has introduce <code>multi-core concurrent packet processing</code>, which requires <code>pthread_setaffinity_np</code>.</p>\n\n<p>However, for NDK, <code>pthread_setaffinity_np</code> won't be available until API level 36, Android 16. (refer to https://android.googlesource.com/platform/bionic/+/master/libc/include/pthread.h)</p>\n\n<p>So in the NDK bulid version, it is replaced by the combination of <code>pthread_gettid_np</code> from <code><pthread.h></code> and <code>sched_getaffinity</code> from <code><sched.h></code>.</p>\n\n<h2>Using your phone as router, want LAN to LAN mapping?</h2>\n\n<p>The experimental <b>LAN link</b> tab now has an explicit opt-in flow inspired by</p>\n<p><a href=\"https://github.com/eventlOwOp/zerotier-magisk/pull/17\">ThermalEng's original PR #17</a>. Thank you for the contribution and the original Samsung hotspot testing! The original patch was not merged directly: the new implementation validates the chosen interfaces, uses owned firewall chains and reports failure/waiting states. See <a href=\"#experimental-lan-to-lan-default-off\">Experimental LAN to LAN</a> above.</p>\n\n<h2>Source channels and builds</h2>\n\n<p>One <b>Actions → build modules → Run workflow</b> run can build <code>both</code> channels, or just <code>stable</code> / <code>nightly</code>:</p>\n\n<li>**stable** uses the GitHub **latest published, non-prerelease** ZeroTierOne release: the resolver reads its tag and commit, then downloads that commit's source archive. It never checks out the default development branch. Artifacts use names such as `zerotier-magisk-v1.16.2-aarch64-ndk.zip`.</li>\n<li>**nightly** tracks ZeroTierOne's GitHub default branch (`dev` at the time of writing). Its artifacts and module version include the UTC build date and short upstream commit, e.g. `zerotier-magisk-nightly-20261230-899352e-aarch64-ndk.zip` / `v1.16.2-nightly.20261230.899352e`. This is a manually triggered snapshot, not a schedule.</li>\n\n<p>Each channel builds AArch64 / ARM NDK, AArch64 / ARM GCC and AArch64 GCC SSO modules. The bundle artifact includes <code>source.txt</code> in every zip (channel, upstream commit, source link and module commit) and <code>SHA256SUMS.txt</code> for the set. An upstream source change or failed module patch fails that job; do not assume a workflow named “build” means every future nightly is compatible.</p>\n\n<p>The controller app is still built separately by <b>build app</b>. Neither workflow creates a Release or tag automatically. The stable workflow builds the latest upstream release at run time; to rebuild a specific older release, check out this repository at the commit that pinned it or dispatch from a branch with that resolver pinned. Source archives, not the latest <code>dev</code> source, are used for stable.</p>",
   "homepageUrl": "https://github.com/eventlOwOp/zerotier-magisk",
   "sourceUrl": "https://github.com/eventlOwOp/zerotier-magisk",
   "url": "https://github.com/eventlOwOp/zerotier-magisk",
   "latestRelease": {
-    "name": "v1.14.2-2",
-    "version": "v1.14.2-2",
-    "time": "2025-04-11T05:57:01Z",
-    "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-2/app-f55e880.zip"
+    "name": "v1.16.2",
+    "version": "v1.16.2",
+    "time": "2026-12-30T08:49:34Z",
+    "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-nightly-20261230-899352e-aarch64-gcc-sso.zip"
   },
   "releases": [
+    {
+      "name": "v1.16.2",
+      "tagName": "v1.16.2",
+      "publishedAt": "2026-12-30T08:49:34Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "zerotier-magisk-nightly-20261230-899352e-aarch64-gcc-sso.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-nightly-20261230-899352e-aarch64-gcc-sso.zip",
+          "size": 9684834,
+          "downloadCount": 3
+        },
+        {
+          "name": "zerotier-magisk-app-v1.16.2.apk",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-app-v1.16.2.apk",
+          "size": 2560274,
+          "downloadCount": 7
+        },
+        {
+          "name": "zerotier-magisk-modules-v1.16.2.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-modules-v1.16.2.zip",
+          "size": 35911328,
+          "downloadCount": 5
+        },
+        {
+          "name": "zerotier-magisk-nightly-20261230-899352e-aarch64-gcc.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-nightly-20261230-899352e-aarch64-gcc.zip",
+          "size": 1856576,
+          "downloadCount": 3
+        },
+        {
+          "name": "zerotier-magisk-nightly-20261230-899352e-aarch64-ndk.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-nightly-20261230-899352e-aarch64-ndk.zip",
+          "size": 2221802,
+          "downloadCount": 2
+        },
+        {
+          "name": "zerotier-magisk-nightly-20261230-899352e-arm-gcc.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-nightly-20261230-899352e-arm-gcc.zip",
+          "size": 2177886,
+          "downloadCount": 2
+        },
+        {
+          "name": "zerotier-magisk-nightly-20261230-899352e-arm-ndk.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-nightly-20261230-899352e-arm-ndk.zip",
+          "size": 2107037,
+          "downloadCount": 2
+        },
+        {
+          "name": "zerotier-magisk-v1.16.2-aarch64-gcc-sso.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-v1.16.2-aarch64-gcc-sso.zip",
+          "size": 9677600,
+          "downloadCount": 3
+        },
+        {
+          "name": "zerotier-magisk-v1.16.2-aarch64-gcc.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-v1.16.2-aarch64-gcc.zip",
+          "size": 1857693,
+          "downloadCount": 6
+        },
+        {
+          "name": "zerotier-magisk-v1.16.2-aarch64-ndk.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-v1.16.2-aarch64-ndk.zip",
+          "size": 2221853,
+          "downloadCount": 4
+        },
+        {
+          "name": "zerotier-magisk-v1.16.2-arm-gcc.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-v1.16.2-arm-gcc.zip",
+          "size": 2178303,
+          "downloadCount": 2
+        },
+        {
+          "name": "zerotier-magisk-v1.16.2-arm-ndk.zip",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/zerotier-magisk-v1.16.2-arm-ndk.zip",
+          "size": 2106873,
+          "downloadCount": 2
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/SHA256SUMS.txt",
+          "size": 1137,
+          "downloadCount": 1
+        },
+        {
+          "name": "SHA256SUMS.release.txt",
+          "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.16.2/SHA256SUMS.release.txt",
+          "size": 1418,
+          "downloadCount": 1
+        }
+      ]
+    },
     {
       "name": "v1.14.2-2",
       "tagName": "v1.14.2-2",
@@ -21,37 +113,37 @@
           "name": "app-f55e880.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-2/app-f55e880.zip",
           "size": 23218785,
-          "downloadCount": 2314
+          "downloadCount": 2319
         },
         {
           "name": "zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-2/zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "size": 1621471,
-          "downloadCount": 917
+          "downloadCount": 921
         },
         {
           "name": "zerotier-magisk-arm-ndk-4191d8c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-2/zerotier-magisk-arm-ndk-4191d8c.zip",
           "size": 3217370,
-          "downloadCount": 969
+          "downloadCount": 973
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-2/zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "size": 7351551,
-          "downloadCount": 1454
+          "downloadCount": 1458
         },
         {
           "name": "zerotier-magisk-aarch64-ndk-4191d8c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-2/zerotier-magisk-aarch64-ndk-4191d8c.zip",
           "size": 3347453,
-          "downloadCount": 1751
+          "downloadCount": 1755
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-2/zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "size": 1817867,
-          "downloadCount": 1745
+          "downloadCount": 1749
         }
       ]
     },
@@ -65,37 +157,37 @@
           "name": "zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-1/zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "size": 1817867,
-          "downloadCount": 16
+          "downloadCount": 17
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-1/zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "size": 7351551,
-          "downloadCount": 14
+          "downloadCount": 15
         },
         {
           "name": "zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-1/zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "size": 1621471,
-          "downloadCount": 9
+          "downloadCount": 10
         },
         {
           "name": "app-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-1/app-e2c0c3a.zip",
           "size": 20564900,
-          "downloadCount": 27
+          "downloadCount": 28
         },
         {
           "name": "zerotier-magisk-aarch64-ndk-4191d8c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-1/zerotier-magisk-aarch64-ndk-4191d8c.zip",
           "size": 3347453,
-          "downloadCount": 20
+          "downloadCount": 21
         },
         {
           "name": "zerotier-magisk-arm-ndk-4191d8c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-1/zerotier-magisk-arm-ndk-4191d8c.zip",
           "size": 3217370,
-          "downloadCount": 15
+          "downloadCount": 16
         }
       ]
     },
@@ -109,25 +201,25 @@
           "name": "app-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-0/app-e2c0c3a.zip",
           "size": 20564900,
-          "downloadCount": 8
+          "downloadCount": 9
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-0/zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "size": 7351551,
-          "downloadCount": 9
+          "downloadCount": 10
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-0/zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "size": 1817867,
-          "downloadCount": 11
+          "downloadCount": 12
         },
         {
           "name": "zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.2-0/zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "size": 1621471,
-          "downloadCount": 8
+          "downloadCount": 9
         }
       ]
     },
@@ -141,37 +233,37 @@
           "name": "zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0-2/zerotier-magisk-aarch64-gcc-e2c0c3a.zip",
           "size": 1811184,
-          "downloadCount": 125
+          "downloadCount": 126
         },
         {
           "name": "app-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0-2/app-e2c0c3a.zip",
           "size": 20564900,
-          "downloadCount": 274
+          "downloadCount": 275
         },
         {
           "name": "zerotier-magisk-arm-ndk-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0-2/zerotier-magisk-arm-ndk-e2c0c3a.zip",
           "size": 1463731,
-          "downloadCount": 64
+          "downloadCount": 65
         },
         {
           "name": "zerotier-magisk-aarch64-ndk-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0-2/zerotier-magisk-aarch64-ndk-e2c0c3a.zip",
           "size": 1561765,
-          "downloadCount": 147
+          "downloadCount": 148
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0-2/zerotier-magisk-aarch64-gcc-SSO-e2c0c3a.zip",
           "size": 7194629,
-          "downloadCount": 109
+          "downloadCount": 110
         },
         {
           "name": "zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0-2/zerotier-magisk-arm-gcc-e2c0c3a.zip",
           "size": 1616436,
-          "downloadCount": 54
+          "downloadCount": 55
         }
       ]
     },
@@ -185,37 +277,37 @@
           "name": "zerotier-magisk.apk",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0/zerotier-magisk.apk",
           "size": 20664653,
-          "downloadCount": 236
+          "downloadCount": 237
         },
         {
           "name": "zerotier-magisk-aarch64-ndk-8b70f9c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0/zerotier-magisk-aarch64-ndk-8b70f9c.zip",
           "size": 1513132,
-          "downloadCount": 36
+          "downloadCount": 37
         },
         {
           "name": "zerotier-magisk-arm-gcc-8b70f9c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0/zerotier-magisk-arm-gcc-8b70f9c.zip",
           "size": 1570752,
-          "downloadCount": 24
+          "downloadCount": 25
         },
         {
           "name": "zerotier-magisk-arm-ndk-8b70f9c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0/zerotier-magisk-arm-ndk-8b70f9c.zip",
           "size": 1416152,
-          "downloadCount": 22
+          "downloadCount": 23
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-8b70f9c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0/zerotier-magisk-aarch64-gcc-8b70f9c.zip",
           "size": 1756873,
-          "downloadCount": 42
+          "downloadCount": 43
         },
         {
           "name": "zerotier-magisk-aarch64-gcc-SSO-8b70f9c.zip",
           "downloadUrl": "https://github.com/eventlOwOp/zerotier-magisk/releases/download/v1.14.0/zerotier-magisk-aarch64-gcc-SSO-8b70f9c.zip",
           "size": 7024648,
-          "downloadCount": 30
+          "downloadCount": 31
         }
       ]
     }
