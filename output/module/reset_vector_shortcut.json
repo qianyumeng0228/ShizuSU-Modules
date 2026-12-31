@@ -1,0 +1,43 @@
+{
+  "readme": "# Reset Vector Shortcut\n\n[![GitHub Release](https://img.shields.io/github/v/release/teapot2525/reset-vector-shortcut)](https://github.com/teapot2525/reset-vector-shortcut/releases/latest)　[![License: MIT](https://img.shields.io/github/license/teapot2525/reset-vector-shortcut)](LICENSE)\n\n[English](#english) | [日本語](#日本語)\n\n---\n\n## English\n\nRoot action module to reset the pinned home screen shortcut state (`com.android.shell.xml`) for LSPosed Vector Manager.\n\n### Why?\nWhen switching to a launcher that does not carry over shortcuts, Android's `ShortcutService` may keep stale pinned shortcut records under `com.android.shell.xml`. This causes LSPosed Vector Manager to show a checkmark and ignore taps when trying to recreate the home screen shortcut.\n\n### Requirements\n- Magisk v28 or later (for the module **Action** button; KernelSU and APatch also support `action.sh`, though untested)\n- LSPosed Vector Manager\n\n### Usage\n1. Download the latest release ZIP from [Releases](https://github.com/teapot2525/reset-vector-shortcut/releases/latest), flash it in your root manager (**Modules** -> **Install from storage**), and reboot.\n2. Whenever you need to recreate the Vector shortcut, go to **Modules** -> **Reset Vector Shortcut** -> tap **Action**.\n3. Reboot your device.\n4. Open Vector Manager -> **System status** -> **How to open Vector** -> **Home screen shortcut**.\n\n### Note\nDeleting `/data/system_ce/0/shortcut_service/packages/com.android.shell.xml` removes all pinned shortcut records associated with `com.android.shell`. Any existing `com.android.shell` shortcuts already placed on your home screen (including Vector's) will stop working after reboot and will need to be recreated.\n\n---\n\n## 日本語\n\nLSPosed Vector Manager のピン留めホーム画面ショートカットの登録状態（`com.android.shell.xml`）をリセットするアクションモジュールです。\n\n### 概要\nショートカットを引き継げないホームアプリ（ランチャー）へ変更した際、Android の `ShortcutService` が `com.android.shell.xml` 内に古いピン留め記録を残すことがあります。その結果、Vector 側で作成済み扱い （チェックマーク付き）のままになり、タップしても再作成できなくなります。このモジュールでは「アクション」ボタンから該当ファイルを削除し、再作成できる状態に戻せます。\n\n### 動作要件\n- Magisk v28 以降（モジュールの**アクション**ボタンを使用するため。KernelSU / APatch でも `action.sh` に対応しているため動作する可能性がありますが未検証です）\n- LSPosed Vector Manager\n\n### 使い方\n1. [Releases](https://github.com/teapot2525/reset-vector-shortcut/releases/latest) から最新バージョンの ZIP ファイルをダウンロードし、root 管理アプリの **モジュール** → **ストレージからインストール** から導入して再起動します。\n2. ショートカットを作り直したいときに、**モジュール** → **Reset Vector Shortcut** → **アクション** をタップします。\n3. 端末を再起動します。\n4. Vector Manager を開き、**システムの状態** → **Vector を開く方法** → **ホーム画面のショートカットを作成** から再配置します。\n\n### 注意点\n`/data/system_ce/0/shortcut_service/packages/com.android.shell.xml` を削除すると、`com.android.shell` に紐づくピン留めショートカットの登録情報がすべて消去されます。すでにホーム画面へ設置済みのショートカット（Vector を含む）も再起動後は使えなくなるため、必要に応じて削除したうえで再作成してください。\n",
+  "readmeHTML": "<h1>Reset Vector Shortcut</h1>\n\n<p><a href=\"https://img.shields.io/github/v/release/teapot2525/reset-vector-shortcut\">![GitHub Release</a>](https://github.com/teapot2525/reset-vector-shortcut/releases/latest)　<a href=\"https://img.shields.io/github/license/teapot2525/reset-vector-shortcut\">![License: MIT</a>](LICENSE)</p>\n\n<p><a href=\"#english\">English</a> | <a href=\"#日本語\">日本語</a></p>\n\n<p>---</p>\n\n<h2>English</h2>\n\n<p>Root action module to reset the pinned home screen shortcut state (<code>com.android.shell.xml</code>) for LSPosed Vector Manager.</p>\n\n<h3>Why?</h3>\n<p>When switching to a launcher that does not carry over shortcuts, Android's <code>ShortcutService</code> may keep stale pinned shortcut records under <code>com.android.shell.xml</code>. This causes LSPosed Vector Manager to show a checkmark and ignore taps when trying to recreate the home screen shortcut.</p>\n\n<h3>Requirements</h3>\n<li>Magisk v28 or later (for the module **Action** button; KernelSU and APatch also support `action.sh`, though untested)</li>\n<li>LSPosed Vector Manager</li>\n\n<h3>Usage</h3>\n<li>Download the latest release ZIP from [Releases](https://github.com/teapot2525/reset-vector-shortcut/releases/latest), flash it in your root manager (**Modules** -> **Install from storage**), and reboot.</li>\n<li>Whenever you need to recreate the Vector shortcut, go to **Modules** -> **Reset Vector Shortcut** -> tap **Action**.</li>\n<li>Reboot your device.</li>\n<li>Open Vector Manager -> **System status** -> **How to open Vector** -> **Home screen shortcut**.</li>\n\n<h3>Note</h3>\n<p>Deleting <code>/data/system_ce/0/shortcut_service/packages/com.android.shell.xml</code> removes all pinned shortcut records associated with <code>com.android.shell</code>. Any existing <code>com.android.shell</code> shortcuts already placed on your home screen (including Vector's) will stop working after reboot and will need to be recreated.</p>\n\n<p>---</p>\n\n<h2>日本語</h2>\n\n<p>LSPosed Vector Manager のピン留めホーム画面ショートカットの登録状態（<code>com.android.shell.xml</code>）をリセットするアクションモジュールです。</p>\n\n<h3>概要</h3>\n<p>ショートカットを引き継げないホームアプリ（ランチャー）へ変更した際、Android の <code>ShortcutService</code> が <code>com.android.shell.xml</code> 内に古いピン留め記録を残すことがあります。その結果、Vector 側で作成済み扱い （チェックマーク付き）のままになり、タップしても再作成できなくなります。このモジュールでは「アクション」ボタンから該当ファイルを削除し、再作成できる状態に戻せます。</p>\n\n<h3>動作要件</h3>\n<li>Magisk v28 以降（モジュールの**アクション**ボタンを使用するため。KernelSU / APatch でも `action.sh` に対応しているため動作する可能性がありますが未検証です）</li>\n<li>LSPosed Vector Manager</li>\n\n<h3>使い方</h3>\n<li>[Releases](https://github.com/teapot2525/reset-vector-shortcut/releases/latest) から最新バージョンの ZIP ファイルをダウンロードし、root 管理アプリの **モジュール** → **ストレージからインストール** から導入して再起動します。</li>\n<li>ショートカットを作り直したいときに、**モジュール** → **Reset Vector Shortcut** → **アクション** をタップします。</li>\n<li>端末を再起動します。</li>\n<li>Vector Manager を開き、**システムの状態** → **Vector を開く方法** → **ホーム画面のショートカットを作成** から再配置します。</li>\n\n<h3>注意点</h3>\n<p><code>/data/system_ce/0/shortcut_service/packages/com.android.shell.xml</code> を削除すると、<code>com.android.shell</code> に紐づくピン留めショートカットの登録情報がすべて消去されます。すでにホーム画面へ設置済みのショートカット（Vector を含む）も再起動後は使えなくなるため、必要に応じて削除したうえで再作成してください。</p>",
+  "homepageUrl": "https://github.com/teapot2525/reset-vector-shortcut",
+  "sourceUrl": "https://github.com/teapot2525/reset-vector-shortcut",
+  "url": "https://github.com/teapot2525/reset-vector-shortcut",
+  "latestRelease": {
+    "name": "v1.1",
+    "version": "v1.1",
+    "time": "2026-12-30T15:27:32Z",
+    "downloadUrl": "https://github.com/teapot2525/reset-vector-shortcut/releases/download/v1.1/reset_vector_sc-v1.1.zip"
+  },
+  "releases": [
+    {
+      "name": "v1.1",
+      "tagName": "v1.1",
+      "publishedAt": "2026-12-30T15:27:32Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "reset_vector_sc-v1.1.zip",
+          "downloadUrl": "https://github.com/teapot2525/reset-vector-shortcut/releases/download/v1.1/reset_vector_sc-v1.1.zip",
+          "size": 935,
+          "downloadCount": 1
+        }
+      ]
+    },
+    {
+      "name": "v1.0",
+      "tagName": "v1.0",
+      "publishedAt": "2026-12-30T14:58:51Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "reset_vector_sc-v1.0fix.zip",
+          "downloadUrl": "https://github.com/teapot2525/reset-vector-shortcut/releases/download/v1.0/reset_vector_sc-v1.0fix.zip",
+          "size": 898,
+          "downloadCount": 6
+        }
+      ]
+    }
+  ]
+}

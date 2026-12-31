@@ -1,0 +1,171 @@
+{
+  "readme": "<div align=\"center\">\n\n<img src=\"docs/images/logo.png\" width=\"96\" alt=\"cloud-rvc\">\n\n# cloud-rvc\n\n自建服务端的 RVC 实时变声\n\n[![Release](https://img.shields.io/github/v/release/TATVTAT/cloud-rvc?include_prereleases)](https://github.com/TATVTAT/cloud-rvc/releases)\n[![CI](https://img.shields.io/github/actions/workflow/status/TATVTAT/cloud-rvc/ci.yml?label=CI)](https://github.com/TATVTAT/cloud-rvc/actions)\n[![License](https://img.shields.io/github/license/TATVTAT/cloud-rvc)](LICENSE)\n\n简体中文 | [English](README.en.md)\n\n[下载](https://github.com/TATVTAT/cloud-rvc/releases) · [部署服务端](#部署服务端) · [使用客户端](#使用客户端) · [文档](#文档)\n\n<img src=\"docs/images/windows.png\" height=\"400\" alt=\"Windows 客户端\">\n<img src=\"docs/images/android.png\" height=\"400\" alt=\"安卓模块\">\n\n</div>\n\ncloud-rvc 在自备的 NVIDIA 显卡服务器上运行 [RVC](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) 实时变声。客户端采集麦克风音频并发送至服务端，再接收变声后的音频。音频优先使用 QUIC 传输，UDP 不可用时改用 WebSocket。连接中断或推理出错时输出静音，不输出原声。\n\n`.pth` 和 `.index` 模型通过客户端上传和切换。多个客户端可同时使用同一台服务器，模型和参数各自独立。\n\n## 延迟\n\n| 环境 | 网络往返时延 | 总延迟 |\n|---|---|---|\n| RVC 官方实时界面（本地） | – | 约 310 ms |\n| cloud-rvc（局域网） | 1 ms | 约 400 ms |\n| cloud-rvc（国内网络） | 30 ms | 约 435 ms |\n\n均为默认设置，不含声卡延迟。官方数值按算法延迟公式计算，不含推理时间；cloud-rvc 在 NVIDIA L4 上测得，30 ms 为模拟网络。减小“采样长度”可降低延迟，但会影响音质。\n\n## 降噪\n\n输入降噪和输出降噪可分别选择 TorchGate（RVC 官方界面使用的算法）或 [DPDFNet](https://github.com/ceva-ip/DPDFNet)，默认关闭，在服务端运行。\n\n| 降噪 | 增加延迟 | 安静 | 风扇声 | 键盘声 | 旁人说话 | 停顿噪声 |\n|---|---|---|---|---|---|---|\n| 关闭 | – | 95 | 48 | 67 | 66 | -18 dB |\n| 输入 TorchGate | 约 50 ms | 84 | 56 | 60 | 64 | -28 dB |\n| 输入 DPDFNet | 约 90 ms | 84 | 76 | 80 | 69 | -68 dB |\n| 输出 TorchGate | 约 10 ms | 92 | 49 | 67 | 66 | -19 dB |\n| 输出 DPDFNet | 约 80 ms | 89 | 47 | 64 | 66 | -30 dB |\n\n中间四列为变声结果与无噪声时的内容相似度，满分 100；停顿噪声在风扇声下测得，数值越低越安静。噪声为后期混入。\n\n有风扇声或键盘声时，建议输入降噪使用 DPDFNet。输出降噪只降低停顿处的噪声，不提高清晰度。DPDFNet 会减弱气声和耳语，环境安静时建议关闭。\n\n## 部署服务端\n\n环境要求：\n\n- x86_64 Linux：Ubuntu 20.04、Debian 10 或更高版本\n- NVIDIA 显卡：GTX 16、RTX 20 系列或更新型号，驱动版本 525.60 或更高\n- 磁盘空间：9 GB\n\n### 安装脚本\n\n```sh\ncurl -fsSL https://cdn.jsdelivr.net/gh/TATVTAT/cloud-rvc@main/install.sh | sudo bash\n```\n\n以 root 用户安装时省略 `sudo`。安装过程约下载 4 GB，中断后重新运行可继续安装。安装完成后显示登录密码。\n\n```sh\ncloud-rvc status            # 查看状态\ncloud-rvc start             # 启动，停止和重启为 stop、restart\ncloud-rvc logs -f           # 查看日志\ncloud-rvc password          # 查看密码，添加 --reset 重新生成\ncloud-rvc update            # 更新\ncloud-rvc uninstall         # 卸载，同时删除配置、密码和模型\n```\n\n### AutoDL\n\n使用安装脚本部署。个人用户的实例不支持开放端口，需在客户端选择“SSH 登录”，将控制台中的登录指令粘贴到地址框，并填写密码。实例每次开机后，在客户端点击“启动服务”，或运行 `cloud-rvc start`。\n\n### Docker\n\n需安装 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)。\n\n```sh\nmkdir cloud-rvc && cd cloud-rvc\ncurl -O https://raw.githubusercontent.com/TATVTAT/cloud-rvc/main/docker-compose.yml\ndocker compose up -d\ndocker compose logs\n```\n\n首次启动时自动生成密码，并输出至日志。\n\n```sh\n# 查看密码，添加 --reset 重新生成\ndocker compose exec cloud-rvc password\n# 更新\ndocker compose pull && docker compose up -d\n# 卸载，同时删除密码，模型需手动删除\ndocker compose down -v --rmi all\n```\n\n### 配置\n\n| | 安装脚本 | Docker |\n|---|---|---|\n| 配置文件 | `/etc/cloud-rvc.conf` | `docker-compose.yml` |\n| 应用修改 | `cloud-rvc restart` | `docker compose up -d` |\n| 模型目录 | `/var/lib/cloud-rvc/models` | `models` |\n\n- 端口：默认 8443，放行要求见[登录方式](#登录方式)。\n- 密码（`PASSWORD`）：至少 8 位，留空时自动生成。\n- 人数上限（`MAX_CLIENTS`）：1–32，留空时为 4，显存不足 5 GB 时自动降低。\n\n## 使用客户端\n\n### 登录方式\n\n| | 密码登录 | SSH 登录 |\n|---|---|---|\n| 登录信息 | 服务器地址、服务端密码 | SSH 地址、端口、用户名、密码 |\n| 必须开放的端口 | TCP 8443 | – |\n| 可选开放的端口 | UDP 8443，用于 QUIC | UDP 8443，用于 QUIC |\n| 启动、重启和停止服务 | 在服务器上操作 | 在客户端操作 |\n| 服务端部署方式 | 安装脚本、Docker | 安装脚本 |\n| 服务器用户权限 | – | root 或免密 sudo |\n\n建议开放 UDP 8443：往返时延较高或丢包时，QUIC 的延迟低于 WebSocket。\n\n### Windows\n\n支持 64 位 Windows 10/11。从 [Releases](https://github.com/TATVTAT/cloud-rvc/releases) 下载 `cloud-rvc-v版本号.exe` 并运行。\n\n登录后上传模型，选择输入和输出设备，然后点击“开始音频转换”。\n\n### 安卓\n\nKernelSU / APatch 模块，支持 Android 13 及以上版本的 arm64 设备，不依赖 Zygisk 或 LSPosed。\n\n1. 从 [Releases](https://github.com/TATVTAT/cloud-rvc/releases) 下载 `cloud-rvc-kernelsu-v版本号.zip`，安装模块后重启设备。\n2. 打开模块界面，登录后上传模型。管理器版本较旧、不支持选择文件时，仅可上传“下载”文件夹中的模型。\n3. 选择录音应用，点击“开始音频转换”，然后再打开通话或录音。\n4. 在设置中打开“常驻通知”后，运行期间可在通知栏开始和停止、切换模型和调节音调。\n\n> [!NOTE]\n> 停止转换后，所选应用将收到静音；点击“退出”后恢复真实麦克风。\n\n已测试基本功能的设备：\n\n| 设备 | 型号 | 系统 | Android 版本 |\n|---|---|---|---|\n| Redmi K40S | 22021211RC | HyperOS 1.0 | 14 |\n| OnePlus Ace 7 Pro | PMS110 | ColorOS 17 | 17 |\n\n## 反馈\n\n问题请提交至 [Issues](https://github.com/TATVTAT/cloud-rvc/issues)。安卓端请附上在设置页导出的日志，日志不包含密码，但包含服务器地址、手机型号和应用名称。\n\n## 文档\n\n- [构建与发布](docs/build.md)\n- [通信协议](docs/protocol.md)\n\n## 致谢\n\n- [Retrieval-based-Voice-Conversion-WebUI](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI)\n- [DPDFNet](https://github.com/ceva-ip/DPDFNet)\n- [MicMask](https://github.com/Taocrypt/MicMask)\n- [scrcpy](https://github.com/Genymobile/scrcpy)\n- [Basecoat](https://github.com/hunvreus/basecoat)\n\n## 许可\n\n本项目基于 [GPL-3.0](LICENSE) 许可证发布，0.0.4 及更早版本为 MIT。请勿用于冒充他人。\n",
+  "readmeHTML": "<p><div align=\"center\"></p>\n\n<p><img src=\"docs/images/logo.png\" width=\"96\" alt=\"cloud-rvc\"></p>\n\n<h1>cloud-rvc</h1>\n\n<p>自建服务端的 RVC 实时变声</p>\n\n<p><a href=\"https://img.shields.io/github/v/release/TATVTAT/cloud-rvc?include_prereleases\">![Release</a>](https://github.com/TATVTAT/cloud-rvc/releases)</p>\n<p><a href=\"https://img.shields.io/github/actions/workflow/status/TATVTAT/cloud-rvc/ci.yml?label=CI\">![CI</a>](https://github.com/TATVTAT/cloud-rvc/actions)</p>\n<p><a href=\"https://img.shields.io/github/license/TATVTAT/cloud-rvc\">![License</a>](LICENSE)</p>\n\n<p>简体中文 | <a href=\"README.en.md\">English</a></p>\n\n<p><a href=\"https://github.com/TATVTAT/cloud-rvc/releases\">下载</a> · <a href=\"#部署服务端\">部署服务端</a> · <a href=\"#使用客户端\">使用客户端</a> · <a href=\"#文档\">文档</a></p>\n\n<p><img src=\"docs/images/windows.png\" height=\"400\" alt=\"Windows 客户端\"></p>\n<p><img src=\"docs/images/android.png\" height=\"400\" alt=\"安卓模块\"></p>\n\n<p></div></p>\n\n<p>cloud-rvc 在自备的 NVIDIA 显卡服务器上运行 <a href=\"https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI\">RVC</a> 实时变声。客户端采集麦克风音频并发送至服务端，再接收变声后的音频。音频优先使用 QUIC 传输，UDP 不可用时改用 WebSocket。连接中断或推理出错时输出静音，不输出原声。</p>\n\n<p><code>.pth</code> 和 <code>.index</code> 模型通过客户端上传和切换。多个客户端可同时使用同一台服务器，模型和参数各自独立。</p>\n\n<h2>延迟</h2>\n\n<p>| 环境 | 网络往返时延 | 总延迟 |</p>\n<p>|---|---|---|</p>\n<p>| RVC 官方实时界面（本地） | – | 约 310 ms |</p>\n<p>| cloud-rvc（局域网） | 1 ms | 约 400 ms |</p>\n<p>| cloud-rvc（国内网络） | 30 ms | 约 435 ms |</p>\n\n<p>均为默认设置，不含声卡延迟。官方数值按算法延迟公式计算，不含推理时间；cloud-rvc 在 NVIDIA L4 上测得，30 ms 为模拟网络。减小“采样长度”可降低延迟，但会影响音质。</p>\n\n<h2>降噪</h2>\n\n<p>输入降噪和输出降噪可分别选择 TorchGate（RVC 官方界面使用的算法）或 <a href=\"https://github.com/ceva-ip/DPDFNet\">DPDFNet</a>，默认关闭，在服务端运行。</p>\n\n<p>| 降噪 | 增加延迟 | 安静 | 风扇声 | 键盘声 | 旁人说话 | 停顿噪声 |</p>\n<p>|---|---|---|---|---|---|---|</p>\n<p>| 关闭 | – | 95 | 48 | 67 | 66 | -18 dB |</p>\n<p>| 输入 TorchGate | 约 50 ms | 84 | 56 | 60 | 64 | -28 dB |</p>\n<p>| 输入 DPDFNet | 约 90 ms | 84 | 76 | 80 | 69 | -68 dB |</p>\n<p>| 输出 TorchGate | 约 10 ms | 92 | 49 | 67 | 66 | -19 dB |</p>\n<p>| 输出 DPDFNet | 约 80 ms | 89 | 47 | 64 | 66 | -30 dB |</p>\n\n<p>中间四列为变声结果与无噪声时的内容相似度，满分 100；停顿噪声在风扇声下测得，数值越低越安静。噪声为后期混入。</p>\n\n<p>有风扇声或键盘声时，建议输入降噪使用 DPDFNet。输出降噪只降低停顿处的噪声，不提高清晰度。DPDFNet 会减弱气声和耳语，环境安静时建议关闭。</p>\n\n<h2>部署服务端</h2>\n\n<p>环境要求：</p>\n\n<li>x86_64 Linux：Ubuntu 20.04、Debian 10 或更高版本</li>\n<li>NVIDIA 显卡：GTX 16、RTX 20 系列或更新型号，驱动版本 525.60 或更高</li>\n<li>磁盘空间：9 GB</li>\n\n<h3>安装脚本</h3>\n\n<pre>curl -fsSL https://cdn.jsdelivr.net/gh/TATVTAT/cloud-rvc@main/install.sh | sudo bash</pre>\n\n<p>以 root 用户安装时省略 <code>sudo</code>。安装过程约下载 4 GB，中断后重新运行可继续安装。安装完成后显示登录密码。</p>\n\n<pre>cloud-rvc status            # 查看状态\ncloud-rvc start             # 启动，停止和重启为 stop、restart\ncloud-rvc logs -f           # 查看日志\ncloud-rvc password          # 查看密码，添加 --reset 重新生成\ncloud-rvc update            # 更新\ncloud-rvc uninstall         # 卸载，同时删除配置、密码和模型</pre>\n\n<h3>AutoDL</h3>\n\n<p>使用安装脚本部署。个人用户的实例不支持开放端口，需在客户端选择“SSH 登录”，将控制台中的登录指令粘贴到地址框，并填写密码。实例每次开机后，在客户端点击“启动服务”，或运行 <code>cloud-rvc start</code>。</p>\n\n<h3>Docker</h3>\n\n<p>需安装 <a href=\"https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html\">NVIDIA Container Toolkit</a>。</p>\n\n<pre>mkdir cloud-rvc &amp;&amp; cd cloud-rvc\ncurl -O https://raw.githubusercontent.com/TATVTAT/cloud-rvc/main/docker-compose.yml\ndocker compose up -d\ndocker compose logs</pre>\n\n<p>首次启动时自动生成密码，并输出至日志。</p>\n\n<pre># 查看密码，添加 --reset 重新生成\ndocker compose exec cloud-rvc password\n# 更新\ndocker compose pull &amp;&amp; docker compose up -d\n# 卸载，同时删除密码，模型需手动删除\ndocker compose down -v --rmi all</pre>\n\n<h3>配置</h3>\n\n<p>| | 安装脚本 | Docker |</p>\n<p>|---|---|---|</p>\n<p>| 配置文件 | <code>/etc/cloud-rvc.conf</code> | <code>docker-compose.yml</code> |</p>\n<p>| 应用修改 | <code>cloud-rvc restart</code> | <code>docker compose up -d</code> |</p>\n<p>| 模型目录 | <code>/var/lib/cloud-rvc/models</code> | <code>models</code> |</p>\n\n<li>端口：默认 8443，放行要求见[登录方式](#登录方式)。</li>\n<li>密码（`PASSWORD`）：至少 8 位，留空时自动生成。</li>\n<li>人数上限（`MAX_CLIENTS`）：1–32，留空时为 4，显存不足 5 GB 时自动降低。</li>\n\n<h2>使用客户端</h2>\n\n<h3>登录方式</h3>\n\n<p>| | 密码登录 | SSH 登录 |</p>\n<p>|---|---|---|</p>\n<p>| 登录信息 | 服务器地址、服务端密码 | SSH 地址、端口、用户名、密码 |</p>\n<p>| 必须开放的端口 | TCP 8443 | – |</p>\n<p>| 可选开放的端口 | UDP 8443，用于 QUIC | UDP 8443，用于 QUIC |</p>\n<p>| 启动、重启和停止服务 | 在服务器上操作 | 在客户端操作 |</p>\n<p>| 服务端部署方式 | 安装脚本、Docker | 安装脚本 |</p>\n<p>| 服务器用户权限 | – | root 或免密 sudo |</p>\n\n<p>建议开放 UDP 8443：往返时延较高或丢包时，QUIC 的延迟低于 WebSocket。</p>\n\n<h3>Windows</h3>\n\n<p>支持 64 位 Windows 10/11。从 <a href=\"https://github.com/TATVTAT/cloud-rvc/releases\">Releases</a> 下载 <code>cloud-rvc-v版本号.exe</code> 并运行。</p>\n\n<p>登录后上传模型，选择输入和输出设备，然后点击“开始音频转换”。</p>\n\n<h3>安卓</h3>\n\n<p>KernelSU / APatch 模块，支持 Android 13 及以上版本的 arm64 设备，不依赖 Zygisk 或 LSPosed。</p>\n\n<li>从 [Releases](https://github.com/TATVTAT/cloud-rvc/releases) 下载 `cloud-rvc-kernelsu-v版本号.zip`，安装模块后重启设备。</li>\n<li>打开模块界面，登录后上传模型。管理器版本较旧、不支持选择文件时，仅可上传“下载”文件夹中的模型。</li>\n<li>选择录音应用，点击“开始音频转换”，然后再打开通话或录音。</li>\n<li>在设置中打开“常驻通知”后，运行期间可在通知栏开始和停止、切换模型和调节音调。</li>\n\n<p>> [!NOTE]</p>\n<p>> 停止转换后，所选应用将收到静音；点击“退出”后恢复真实麦克风。</p>\n\n<p>已测试基本功能的设备：</p>\n\n<p>| 设备 | 型号 | 系统 | Android 版本 |</p>\n<p>|---|---|---|---|</p>\n<p>| Redmi K40S | 22021211RC | HyperOS 1.0 | 14 |</p>\n<p>| OnePlus Ace 7 Pro | PMS110 | ColorOS 17 | 17 |</p>\n\n<h2>反馈</h2>\n\n<p>问题请提交至 <a href=\"https://github.com/TATVTAT/cloud-rvc/issues\">Issues</a>。安卓端请附上在设置页导出的日志，日志不包含密码，但包含服务器地址、手机型号和应用名称。</p>\n\n<h2>文档</h2>\n\n<li>[构建与发布](docs/build.md)</li>\n<li>[通信协议](docs/protocol.md)</li>\n\n<h2>致谢</h2>\n\n<li>[Retrieval-based-Voice-Conversion-WebUI](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI)</li>\n<li>[DPDFNet](https://github.com/ceva-ip/DPDFNet)</li>\n<li>[MicMask](https://github.com/Taocrypt/MicMask)</li>\n<li>[scrcpy](https://github.com/Genymobile/scrcpy)</li>\n<li>[Basecoat](https://github.com/hunvreus/basecoat)</li>\n\n<h2>许可</h2>\n\n<p>本项目基于 <a href=\"LICENSE\">GPL-3.0</a> 许可证发布，0.0.4 及更早版本为 MIT。请勿用于冒充他人。</p>",
+  "homepageUrl": "https://github.com/TATVTAT/cloud-rvc",
+  "sourceUrl": "https://github.com/TATVTAT/cloud-rvc",
+  "url": "https://github.com/TATVTAT/cloud-rvc",
+  "latestRelease": {
+    "name": "v0.1.1",
+    "version": "v0.1.1",
+    "time": "2026-12-30T15:47:52Z",
+    "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.1.1/cloud-rvc-kernelsu-v0.1.1.zip"
+  },
+  "releases": [
+    {
+      "name": "v0.1.1",
+      "tagName": "v0.1.1",
+      "publishedAt": "2026-12-30T15:47:52Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "cloud-rvc-v0.1.1.exe",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.1.1/cloud-rvc-v0.1.1.exe",
+          "size": 17662464,
+          "downloadCount": 3
+        },
+        {
+          "name": "THIRD-PARTY-LICENSES.txt",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.1.1/THIRD-PARTY-LICENSES.txt",
+          "size": 753566,
+          "downloadCount": 1
+        },
+        {
+          "name": "cloud-rvc-kernelsu-v0.1.1.zip",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.1.1/cloud-rvc-kernelsu-v0.1.1.zip",
+          "size": 3574744,
+          "downloadCount": 7
+        }
+      ]
+    },
+    {
+      "name": "v0.1.0",
+      "tagName": "v0.1.0",
+      "publishedAt": "2026-12-30T07:25:18Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "THIRD-PARTY-LICENSES.txt",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.1.0/THIRD-PARTY-LICENSES.txt",
+          "size": 753566,
+          "downloadCount": 2
+        },
+        {
+          "name": "cloud-rvc-v0.1.0.exe",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.1.0/cloud-rvc-v0.1.0.exe",
+          "size": 17659904,
+          "downloadCount": 3
+        },
+        {
+          "name": "cloud-rvc-kernelsu-v0.1.0.zip",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.1.0/cloud-rvc-kernelsu-v0.1.0.zip",
+          "size": 3571535,
+          "downloadCount": 7
+        }
+      ]
+    },
+    {
+      "name": "v0.0.4",
+      "tagName": "v0.0.4",
+      "publishedAt": "2026-12-30T04:54:04Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "cloud-rvc-v0.0.4.exe",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.4/cloud-rvc-v0.0.4.exe",
+          "size": 17654272,
+          "downloadCount": 3
+        },
+        {
+          "name": "THIRD-PARTY-LICENSES.txt",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.4/THIRD-PARTY-LICENSES.txt",
+          "size": 753562,
+          "downloadCount": 2
+        },
+        {
+          "name": "cloud-rvc-kernelsu-v0.0.4.zip",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.4/cloud-rvc-kernelsu-v0.0.4.zip",
+          "size": 3556132,
+          "downloadCount": 3
+        }
+      ]
+    },
+    {
+      "name": "v0.0.3",
+      "tagName": "v0.0.3",
+      "publishedAt": "2026-12-29T09:54:58Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "THIRD-PARTY-LICENSES.txt",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.3/THIRD-PARTY-LICENSES.txt",
+          "size": 748080,
+          "downloadCount": 3
+        },
+        {
+          "name": "cloud-rvc-kernelsu.zip",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.3/cloud-rvc-kernelsu.zip",
+          "size": 3111304,
+          "downloadCount": 4
+        },
+        {
+          "name": "cloud-rvc.exe",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.3/cloud-rvc.exe",
+          "size": 16649728,
+          "downloadCount": 3
+        }
+      ]
+    },
+    {
+      "name": "v0.0.2",
+      "tagName": "v0.0.2",
+      "publishedAt": "2026-12-29T06:06:15Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "cloud-rvc-kernelsu.zip",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.2/cloud-rvc-kernelsu.zip",
+          "size": 2036578,
+          "downloadCount": 3
+        },
+        {
+          "name": "cloud-rvc.exe",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.2/cloud-rvc.exe",
+          "size": 13423104,
+          "downloadCount": 4
+        },
+        {
+          "name": "THIRD-PARTY-LICENSES.txt",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.2/THIRD-PARTY-LICENSES.txt",
+          "size": 665715,
+          "downloadCount": 2
+        }
+      ]
+    },
+    {
+      "name": "v0.0.1",
+      "tagName": "v0.0.1",
+      "publishedAt": "2026-12-29T02:34:39Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "THIRD-PARTY-LICENSES.txt",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.1/THIRD-PARTY-LICENSES.txt",
+          "size": 665715,
+          "downloadCount": 5
+        },
+        {
+          "name": "cloud-rvc-kernelsu.zip",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.1/cloud-rvc-kernelsu.zip",
+          "size": 2036722,
+          "downloadCount": 3
+        },
+        {
+          "name": "cloud-rvc.exe",
+          "downloadUrl": "https://github.com/TATVTAT/cloud-rvc/releases/download/v0.0.1/cloud-rvc.exe",
+          "size": 13424640,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}
