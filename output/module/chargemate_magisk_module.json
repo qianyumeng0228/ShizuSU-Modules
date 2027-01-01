@@ -1,0 +1,71 @@
+{
+  "readme": "# 🔋 ChargeMate — Magisk Module\n\nA lightweight Magisk module that automatically limits battery charging between configurable percentage levels, designed to extend long-term battery health. Supports instant config reload via the Action button — no reboot required.\n\n---\n\n## ✨ Features\n\n- 🔋 Stops charging at a configurable **STOP%** (default: 95%)\n- 🔄 Resumes charging at a configurable **START%** (default: 85%)\n- ⚡ **Action button** — reload config instantly without reboot\n- 🖥️ Automatically **bypasses charging control** during USB file transfer, MTP, PTP, or USB tethering\n- 🔌 Handles **power cuts and charger reconnects** gracefully\n- 🔁 Supports **Magisk in-app updates**\n- 📝 Simple **config file** — no app required\n- 🪶 Zero UI, zero bloat — pure shell script\n\n---\n\n## 📱 Compatibility\n\n| Device Type | Supported |\n|---|---|\n| MediaTek (MTK) devices | ✅ Yes |\n| Redmi Note 9 / Note 8 / Helio G series | ✅ Tested |\n| Snapdragon devices | ❌ No (`input_suspend` node not available) |\n| Exynos (Samsung) devices | ❌ No |\n| Android 8 – 12 | ✅ Yes |\n| Android 13+ | ⚠️ Untested |\n\n> **Tested on:** Redmi Note 9 (Merlin) — Android 10, MIUI 12, Kernel 4.14, Magisk\n\n---\n\n## 📦 Installation\n\n1. Download the latest `ChargeMate_vX.X.zip` from [Releases](../../releases)\n2. Open **Magisk** → Modules → **Install from storage**\n3. Select the downloaded zip\n4. **Reboot** your device\n\n---\n\n## ⚙️ Configuration\n\nAfter installation, edit the config file at:\n\n    /data/adb/modules/chargemate/config.sh\n\n```sh\n# Battery % at which charging will pause (50–99)\nSTOP=95\n\n# Battery % at which charging will resume (must be at least 5% below STOP)\nSTART=85\n```\n\nAfter editing, tap the **Action button** in Magisk to apply changes instantly — no reboot needed.\n\n### Recommended Values\n\n| Use Case | STOP | START |\n|---|---|---|\n| Daily driver (recommended) | 95 | 85 |\n| Maximum battery health | 80 | 70 |\n| Overnight charging | 90 | 80 |\n\n---\n\n## ▶️ Action Button\n\nTap the **Action** button in Magisk → Modules → ChargeMate to:\n\n- Reload `config.sh` values instantly\n- Restart the background service with new limits\n- View current battery status, charger state, and active config\n\nNo reboot required after config changes.\n\n---\n\n## 🔍 How It Works\n\n```\nBoot\n    → service.sh starts automatically via Magisk\n\nCharger connected\n        ↓\nFresh connection? → Reset input_suspend = 0 (charging enabled)\n        ↓\nIs USB data / tethering active?\n    YES → Skip control, charging continues normally\n    NO  ↓\nLevel >= STOP%  → Pause charging   (input_suspend = 1)\nLevel <= START% → Resume charging  (input_suspend = 0)\n\nCharger disconnected / power cut\n    → Reset input_suspend = 0  (safety reset)\n    → Fresh state on reconnect\n```\n\n---\n\n## 📂 Module Structure\n\n```\nchargemate/\n├── module.prop          # Module metadata\n├── service.sh           # Background service (auto-starts on boot)\n├── config.sh            # User configuration — edit this file\n├── action.sh            # Action button script (instant config reload)\n├── common.sh            # Device nodes and helpers shared by both scripts\n├── customize.sh         # Install script (keeps your config.sh on update)\n└── META-INF/\n    └── com/google/android/\n        ├── update-binary\n        └── updater-script\n```\n\n---\n\n## ❓ FAQ\n\n**Q: Charging stopped permanently. How do I fix it?**\n\nDisable the module from Magisk → Modules → ChargeMate, then reboot.\n\n**Q: Will USB file transfer still work?**\n\nYes. The module monitors the USB state. Whenever a data connection is detected (MTP, PTP, tethering), charging control is automatically bypassed.\n\n**Q: Do I need to reboot after editing config.sh?**\n\nNo. Just tap the **Action button** in Magisk to reload the config instantly.\n\n**Q: How do I verify the script is running?**\n\n```sh\ncat /sys/class/power_supply/battery/input_suspend\n# Output: 1 = charging paused | 0 = charging active\n```\n\n---\n\n## 📜 Changelog\n\n**v3.2** — Bug Fixes\n- Fixed Action button leaving old service copies running, or stopping another module's service\n- Fixed Action button always showing CHARGING, even when charging was paused\n- Fixed empty or invalid config values silently turning off the charging limit\n- Charging is now paused again if the system re-enables it above STOP\n- Your config.sh is now kept when the module is updated\n- Fixed the installer script\n\n**v3.1** — Bug Fix\n- Fixed critical bug: charging not starting when charger reconnected at 85–95% range\n- Improved Action button status — shows IDLE when charger is disconnected\n- Added Magisk in-app update support\n\n**v3.0**\n- Added Action button for instant config reload without reboot\n- Added config validation with error messages\n- Added real-time status display in Action output\n\n**v2.0**\n- Added configurable STOP and START via config.sh\n- Added USB data connection detection bypass\n- Added charger disconnect safety reset\n\n**v1.0**\n- Initial release\n\n---\n\n## 📜 License\n\nMIT License — free to use, modify, and distribute.\n\n---\n\n## 🙏 Credits\n\n- [Magisk](https://github.com/topjohnwu/Magisk) by topjohnwu\n- Developed and tested on Redmi Note 9 by **Yash**\n",
+  "readmeHTML": "<h1>🔋 ChargeMate — Magisk Module</h1>\n\n<p>A lightweight Magisk module that automatically limits battery charging between configurable percentage levels, designed to extend long-term battery health. Supports instant config reload via the Action button — no reboot required.</p>\n\n<p>---</p>\n\n<h2>✨ Features</h2>\n\n<li>🔋 Stops charging at a configurable **STOP%** (default: 95%)</li>\n<li>🔄 Resumes charging at a configurable **START%** (default: 85%)</li>\n<li>⚡ **Action button** — reload config instantly without reboot</li>\n<li>🖥️ Automatically **bypasses charging control** during USB file transfer, MTP, PTP, or USB tethering</li>\n<li>🔌 Handles **power cuts and charger reconnects** gracefully</li>\n<li>🔁 Supports **Magisk in-app updates**</li>\n<li>📝 Simple **config file** — no app required</li>\n<li>🪶 Zero UI, zero bloat — pure shell script</li>\n\n<p>---</p>\n\n<h2>📱 Compatibility</h2>\n\n<p>| Device Type | Supported |</p>\n<p>|---|---|</p>\n<p>| MediaTek (MTK) devices | ✅ Yes |</p>\n<p>| Redmi Note 9 / Note 8 / Helio G series | ✅ Tested |</p>\n<p>| Snapdragon devices | ❌ No (<code>input_suspend</code> node not available) |</p>\n<p>| Exynos (Samsung) devices | ❌ No |</p>\n<p>| Android 8 – 12 | ✅ Yes |</p>\n<p>| Android 13+ | ⚠️ Untested |</p>\n\n<p>> <b>Tested on:</b> Redmi Note 9 (Merlin) — Android 10, MIUI 12, Kernel 4.14, Magisk</p>\n\n<p>---</p>\n\n<h2>📦 Installation</h2>\n\n<li>Download the latest `ChargeMate_vX.X.zip` from [Releases](../../releases)</li>\n<li>Open **Magisk** → Modules → **Install from storage**</li>\n<li>Select the downloaded zip</li>\n<li>**Reboot** your device</li>\n\n<p>---</p>\n\n<h2>⚙️ Configuration</h2>\n\n<p>After installation, edit the config file at:</p>\n\n<p>    /data/adb/modules/chargemate/config.sh</p>\n\n<pre># Battery % at which charging will pause (50–99)\nSTOP=95\n\n# Battery % at which charging will resume (must be at least 5% below STOP)\nSTART=85</pre>\n\n<p>After editing, tap the <b>Action button</b> in Magisk to apply changes instantly — no reboot needed.</p>\n\n<h3>Recommended Values</h3>\n\n<p>| Use Case | STOP | START |</p>\n<p>|---|---|---|</p>\n<p>| Daily driver (recommended) | 95 | 85 |</p>\n<p>| Maximum battery health | 80 | 70 |</p>\n<p>| Overnight charging | 90 | 80 |</p>\n\n<p>---</p>\n\n<h2>▶️ Action Button</h2>\n\n<p>Tap the <b>Action</b> button in Magisk → Modules → ChargeMate to:</p>\n\n<li>Reload `config.sh` values instantly</li>\n<li>Restart the background service with new limits</li>\n<li>View current battery status, charger state, and active config</li>\n\n<p>No reboot required after config changes.</p>\n\n<p>---</p>\n\n<h2>🔍 How It Works</h2>\n\n<pre>Boot\n    → service.sh starts automatically via Magisk\n\nCharger connected\n        ↓\nFresh connection? → Reset input_suspend = 0 (charging enabled)\n        ↓\nIs USB data / tethering active?\n    YES → Skip control, charging continues normally\n    NO  ↓\nLevel &gt;= STOP%  → Pause charging   (input_suspend = 1)\nLevel &lt;= START% → Resume charging  (input_suspend = 0)\n\nCharger disconnected / power cut\n    → Reset input_suspend = 0  (safety reset)\n    → Fresh state on reconnect</pre>\n\n<p>---</p>\n\n<h2>📂 Module Structure</h2>\n\n<pre>chargemate/\n├── module.prop          # Module metadata\n├── service.sh           # Background service (auto-starts on boot)\n├── config.sh            # User configuration — edit this file\n├── action.sh            # Action button script (instant config reload)\n├── common.sh            # Device nodes and helpers shared by both scripts\n├── customize.sh         # Install script (keeps your config.sh on update)\n└── META-INF/\n    └── com/google/android/\n        ├── update-binary\n        └── updater-script</pre>\n\n<p>---</p>\n\n<h2>❓ FAQ</h2>\n\n<p><b>Q: Charging stopped permanently. How do I fix it?</b></p>\n\n<p>Disable the module from Magisk → Modules → ChargeMate, then reboot.</p>\n\n<p><b>Q: Will USB file transfer still work?</b></p>\n\n<p>Yes. The module monitors the USB state. Whenever a data connection is detected (MTP, PTP, tethering), charging control is automatically bypassed.</p>\n\n<p><b>Q: Do I need to reboot after editing config.sh?</b></p>\n\n<p>No. Just tap the <b>Action button</b> in Magisk to reload the config instantly.</p>\n\n<p><b>Q: How do I verify the script is running?</b></p>\n\n<pre>cat /sys/class/power_supply/battery/input_suspend\n# Output: 1 = charging paused | 0 = charging active</pre>\n\n<p>---</p>\n\n<h2>📜 Changelog</h2>\n\n<p><b>v3.2</b> — Bug Fixes</p>\n<li>Fixed Action button leaving old service copies running, or stopping another module's service</li>\n<li>Fixed Action button always showing CHARGING, even when charging was paused</li>\n<li>Fixed empty or invalid config values silently turning off the charging limit</li>\n<li>Charging is now paused again if the system re-enables it above STOP</li>\n<li>Your config.sh is now kept when the module is updated</li>\n<li>Fixed the installer script</li>\n\n<p><b>v3.1</b> — Bug Fix</p>\n<li>Fixed critical bug: charging not starting when charger reconnected at 85–95% range</li>\n<li>Improved Action button status — shows IDLE when charger is disconnected</li>\n<li>Added Magisk in-app update support</li>\n\n<p><b>v3.0</b></p>\n<li>Added Action button for instant config reload without reboot</li>\n<li>Added config validation with error messages</li>\n<li>Added real-time status display in Action output</li>\n\n<p><b>v2.0</b></p>\n<li>Added configurable STOP and START via config.sh</li>\n<li>Added USB data connection detection bypass</li>\n<li>Added charger disconnect safety reset</li>\n\n<p><b>v1.0</b></p>\n<li>Initial release</li>\n\n<p>---</p>\n\n<h2>📜 License</h2>\n\n<p>MIT License — free to use, modify, and distribute.</p>\n\n<p>---</p>\n\n<h2>🙏 Credits</h2>\n\n<li>[Magisk](https://github.com/topjohnwu/Magisk) by topjohnwu</li>\n<li>Developed and tested on Redmi Note 9 by **Yash**</li>",
+  "homepageUrl": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module",
+  "sourceUrl": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module",
+  "url": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module",
+  "latestRelease": {
+    "name": "v3.2",
+    "version": "v3.2",
+    "time": "2026-12-31T19:17:11Z",
+    "downloadUrl": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module/releases/download/v3.2/ChargeMate_v3.2.zip"
+  },
+  "releases": [
+    {
+      "name": "v3.2",
+      "tagName": "v3.2",
+      "publishedAt": "2026-12-31T19:17:11Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ChargeMate_v3.2.zip",
+          "downloadUrl": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module/releases/download/v3.2/ChargeMate_v3.2.zip",
+          "size": 5128,
+          "downloadCount": 31
+        }
+      ]
+    },
+    {
+      "name": "v3.1",
+      "tagName": "v3.1",
+      "publishedAt": "2026-05-31T07:47:07Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ChargeMate_v3.1.zip",
+          "downloadUrl": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module/releases/download/v3.1/ChargeMate_v3.1.zip",
+          "size": 4036,
+          "downloadCount": 315
+        }
+      ]
+    },
+    {
+      "name": "v3.0",
+      "tagName": "v3.0",
+      "publishedAt": "2026-05-31T06:28:31Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ChargeMate_v3.0.zip",
+          "downloadUrl": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module/releases/download/v3.0/ChargeMate_v3.0.zip",
+          "size": 3737,
+          "downloadCount": 4
+        }
+      ]
+    },
+    {
+      "name": "v1.0",
+      "tagName": "v1.0",
+      "publishedAt": "2026-05-30T09:29:57Z",
+      "descriptionHTML": "",
+      "releaseAssets": [
+        {
+          "name": "ChargeMate_v1.0.zip",
+          "downloadUrl": "https://github.com/yashsaxena15/ChargeMate-Magisk-Module/releases/download/v1.0/ChargeMate_v1.0.zip",
+          "size": 2795,
+          "downloadCount": 3
+        }
+      ]
+    }
+  ]
+}
